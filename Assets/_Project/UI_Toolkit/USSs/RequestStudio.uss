@@ -1,0 +1,9 @@
+/* Requests Studio: caret and selection colours for the card's text fields (custom properties — C# can't set them inline).
+   NOTE: Keep the ink colour in step with RequestStudioConfig.Ink. The input and its text are targeted too, in case the editor
+   theme sets these properties on them directly (two classes beat the theme's one). */
+.request-card-field,
+.request-card-field .unity-base-text-field__input,
+.request-card-field .unity-text-element {
+    --unity-cursor-color: rgb(52, 40, 30);
+    --unity-selection-color: rgba(52, 40, 30, 0.3);
+}

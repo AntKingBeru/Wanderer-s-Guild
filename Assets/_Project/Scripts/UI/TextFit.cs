@@ -1,4 +1,5 @@
 // Predicts how the pixel font wraps text in a box N characters wide (monospace): lines used and longest line, for text limits.
+using System.Linq;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -8,34 +9,22 @@ namespace WanderersGuild
     // stripped (the data has none).
     public static class TextFit
     {
-        // Characters that fit on one line of a text element this wide (its 2px + 2px gutter included).
+        // UI px one character advances / one line takes at this font size (both scale from the 12px calibration).
+        public static float CharAdvanceAt(float fontSize) => TextLimits.CharAdvance * fontSize / TextLimits.BaseFontSize;
+        public static float LineHeightAt(float fontSize) => TextLimits.LineHeight * fontSize / TextLimits.BaseFontSize;
+
+        // Characters that fit on one line of a text element this wide (its 2px + 2px gutter included) at this font size.
         // NOTE: Boxes keep at least 0.5px slack over a whole character, so an exact fit never meets float rounding.
-        public static int CharsPerLine(float elementWidth) =>
-            Mathf.Max(1, Mathf.FloorToInt((elementWidth - TextLimits.Gutter) / TextLimits.CharAdvance));
+        public static int CharsPerLine(float elementWidth, float fontSize = TextLimits.BaseFontSize) =>
+            Mathf.Max(1, Mathf.FloorToInt((elementWidth - TextLimits.Gutter) / CharAdvanceAt(fontSize)));
 
         // Lines the text takes wrapped at this many characters (0 for empty text).
-        public static int CountLines(string text, int charsPerLine)
-        {
-            if (string.IsNullOrEmpty(text))
-                return 0;
-
-            var lines = 0;
-            foreach (var paragraph in Paragraphs(text))
-                lines += ParagraphLines(paragraph, Mathf.Max(1, charsPerLine));
-            return lines;
-        }
+        public static int CountLines(string text, int charsPerLine) =>
+            string.IsNullOrEmpty(text) ? 0 : Paragraphs(text).Sum(paragraph => ParagraphLines(paragraph, Mathf.Max(1, charsPerLine)));
 
         // Length of the longest explicit line (what an unwrapped one-line box must hold); trailing spaces don't count.
-        public static int LongestLine(string text)
-        {
-            if (string.IsNullOrEmpty(text))
-                return 0;
-
-            var longest = 0;
-            foreach (var paragraph in Paragraphs(text))
-                longest = Mathf.Max(longest, paragraph.TrimEnd().Length);
-            return longest;
-        }
+        public static int LongestLine(string text) =>
+            string.IsNullOrEmpty(text) ? 0 : Paragraphs(text).Aggregate(0, (current, paragraph) => Mathf.Max(current, paragraph.TrimEnd().Length));
 
         private static string[] Paragraphs(string text) => text.Replace("\r", string.Empty).Split('\n');
 

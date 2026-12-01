@@ -2092,20 +2092,24 @@ namespace WanderersGuild
     #endregion
     
     #region Text Limits
-    // NOTE: Constants, not inspector values: they mirror the font and the USS box sizes, so the editor's text validator reads
-    // them without a scene. When a box's USS size changes, change its width here (each comment names the rule).
+    // NOTE: Constants, not inspector values: they mirror the font and the USS box sizes, so the editor's text validator and the
+    // Requests Studio read them without a scene. When a box's USS size changes, change its width here (each comment names the rule).
     public static class TextLimits
     {
-        // monogram-extended at 12px: every character advances 4.5 UI px, a line is 9.49 UI px tall (× lines = a box's USS
-        // max-height), and every OutlinedText adds a 2px gutter on each side.
+        // monogram-extended at 12px (BaseFontSize): every character advances 4.5 UI px, a line is 9.49 UI px tall (× lines = a
+        // box's USS max-height), and every OutlinedText adds a 2px gutter on each side. Other sizes scale both (8px: 3 / 6.33).
+        public const float BaseFontSize = 12f;
+        public const float SmallFontSize = 8f;
         public const float CharAdvance = 4.5f;
         public const float LineHeight = 9.49f;
         public const float Gutter = 4f;
 
-        // Request board details (RequestBoard.uss › .board-details: 302 − 149 list − 4 gap) and the lifted note's request
-        // column (QuestBoard.uss › .note-col--request) — both 149px, so a description wraps the same in each.
-        public static readonly TextBox RequestTitle = new("Title", 149f, 1);
-        public static readonly TextBox RequestObjective = new("Description", 149f, 6);
+        // Request card (the request UI remodel; previewed in the Requests Studio): name 12 characters at 12px; description 4
+        // lines of 24 at 8px; "Category · Origin" 28 characters at 8px (the longest pair, "Investigation · Organization").
+        // NOTE: The current board and lifted note (149px at 12px) are wider, so anything within these limits fits there too.
+        public static readonly TextBox RequestTitle = new("Name", 59f, 1);
+        public static readonly TextBox RequestObjective = new("Description", 77f, 4, SmallFontSize);
+        public static readonly TextBox RequestMeta = new("Category · origin", 89f, 1, SmallFontSize);
 
         // Lifted note's party column (QuestBoard.uss › .note-col--party, 119px): "Name · Lv 12".
         public static readonly TextBox NoteMember = new("Quest note member line", 119f, 1);
