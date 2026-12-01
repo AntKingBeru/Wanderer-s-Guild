@@ -53,8 +53,13 @@ namespace WanderersGuild.EditorTools.Studio
         protected override void ShowInForm(SpeciesDraft speciesDraft) => _form.Show(speciesDraft);
         protected override void FocusForm() => _form.FocusName();
 
-        // NOTE: Nothing beyond the shared name and ID rules yet — any stats are valid (the game keeps final stats ≥ 1).
-        protected override List<string> Problems(SpeciesDraft speciesDraft, string id) => new();
+        // NOTE: Besides the shared empty-name and ID rules: the 8-character name limit. Any stats are valid (final stats ≥ 1).
+        protected override List<string> Problems(SpeciesDraft speciesDraft, string id)
+        {
+            List<string> problems = new();
+            NameLimit.Check(TextLimits.SpeciesName, speciesDraft.DisplayName, problems);
+            return problems;
+        }
 
         protected override string TitleOf(SpeciesData asset) => asset.DisplayName;
         protected override string SearchTextOf(SpeciesData asset) => $"{asset.DisplayName} {asset.Description}";

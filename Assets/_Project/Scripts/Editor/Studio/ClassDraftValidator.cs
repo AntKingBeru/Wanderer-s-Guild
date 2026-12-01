@@ -1,5 +1,5 @@
-// Checks a class before saving. Problems (block): upgrades to missing classes or to itself. Warnings (don't): upgrade loops, no
-// base class at rank F, and starting gear that's unknown, not for this class, or clashing in a slot.
+// Checks a class before saving. Problems (block): name over 10 characters, upgrades to missing classes or to itself. Warnings
+// (don't): upgrade loops, no base class at rank F, and starting gear that's unknown, not for this class, or clashing.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +11,8 @@ namespace WanderersGuild.EditorTools.Studio
         public static List<string> Problems(ClassDraft draft, string id, AssetStore<ClassData> classes)
         {
             List<string> problems = new();
+            NameLimit.Check(TextLimits.ClassName, draft.DisplayName, problems);
+
             foreach (var upgrade in draft.Upgrades)
             {
                 if (string.Equals(upgrade, id, StringComparison.OrdinalIgnoreCase))
@@ -67,7 +69,8 @@ namespace WanderersGuild.EditorTools.Studio
                 warnings.Add($"{twoHanded.DisplayName} is two-handed, so {offhand.DisplayName} (offhand) can't be worn with it.");
         }
 
-        private static EquipmentData Find(IReadOnlyList<EquipmentData> equipment, string itemId) => equipment.FirstOrDefault(item => item && item.Id == itemId);
+        private static EquipmentData Find(IReadOnlyList<EquipmentData> equipment, string itemId) =>
+            equipment.FirstOrDefault(item => item && item.Id == itemId);
 
         private static bool Lists(IReadOnlyList<string> ids, string id) => ids.Any(item => item == id);
     }

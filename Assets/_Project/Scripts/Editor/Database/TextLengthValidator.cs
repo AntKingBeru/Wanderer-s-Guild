@@ -1,13 +1,15 @@
-// Editor check: does every data text (requests, facilities, adventurer names) fit its UI box? Logs each one that doesn't.
+// Editor check: does every data text (requests, facilities, adventurer names, class/species names) fit its UI box? Logs each
+// one that doesn't.
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using WanderersGuild;
+using WanderersGuild.EditorTools.Database;
 using Object = UnityEngine.Object;
 
-namespace WanderersGuild.EditorTools.Database
+namespace Editor
 {
     // NOTE: Strategy pattern — each check knows one kind of data and the TextLimits boxes it fills; the validator runs them.
     public interface ITextLengthCheck
@@ -25,13 +27,14 @@ namespace WanderersGuild.EditorTools.Database
         {
             new RequestTextCheck(),
             new FacilityTextCheck(),
-            new NameTextCheck()
+            new NameTextCheck(),
+            new AdventurerDataTextCheck()
         };
 
         [MenuItem(MenuPath)]
         private static void ValidateFromMenu() => Validate();
 
-        // Runs every check; true if everything fits. Also runs at the end of Database › Load.
+        // Runs every check; true if everything fits. Also runs at the end of every Database import.
         public static bool Validate()
         {
             var problems = 0;
@@ -56,16 +59,14 @@ namespace WanderersGuild.EditorTools.Database
             report($"{owner}: {box.Label} uses {box.Usage(used)} — \"{Preview(text)}\"", asset);
         }
 
-        public static IEnumerable<T> LoadAll<T>() where T : Object
-        {
-            return AssetDatabase.FindAssets($"t:{typeof(T).Name}")
-                .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid))).Where(asset => asset != null);
-        }
+        public static IEnumerable<T> LoadAll<T>() where T : Object =>
+            AssetDatabase.FindAssets($"t:{typeof(T).Name}").Select(guid =>
+                AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid))).Where(asset => asset);
 
         private static string Preview(string text)
         {
             var flat = (text ?? string.Empty).Replace("\r", string.Empty).Replace("\n", " / ");
-            return flat.Length <= PreviewLength ? flat : flat[..(PreviewLength - 3)] + "...";
+            return flat.Length <= PreviewLength ? flat : flat.Substring(0, PreviewLength - 3) + "...";
         }
     }
 }

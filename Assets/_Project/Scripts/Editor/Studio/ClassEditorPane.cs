@@ -1,5 +1,5 @@
-// The Class Studio form: name, icon, description; base stats and bonus per level; unlock and max rank, a base/advanced line and
-// upgrades; quest affinities; starting gear. Writes every edit into the bound draft.
+// The Class Studio form: name (10 characters), icon, description; base stats and bonus per level; unlock and max rank, a
+// base/advanced line and upgrades; quest affinities; starting gear. Writes every edit into the bound draft.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace WanderersGuild.EditorTools.Studio
         private static readonly List<(QuestCategory Key, string Label)> CategoryChoices = BuildCategoryChoices();
 
         private readonly Action _onEdited;
-        private readonly TextField _name;
+        private readonly LimitedNameField _name;
         private readonly ObjectField _icon;
         private readonly TextField _description;
         private readonly StatBlockField _stats;
@@ -33,10 +33,10 @@ namespace WanderersGuild.EditorTools.Studio
             _onEdited = onEdited;
             Root = StudioForm.Page();
 
-            _name = StudioForm.TextInput("Name", false, text => Edit(draft => draft.DisplayName = text));
+            _name = new LimitedNameField("Name", TextLimits.ClassName, text => Edit(draft => draft.DisplayName = text));
             _icon = StudioForm.SpriteField("Icon", sprite => Edit(draft => draft.Icon = sprite));
             _description = StudioForm.TextInput("Description", true, text => Edit(draft => draft.Description = text));
-            Root.Add(StudioForm.Section("Identity", _name, _icon, _description));
+            Root.Add(StudioForm.Section("Identity", _name.Root, _icon, _description));
 
             _stats = new StatBlockField("Base stats", "Added to the species' base stats.",
                                         stats => Edit(draft => draft.BaseStats = stats));
@@ -68,7 +68,7 @@ namespace WanderersGuild.EditorTools.Studio
         public void Show(ClassDraft draft, string id, IReadOnlyList<ClassData> classes, IReadOnlyList<EquipmentData> equipment)
         {
             _draft = draft;
-            StudioForm.Set(_name, draft.DisplayName);
+            _name.SetValue(draft.DisplayName);
             StudioForm.SetSprite(_icon, draft.Icon);
             StudioForm.Set(_description, draft.Description);
             _stats.SetValue(draft.BaseStats);
@@ -83,7 +83,7 @@ namespace WanderersGuild.EditorTools.Studio
         // The "Base class — …" / "Advanced class — …" line (the window works it out from every class).
         public void SetLineage(string text) => _lineage.text = text;
 
-        public void FocusName() => _name.schedule.Execute(() => _name.Focus());
+        public void FocusName() => _name.Focus();
 
         private void Edit(Action<ClassDraft> apply)
         {
@@ -119,6 +119,6 @@ namespace WanderersGuild.EditorTools.Studio
         }
 
         private static List<(QuestCategory Key, string Label)> BuildCategoryChoices() =>
-            (from QuestCategory category in Enum.GetValues(typeof(QuestCategory))select (category, category.ToString())).ToList();
+            (from QuestCategory category in Enum.GetValues(typeof(QuestCategory)) select (category, category.ToString())).ToList();
     }
 }

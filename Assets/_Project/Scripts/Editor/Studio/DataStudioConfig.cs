@@ -1,11 +1,12 @@
 // Editor-only settings for the Class and Species studios: menus, where their assets live, ID prefixes, new-class defaults,
-// stat range and form layout.
+// stat range, form layout and colors.
 using UnityEngine;
 using WanderersGuild.EditorTools.Database;
 
 namespace WanderersGuild.EditorTools.Studio
 {
-    // NOTE: Like RequestStudioConfig — GameConfig has no instance in Edit Mode, so editor tools keep their settings here.
+    // NOTE: Like RequestStudioConfig — GameConfig has no instance in Edit Mode, so editor tools keep their settings here. Name
+    // limits are in TextLimits (ClassName / SpeciesName), shared with the text validator.
     public static class DataStudioConfig
     {
         public const string ClassMenuPath = "Tools/Wanderer's Guild/Studio/Class Studio";
@@ -40,6 +41,10 @@ namespace WanderersGuild.EditorTools.Studio
         public const float FormPadding = 8f;
         public const float DescriptionHeight = 54f;
 
+        // NOTE: Width of the "7/10" counter beside a limited name field.
+        public const float UsageWidth = 48f;
+
         public static readonly Color FaintText = new(0.6f, 0.6f, 0.6f);
+        public static readonly Color OverLimit = new(0.85f, 0.30f, 0.25f);
     }
 }

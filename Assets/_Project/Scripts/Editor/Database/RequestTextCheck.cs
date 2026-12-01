@@ -1,6 +1,6 @@
 // Text-length check for requests: name (12 characters at 12px), description (4 lines of 24 at 8px) and "Category · Origin".
 using System;
-using WanderersGuild;
+using Editor;
 using Object = UnityEngine.Object;
 
 namespace WanderersGuild.EditorTools.Database

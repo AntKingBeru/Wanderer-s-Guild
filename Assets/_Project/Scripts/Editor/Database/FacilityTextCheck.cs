@@ -1,6 +1,6 @@
 // Text-length check for facilities: catalog card name, info and limit lines, and the room card title at the highest level.
 using System;
-using WanderersGuild;
+using Editor;
 using Object = UnityEngine.Object;
 
 namespace WanderersGuild.EditorTools.Database

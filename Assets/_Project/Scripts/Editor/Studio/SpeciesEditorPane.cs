@@ -1,4 +1,5 @@
-// The Species Studio form: name, icon, description, base stats and growth per level. Writes every edit into the bound draft.
+// The Species Studio form: name (8 characters), icon, description, base stats and growth per level. Writes every edit into the
+// bound draft.
 using System;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
@@ -8,7 +9,7 @@ namespace WanderersGuild.EditorTools.Studio
     public sealed class SpeciesEditorPane
     {
         private readonly Action _onEdited;
-        private readonly TextField _name;
+        private readonly LimitedNameField _name;
         private readonly ObjectField _icon;
         private readonly TextField _description;
         private readonly StatBlockField _stats;
@@ -22,10 +23,10 @@ namespace WanderersGuild.EditorTools.Studio
             _onEdited = onEdited;
             Root = StudioForm.Page();
 
-            _name = StudioForm.TextInput("Name", false, text => Edit(draft => draft.DisplayName = text));
+            _name = new LimitedNameField("Name", TextLimits.SpeciesName, text => Edit(draft => draft.DisplayName = text));
             _icon = StudioForm.SpriteField("Icon", sprite => Edit(draft => draft.Icon = sprite));
             _description = StudioForm.TextInput("Description", true, text => Edit(draft => draft.Description = text));
-            Root.Add(StudioForm.Section("Identity", _name, _icon, _description));
+            Root.Add(StudioForm.Section("Identity", _name.Root, _icon, _description));
 
             _stats = new StatBlockField("Base stats", "Added to the class's base stats; may be negative.",
                                         stats => Edit(draft => draft.Stats = stats));
@@ -38,14 +39,14 @@ namespace WanderersGuild.EditorTools.Studio
         public void Show(SpeciesDraft draft)
         {
             _draft = draft;
-            StudioForm.Set(_name, draft.DisplayName);
+            _name.SetValue(draft.DisplayName);
             StudioForm.SetSprite(_icon, draft.Icon);
             StudioForm.Set(_description, draft.Description);
             _stats.SetValue(draft.Stats);
             _growth.SetValue(draft.Growth);
         }
 
-        public void FocusName() => _name.schedule.Execute(() => _name.Focus());
+        public void FocusName() => _name.Focus();
 
         private void Edit(Action<SpeciesDraft> apply)
         {

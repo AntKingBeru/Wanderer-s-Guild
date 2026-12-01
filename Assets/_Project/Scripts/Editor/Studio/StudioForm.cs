@@ -127,7 +127,8 @@ namespace WanderersGuild.EditorTools.Studio
                 field.SetValueWithoutNotify(value);
         }
 
-        private static void AlignLabel(VisualElement field)
+        // Gives a field's label the form's fixed width, so every field's input starts at the same x.
+        public static void AlignLabel(VisualElement field)
         {
             var label = field.Q<Label>(className: LabelClass);
             if (label == null)

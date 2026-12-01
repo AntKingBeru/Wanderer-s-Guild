@@ -2093,7 +2093,7 @@ namespace WanderersGuild
     
     #region Text Limits
     // NOTE: Constants, not inspector values: they mirror the font and the USS box sizes, so the editor's text validator and the
-    // Requests Studio read them without a scene. When a box's USS size changes, change its width here (each comment names the rule).
+    // studios read them without a scene. When a box's USS size changes, change its width here (each comment names the rule).
     public static class TextLimits
     {
         // monogram-extended at 12px (BaseFontSize): every character advances 4.5 UI px, a line is 9.49 UI px tall (× lines = a
@@ -2110,6 +2110,12 @@ namespace WanderersGuild
         public static readonly TextBox RequestTitle = new("Name", 59f, 1);
         public static readonly TextBox RequestObjective = new("Description", 77f, 4, SmallFontSize);
         public static readonly TextBox RequestMeta = new("Category · origin", 89f, 1, SmallFontSize);
+
+        // Class and species names: 10 and 8 characters, spaces included (Class / Species Studio, Validate Text Lengths).
+        // NOTE: No UI box yet — sized for 12px like the request name. When their UI exists, set these to its box widths (or
+        // pass its font size).
+        public static readonly TextBox ClassName = new("Class name", 50f, 1);
+        public static readonly TextBox SpeciesName = new("Species name", 41f, 1);
 
         // Lifted note's party column (QuestBoard.uss › .note-col--party, 119px): "Name · Lv 12".
         public static readonly TextBox NoteMember = new("Quest note member line", 119f, 1);
