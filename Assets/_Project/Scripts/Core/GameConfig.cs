@@ -1284,7 +1284,7 @@ namespace WanderersGuild
 
         [Header("Outcome")]
         [Tooltip("XP per member and guild rank points on success, by quest rank F → National.")]
-        [SerializeField] private long[] experienceByRank = { 150, 300, 600, 1200, 2400, 4800, 9600, 19200 };
+        [SerializeField] private long[] experienceByRank = { 200, 400, 800, 1600, 3200, 6400, 12800, 25600 };
         [SerializeField] private long[] rankPointsByRank = { 10, 20, 40, 80, 160, 320, 640, 1280 };
         [Tooltip("Reputation on success / failure. (Expiry and cancel use GameConfig › Requests: −2 / −1.)")]
         [SerializeField] private int successReputation = 2;
@@ -1431,18 +1431,19 @@ namespace WanderersGuild
     
     #region Adventurers
     // Cumulative XP needed for each level (index 0 = level 1 = 0 XP). Default: the D&D 5e table, cap 20.
-    [Serializable]
+        [Serializable]
     public class ExperienceTable
     {
-        private static readonly long[] Defaults = { 0, 200, 500, 1000, 1800, 3000, 4600, 6600, 9200, 12500 };
+        [Tooltip("XP from level 1 to 2. Each later level costs Growth times the one before (rounded to 10).")]
+        [SerializeField, Min(1)] private long firstLevelXp = 100;
+        [SerializeField, Range(1f, 1.2f)] private float growth = 1.055f;
+        [Tooltip("The highest level (each rank's cap is in Adventurers › Level Cap By Rank).")]
+        [SerializeField, Range(2, 200)] private int maxLevel = 99;
 
-        [Tooltip("Total XP to reach each level of a class, starting at level 1 (must be 0) and strictly ascending. Its LENGTH is " +
-                 "the level cap (10 = cap 10).")]
-        [SerializeField] private long[] thresholds = (long[])Defaults.Clone();
+        // NOTE: Built once from the values above — a Play Mode inspector edit shows after the next script reload.
+        [NonSerialized] private long[] _table;
 
-        private long[] _validated;
-
-        private long[] Table => _validated ??= Validate();
+        private long[] Table => _table ??= Build();
 
         public int MaxLevel => Table.Length;
 
@@ -1459,7 +1460,7 @@ namespace WanderersGuild
             return level;
         }
 
-        // Progress from this level's threshold to the next (0–1); 1 at the cap.
+        // Progress from this level's threshold to the next (0–1); 1 at the highest level.
         public float Progress(long experience)
         {
             var level = LevelFor(experience);
@@ -1471,17 +1472,17 @@ namespace WanderersGuild
             return Mathf.Clamp01((float)(experience - from) / (to - from));
         }
 
-        private long[] Validate()
+        // Level 1 at 0 XP, then + round10(first × growth^(level − 1)) per level (at least 10).
+        private long[] Build()
         {
-            var valid = thresholds is { Length: >= 1 } && thresholds[0] == 0;
-            for (var i = 1; valid && i < thresholds.Length; i++)
-                valid = thresholds[i] > thresholds[i - 1];
-
-            if (valid)
-                return thresholds;
-
-            Debug.LogWarning("[ExperienceTable] Thresholds must start at 0 and strictly rise; using the defaults.");
-            return Defaults;
+            var count = Mathf.Max(2, maxLevel);
+            var table = new long[count];
+            for (var level = 1; level < count; level++)
+            {
+                var step = Math.Round(Math.Max(1L, firstLevelXp) * Math.Pow(growth, level - 1) / 10d) * 10d;
+                table[level] = table[level - 1] + Math.Max(10L, (long)step);
+            }
+            return table;
         }
     }
 
@@ -1514,6 +1515,12 @@ namespace WanderersGuild
 
         [Tooltip("Starting wealth = a random amount in this range × the adventurer's level.")]
         [SerializeField] private Vector2Int wealthPerLevel = new(20, 60);
+        
+        [Header("Levels")]
+        [Tooltip("Every stat before species and class growth.")]
+        [SerializeField, Min(0)] private int baseStat = 5;
+        [Tooltip("Highest level for each adventurer rank, F → National. XP stops there until the next promotion.")]
+        [SerializeField] private int[] levelCapByRank = { 25, 40, 55, 70, 80, 90, 99, 99 };
 
         [SerializeField] private ExperienceTable experience = new();
 
@@ -1525,12 +1532,18 @@ namespace WanderersGuild
         public int Capacity => capacity;
         public IReadOnlyList<StartingAdventurerSpec> StartingParty => startingParty ?? Array.Empty<StartingAdventurerSpec>();
         public Vector2Int WealthPerLevel => new(Mathf.Max(0, wealthPerLevel.x), Mathf.Max(wealthPerLevel.x, wealthPerLevel.y));
+        public int BaseStat => baseStat;
         public ExperienceTable Experience => experience;
+
+        // The rank's level cap (within 1…the table's highest level).
+        public int LevelCap(GuildRank rank) =>
+            Mathf.Clamp(levelCapByRank is { Length: > 0 } ? levelCapByRank[Mathf.Clamp((int)rank, 0, levelCapByRank.Length - 1)]
+                : experience.MaxLevel, 1, experience.MaxLevel);
 
         public float ArrivalChance(ReputationLevel level) => ByLevel(arrivalChanceByReputation, level, 0.5f);
 
         public int MaxArrivalLevel(ReputationLevel level) =>
-            Mathf.Clamp(ByLevel(maxArrivalLevelByReputation, level, 1), 1, experience.MaxLevel);
+            Mathf.Clamp(ByLevel(maxArrivalLevelByReputation, level, 1), 1, LevelCap(GuildRank.F));
 
         private static T ByLevel<T>(T[] values, ReputationLevel level, T fallback) =>
             values == null || values.Length == 0 ? fallback : values[Mathf.Clamp((int)level, 0, values.Length - 1)];
@@ -1548,9 +1561,9 @@ namespace WanderersGuild
         [SerializeField, Min(0f)] private float oneBelowProgress = 0.5f;
 
         [Header("Eligibility")]
-        [Tooltip("Minimum level IN THE CURRENT CLASS to take the exam for each rank, F → National (F is never a target). " +
-                 "Each class tier covers two ranks: base classes E/D, tier 2 C/B, tier 3 A/S.")]
-        [SerializeField] private int[] minLevelByRank = { 1, 3, 6, 3, 6, 3, 6, 10 };
+        [Tooltip("An exam needs the adventurer within this share of their rank's level cap (0.1: F cap 25 → level 22). " +
+                 "National always needs the highest level.")]
+        [SerializeField, Range(0f, 0.5f)] private float examLevelShare = 0.1f;
 
         [Header("Exam")]
         [Tooltip("Fee the guild pays for an exam, by target rank F → National.")]
@@ -1568,6 +1581,7 @@ namespace WanderersGuild
         [Tooltip("Roster flag for someone ready for their promotion exam (gold aside). Empty = a framed \"P\".")]
         [SerializeField] private Sprite readyIcon;
 
+        public float ExamLevelShare => examLevelShare;
         public float ProgressRequired => progressRequired;
         public float ExamDifficultyScale => examDifficultyScale;
         public float FailProgressKept => failProgressKept;
@@ -1585,8 +1599,7 @@ namespace WanderersGuild
                 _ => difference == -1 ? oneBelowProgress : 0f
             };
         }
-
-        public int MinLevel(GuildRank target) => Mathf.Max(1, ByIndex(minLevelByRank, (int)target, 1));
+        
         public long Fee(GuildRank target) => Math.Max(0L, ByIndex(feeByRank, (int)target, 0L));
 
         // NOTE: At least 1 day; a short or empty list uses its last value (or 2 days).
@@ -2144,7 +2157,7 @@ namespace WanderersGuild
         // NOTE: No UI box yet — sized for 12px like the request name. When their UI exists, set these to its box widths (or
         // pass its font size).
         public static readonly TextBox ClassName = new("Class name", 50f, 1);
-        public static readonly TextBox SpeciesName = new("Species name", 41f, 1);
+        public static readonly TextBox SpeciesName = new("Species name", 50f, 1);
 
         // Lifted note's party column (QuestBoard.uss › .note-col--party, 119px): "Name · Lv 12".
         public static readonly TextBox NoteMember = new("Quest note member line", 119f, 1);

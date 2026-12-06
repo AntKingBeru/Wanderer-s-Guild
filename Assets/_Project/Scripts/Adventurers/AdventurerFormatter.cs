@@ -1,6 +1,7 @@
 // Display strings for adventurers: given name, species · class, rank · level, XP, rank progress, stats, wealth, affinities, gear, status, promotion hint.
 using System.Text;
 using System.Globalization;
+using System.Collections.Generic;
 
 namespace WanderersGuild
 {
@@ -24,11 +25,13 @@ namespace WanderersGuild
 
         public static string ShortLevel(Adventurer adventurer) => $"Lv {adventurer.Level}";
 
-        // "XP 1,200 / 2,700" — total XP toward the next level's threshold; "MAX" at the cap.
+        // "XP 1,200 / 2,700" toward the next level; "XP MAX" at the highest level; "XP: rank cap" until the next promotion.
         public static string Experience(Adventurer adventurer, ExperienceTable table)
         {
-            if (adventurer.IsMaxLevel)
+            if (adventurer.Level >= adventurer.MaxLevel)
                 return "XP MAX";
+            if (adventurer.IsAtLevelCap)
+                return "XP: rank cap";
 
             var next = table.ThresholdFor(adventurer.Level + 1);
             return $"XP {Number(adventurer.Experience)} / {Number(next)}";
@@ -50,20 +53,14 @@ namespace WanderersGuild
 
         public static string Wealth(Adventurer adventurer) => $"Wealth: {Number(adventurer.Wealth)}g";
 
+        // "Good at: Combat, Escort, Gathering" — the class's categories, then the species' (if it isn't one of them).
         public static string Affinities(Adventurer adventurer)
         {
-            var affinities = adventurer.Class.CategoryAffinities;
-            if (affinities.Count == 0)
-                return "Good at: —";
+            List<QuestCategory> categories = new(adventurer.Class.CategoryAffinities);
+            if (!categories.Contains(adventurer.Species.Affinity))
+                categories.Add(adventurer.Species.Affinity);
 
-            StringBuilder text = new("Good at: ");
-            for (var i = 0; i < affinities.Count; i++)
-            {
-                if (i > 0)
-                    text.Append(", ");
-                text.Append(affinities[i]);
-            }
-            return text.ToString();
+            return categories.Count == 0 ? "Good at: —" : $"Good at: {string.Join(", ", categories)}";
         }
 
         // "Gear: Sword, Shield, Leather Armor" (slot order), or "Gear: —".

@@ -152,9 +152,8 @@ namespace WanderersGuild
             }
 
             var previous = adventurer.Class;
-            var retained = AdvancementRules.RetainedAfter(adventurer, target);
             adventurer.EndTrial();
-            adventurer.AdvanceTo(target, retained);
+            adventurer.AdvanceTo(target);
 
             var refund = ClassGearSwap.Apply(adventurer, target, AdventurerManager.Instance.Equipment,
                                              GameConfig.Instance.Equipment.SellBackFraction);

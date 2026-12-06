@@ -31,7 +31,7 @@ namespace WanderersGuild
             if (adventurer.RankProgress < settings.ProgressRequired)
                 return PromotionCheck.Blocked(target, fee, "Needs more rank progress");
 
-            var minLevel = settings.MinLevel(target);
+            var minLevel = LevelRules.MinExamLevel(adventurer, target, settings);
             if (adventurer.Level < minLevel)
                 return PromotionCheck.Blocked(target, fee, $"Needs level {minLevel}");
             if (target > guildRank)

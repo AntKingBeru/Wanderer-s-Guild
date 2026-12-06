@@ -1,5 +1,5 @@
-// Creates new adventurers — random arrivals (base classes + unlocked advanced classes) and the fixed starting party — with
-// name, level, wealth, their class's starting gear, and (advanced classes) the rank and growth of their earlier classes.
+// Creates new adventurers — random arrivals (base classes + unlocked upgraded classes) and the fixed starting party — with
+// name, level, class growth, wealth and their class's starter gear.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,14 +18,7 @@ namespace WanderersGuild
         private readonly IReadOnlyDictionary<string, EquipmentData> _equipment;
         private readonly AdventurerNameGenerator _names;
         private readonly List<ClassData> _eligible = new();
-        private readonly HashSet<string> _warnedGear = new();
-
-        /// <param name="settings"></param>
-        /// <param name="species"></param>
-        /// <param name="baseClasses"></param>
-        /// <param name="allClasses"></param>
-        /// <param name="isUnlocked">Whether an advanced class id has been unlocked (asked at arrival time, not here).</param>
-        /// <param name="equipment"></param>
+        
         public AdventurerFactory(AdventurerSettings settings, IReadOnlyList<SpeciesData> species, IReadOnlyList<ClassData> baseClasses,
                                  IReadOnlyList<ClassData> allClasses, Func<string, bool> isUnlocked,
                                  IReadOnlyDictionary<string, EquipmentData> equipment)
@@ -40,8 +33,9 @@ namespace WanderersGuild
             _names = new AdventurerNameGenerator(settings.NameList, settings.MaxNameLength, settings.RecentNameMemory);
         }
 
-        // A random arrival: random species, a random eligible class (base, or an unlocked advanced class — each gated
-        // by its required guild rank, all equally likely), level by reputation. False when no species or no class qualifies.
+        // A random arrival: random species, a random eligible class (each gated by its min rank, all equally likely). Base
+        // classes arrive at rank F with a level by reputation; upgraded classes as if they had just upgraded (ClassLineage).
+        // False when no species or no class qualifies.
         public bool TryCreate(int id, GuildRank guildRank, ReputationLevel reputation, long nowMinutes,
                               ICollection<string> takenNames, out Adventurer adventurer)
         {
@@ -52,15 +46,27 @@ namespace WanderersGuild
 
             var species = _species[Random.Range(0, _species.Count)];
             var chosen = _eligible[Random.Range(0, _eligible.Count)];
-            var level = Random.Range(1, _settings.MaxArrivalLevel(reputation) + 1);
 
-            var (rank, retained) = ClassLineage.ArrivalProfile(chosen, species, _predecessorOf, _settings.Experience.MaxLevel);
-            adventurer = Build(id, _names.Next(species, takenNames), species, chosen, level, nowMinutes, rank, retained);
+            GuildRank rank;
+            int level;
+            StatBlock growth;
+            if (_predecessorOf.ContainsKey(chosen.Id))
+            {
+                (rank, level, growth) = ClassLineage.ArrivalProfile(chosen, _predecessorOf, _settings);
+            }
+            else
+            {
+                rank = GuildRank.F;
+                level = Random.Range(1, _settings.MaxArrivalLevel(reputation) + 1);
+                growth = chosen.Growth * level;
+            }
+
+            adventurer = Build(id, _names.Next(species, takenNames), species, chosen, level, nowMinutes, rank, growth);
             return true;
         }
 
-        // One of the new guild's starting adventurers (always as specified: rank F, no retained growth).
-        // False if the spec has no species or class.
+        // One of the new guild's starting adventurers (rank F, every level in the given class). False if the spec has no species
+        // or class.
         public bool TryCreateStarting(int id, StartingAdventurerSpec spec, long nowMinutes, ICollection<string> takenNames,
                                       out Adventurer adventurer)
         {
@@ -71,54 +77,41 @@ namespace WanderersGuild
             var name = !string.IsNullOrWhiteSpace(spec.Name) && !takenNames.Contains(spec.Name.Trim())
                 ? spec.Name.Trim()
                 : _names.Next(spec.Species, takenNames);
-            var level = Mathf.Clamp(spec.Level, 1, _settings.Experience.MaxLevel);
+            var level = Mathf.Clamp(spec.Level, 1, _settings.LevelCap(GuildRank.F));
 
-            adventurer = Build(id, name, spec.Species, spec.Class, level, nowMinutes, GuildRank.F, default);
+            adventurer = Build(id, name, spec.Species, spec.Class, level, nowMinutes, GuildRank.F, spec.Class.Growth * level);
             return true;
         }
 
-        // NOTE: Base classes are always in the pool; an advanced class only once it's unlocked (someone advanced into it).
+        // NOTE: Base classes are always in the pool; an upgraded class only once it's unlocked (someone upgraded into it).
         private void FillEligible(GuildRank guildRank)
         {
             _eligible.Clear();
             foreach (var classData in _baseClasses)
             {
-                if (classData.RequiredGuildRank <= guildRank) _eligible.Add(classData);
+                if (classData != null && classData.MinRank <= guildRank)
+                    _eligible.Add(classData);
             }
 
             foreach (var classData in _allClasses)
             {
                 if (classData == null || !_predecessorOf.ContainsKey(classData.Id))
                     continue;
-                if (classData.RequiredGuildRank <= guildRank && _isUnlocked != null && _isUnlocked(classData.Id))
+                if (classData.MinRank <= guildRank && _isUnlocked != null && _isUnlocked(classData.Id))
                     _eligible.Add(classData);
             }
         }
 
         private Adventurer Build(int id, string name, SpeciesData species, ClassData classData, int level, long nowMinutes,
-                                 GuildRank rank, StatBlock retained)
+                                 GuildRank rank, StatBlock growth)
         {
             var wealthRange = _settings.WealthPerLevel;
             var wealth = Random.Range(wealthRange.x, wealthRange.y + 1) * level;
             var experience = _settings.Experience.ThresholdFor(level);
+            var gear = StarterGear.For(classData, _equipment.Values).ToArray();
 
             return new Adventurer(id, name, species, classData, experience, rank, wealth, AdventurerStatus.Idle,
-                                  nowMinutes, retained, _settings.Experience, equipment: StartingGear(classData));
-        }
-
-        // NOTE: Unknown ids are warned once each and skipped (the adventurer arrives without that item).
-        private EquipmentData[] StartingGear(ClassData classData)
-        {
-            var ids = classData.StartingGearIds;
-            var gear = new EquipmentData[ids.Count];
-            for (var i = 0; i < ids.Count; i++)
-            {
-                if (_equipment.TryGetValue(ids[i], out gear[i]))
-                    continue;
-                if (_warnedGear.Add(ids[i]))
-                    Debug.LogWarning($"[AdventurerFactory] Class '{classData.Id}' starting gear '{ids[i]}' isn't in the equipment database.");
-            }
-            return gear;
+                                  nowMinutes, growth, _settings, equipment: gear);
         }
     }
 }

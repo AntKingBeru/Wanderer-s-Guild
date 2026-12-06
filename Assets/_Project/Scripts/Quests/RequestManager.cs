@@ -156,7 +156,7 @@ namespace WanderersGuild
 
             var added = 0;
             foreach (var request in from template in _generator
-                         .Pick(count, rank, reputation, _board) let expiresAt = nowMinutes + (long)template.ExpirationDays * GameCalendar.MinutesPerDay
+                         .Pick(count, rank, reputation, _board) let expiresAt = nowMinutes + (long)template.DurationDays * GameCalendar.MinutesPerDay
                      select new ActiveRequest(_nextInstanceId++, template, nowMinutes, expiresAt) into request where _board.TryAdd(request) select request)
             {
                 GameEventsRelay.OnRequestAdded.Invoke(request);
@@ -181,7 +181,7 @@ namespace WanderersGuild
 
             var now = NowMinutes;
             var request = new ActiveRequest(_nextInstanceId++, template, now,
-                now + (long)template.ExpirationDays * GameCalendar.MinutesPerDay);
+                now + (long)template.DurationDays * GameCalendar.MinutesPerDay);
             if (_board.TryAdd(request))
                 GameEventsRelay.OnRequestAdded.Invoke(request);
         }

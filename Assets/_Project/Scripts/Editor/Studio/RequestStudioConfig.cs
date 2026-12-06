@@ -10,8 +10,6 @@ namespace WanderersGuild.EditorTools.Studio
     // DatabaseImportConfig. Card text sizes come from TextLimits, so the preview and the game share one set of limits.
     public static class RequestStudioConfig
     {
-        public const string MenuPath = "Tools/Wanderer's Guild/Studio/Requests Studio";
-
         // The studio's stylesheet (caret and selection color), found by file name anywhere in the project.
         public const string StyleSheetName = "RequestStudio";
 
@@ -32,12 +30,12 @@ namespace WanderersGuild.EditorTools.Studio
         public const QuestCategory DefaultCategory = QuestCategory.Combat;
         public const RequestSource DefaultSource = RequestSource.Settlement;
         public const int DefaultReward = 0;
-        public const int DefaultExpirationDays = 7;
+        public const int DefaultDurationDays = 7;
 
         // Value limits.
         public const int MaxReward = 99999;
         public const int RewardDigits = 5;
-        public const int MaxExpirationDays = 99;
+        public const int MaxDurationDays = 99;
 
         // NOTE: RequestData's [Range(1, 7)] — ApplyImport clamps party size to it whatever GameConfig allows.
         public const int MaxPartySize = 7;

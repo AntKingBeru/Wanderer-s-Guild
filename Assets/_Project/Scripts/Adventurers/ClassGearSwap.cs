@@ -1,5 +1,6 @@
 // Re-equips an adventurer for a new class: unusable items come off (their sell-back value is returned), then the new class's
-// starting gear fills empty slots (two-handed rules respected).
+// starter gear fills empty slots (two-handed rules respected).
+using System.Linq;
 using System.Collections.Generic;
 
 namespace WanderersGuild
@@ -23,15 +24,9 @@ namespace WanderersGuild
                 adventurer.Equipment.Set(slot, null);
             }
 
-            foreach (var id in newClass.StartingGearIds)
+            foreach (var item in StarterGear.For(newClass, items.Values)
+                         .Where(item => adventurer.Equipment[item.Slot] == null && Fits(adventurer, item)))
             {
-                if (!items.TryGetValue(id, out var item) || !item.CanBeUsedBy(newClass))
-                    continue;
-                if (adventurer.Equipment[item.Slot] != null)
-                    continue;
-                if (!Fits(adventurer, item))
-                    continue;
-
                 adventurer.Equipment.Set(item.Slot, item);
             }
             return refund;

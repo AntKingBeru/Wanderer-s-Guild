@@ -1,1 +1,2 @@
 quest-categories-v2
+class-upgrades-from-v1

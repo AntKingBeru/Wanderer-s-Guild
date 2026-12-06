@@ -72,7 +72,7 @@ namespace WanderersGuild
             _name.EnableInClassList(PromotionClass, readiness == RosterReadiness.Promotion);
             _name.EnableInClassList(AdvancementClass, readiness == RosterReadiness.Advancement);
             ShowMood(mood);
-            _classIcon.Set(adventurer.Class.IconFor(adventurer.Rank), adventurer.Class.DisplayName);
+            _classIcon.Set(adventurer.Class.Icon, adventurer.Class.DisplayName);
             _class.Text = adventurer.Class.DisplayName;
 
             var status = AdventurerFormatter.RowStatus(adventurer);

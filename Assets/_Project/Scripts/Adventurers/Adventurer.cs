@@ -1,28 +1,30 @@
-// One guild adventurer: identity, species and class, experience (level derived), rank + progress, wealth, status, exam, gear,
-// supper buff, injury, party, return from a recall, class trial and advancement.
+// One guild adventurer: identity, species and class, experience (level derived, capped by rank), class growth, rank + progress,
+// wealth, status, exam, gear, supper buff, injury, party, return from a recall, class trial and advancement.
 namespace WanderersGuild
 {
     public sealed class Adventurer
     {
-        private readonly ExperienceTable _levels;
+        private readonly AdventurerSettings _settings;
 
         public Adventurer(int id, string name, SpeciesData species, ClassData classData, long experience, GuildRank rank,
-                          int wealth, AdventurerStatus status, long joinedAtMinutes, StatBlock retainedGrowth, ExperienceTable levels,
+                          int wealth, AdventurerStatus status, long joinedAtMinutes, StatBlock classGrowth, AdventurerSettings settings,
                           float rankProgress = 0f, long examReturnsAtMinutes = 0, EquipmentData[] equipment = null,
                           float wellFedBonus = 0f, InjurySeverity injury = InjurySeverity.None, long injuredUntilMinutes = 0,
                           long returningUntilMinutes = 0, string trialClassId = null, long trialReturnsAtMinutes = 0)
         {
-            _levels = levels;
+            _settings = settings;
             Id = id;
             Name = name;
             Species = species;
             Class = classData;
-            Experience = System.Math.Clamp(experience, 0L, levels.ThresholdFor(levels.MaxLevel));
             Rank = rank;
+
+            // NOTE: After Rank — XP never passes the rank's cap (it stops there until the next promotion).
+            Experience = System.Math.Clamp(experience, 0L, Table.ThresholdFor(LevelCap));
             Wealth = System.Math.Max(0, wealth);
             Status = status;
             JoinedAtMinutes = joinedAtMinutes;
-            RetainedGrowth = retainedGrowth;
+            ClassGrowth = classGrowth;
             RankProgress = System.Math.Max(0f, rankProgress);
             ExamReturnsAtMinutes = System.Math.Max(0L, examReturnsAtMinutes);
             WellFedBonus = System.Math.Max(0f, wellFedBonus);
@@ -50,7 +52,7 @@ namespace WanderersGuild
         // Current class — changes only by passing a class trial (AdvanceTo).
         public ClassData Class { get; private set; }
 
-        // Total XP in the current class (cumulative table); clamped at the level cap; 0 after advancing.
+        // Total XP over the adventurer's whole career (never reset); held at the rank's cap.
         public long Experience { get; private set; }
 
         // Adventurer rank — raised only by passing a promotion exam.
@@ -68,8 +70,8 @@ namespace WanderersGuild
         // When a running promotion exam ends; 0 = none.
         public long ExamReturnsAtMinutes { get; private set; }
 
-        // Stat growth kept through class advancement (set only by AdvanceTo).
-        public StatBlock RetainedGrowth { get; private set; }
+        // Every level's class points so far — each level added in the class held then (AddExperience).
+        public StatBlock ClassGrowth { get; private set; }
 
         // Worn gear (changed by the armory and class advancement).
         public AdventurerEquipment Equipment { get; } = new();
@@ -95,32 +97,43 @@ namespace WanderersGuild
         public int PartyId { get; private set; }
         public float TeamworkBonus { get; private set; }
         public bool IsInParty => PartyId != 0;
-        
+
         // Quest power bonus from satisfaction (Happy). Set only by SatisfactionManager (not saved — recomputed on load).
         public float MoraleBonus { get; private set; }
 
         public void SetMorale(float bonus) => MoraleBonus = System.Math.Max(0f, bonus);
 
-        public int Level => _levels.LevelFor(Experience);
-        public bool IsMaxLevel => Level >= _levels.MaxLevel;
-        public float LevelProgress => _levels.Progress(Experience);
+        private ExperienceTable Table => _settings.Experience;
 
-        // The stat formula without gear (class, species, level, retained growth).
-        public StatBlock BaseStats => AdventurerStats.Compute(Class, Species, Level, RetainedGrowth);
+        // The highest level of the adventurer's rank / of any rank, and the highest level overall.
+        public int LevelCap => _settings.LevelCap(Rank);
+        public int LevelCapFor(GuildRank rank) => _settings.LevelCap(rank);
+        public int MaxLevel => Table.MaxLevel;
+
+        public int Level => System.Math.Min(Table.LevelFor(Experience), LevelCap);
+        public bool IsAtLevelCap => Level >= LevelCap;
+        public float LevelProgress => IsAtLevelCap ? 1f : Table.Progress(Experience);
+
+        // The stat formula without gear (base, species boost × level, class growth).
+        public StatBlock BaseStats => AdventurerStats.Compute(Species, Level, ClassGrowth, _settings.BaseStat);
 
         // Stats including gear — what quests, exams and the roster use.
         public StatBlock Stats => BaseStats + Equipment.Bonus;
 
-        // Adds XP (clamped at the cap). Returns how many levels were gained.
+        // Adds XP, stopping at the rank's cap; every level gained adds the current class's points. Returns levels gained.
         public int AddExperience(long amount)
         {
-            if (amount <= 0 || IsMaxLevel)
+            if (amount <= 0 || IsAtLevelCap)
                 return 0;
 
             var before = Level;
-            var cap = _levels.ThresholdFor(_levels.MaxLevel);
+            var cap = Table.ThresholdFor(LevelCap);
             Experience = amount > cap - Experience ? cap : Experience + amount;
-            return Level - before;
+
+            var gained = Level - before;
+            if (gained > 0)
+                ClassGrowth += Class.Growth * gained;
+            return gained;
         }
 
         // Adds personal gold (saturating; never below 0).
@@ -193,15 +206,14 @@ namespace WanderersGuild
             TrialReturnsAtMinutes = 0;
         }
 
-        // Becomes the new class at level 1 (XP 0) with the given retained growth; rank kept, rank progress reset.
-        public void AdvanceTo(ClassData newClass, StatBlock retainedGrowth)
+        // Becomes the new class: level, XP and growth so far are kept (later levels use the new class's points); rank kept,
+        // rank progress reset.
+        public void AdvanceTo(ClassData newClass)
         {
             if (newClass == null)
                 return;
 
             Class = newClass;
-            Experience = 0;
-            RetainedGrowth = retainedGrowth;
             RankProgress = 0f;
         }
 
@@ -231,7 +243,7 @@ namespace WanderersGuild
             InjuredUntilMinutes = System.Math.Max(InjuredUntilMinutes, untilMinutes);
             Status = AdventurerStatus.Injured;
         }
-        
+
         // NOTE: The infirmary takes time off an injury; the recovery itself happens at the injury system's next check.
         public void HasteRecovery(long minutes)
         {
@@ -262,7 +274,7 @@ namespace WanderersGuild
             Status = AdventurerStatus.InExam;
         }
 
-        // Passed: the new rank, progress back to 0.
+        // Passed: the new rank (a higher level cap — XP resumes), progress back to 0.
         public void PassExam(GuildRank newRank)
         {
             Rank = newRank;
@@ -290,7 +302,7 @@ namespace WanderersGuild
 #endif
 
         public SavedAdventurer ToSaved() =>
-            new(Id, Name, Species.Id, Class.Id, Experience, Rank, Wealth, Status, JoinedAtMinutes, RetainedGrowth,
+            new(Id, Name, Species.Id, Class.Id, Experience, Rank, Wealth, Status, JoinedAtMinutes, ClassGrowth,
                 RankProgress, ExamReturnsAtMinutes, Equipment.ToIds(), WellFedBonus, Injury, InjuredUntilMinutes,
                 ReturningUntilMinutes, TrialClassId, TrialReturnsAtMinutes);
 

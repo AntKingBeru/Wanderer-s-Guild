@@ -10,7 +10,7 @@ namespace WanderersGuild.EditorTools.Studio
         private const float Spacing = 4f;
 
         private readonly TextField _id;
-        private readonly IntegerField _expiration;
+        private readonly IntegerField _duration;
         private readonly Label _nameUsage;
         private readonly Label _descriptionUsage;
         private readonly HelpBox _configNote;
@@ -48,23 +48,21 @@ namespace WanderersGuild.EditorTools.Studio
             };
             _id.RegisterValueChangedCallback(evt => Edit(draft => draft.Id = evt.newValue, onEdited));
 
-            _expiration = new IntegerField("Expires after (days)")
+            _duration = new IntegerField("Duration (days)")
             {
                 isDelayed = true,
-                tooltip = "In-game days from posting until it expires (−2 reputation).",
-                style =
-                {
-                    width = 210
-                }
+                tooltip = "In-game days from when the request arrives until it runs out (−2 reputation). It keeps running after " +
+                          "the request is posted as a quest.",
+                style = { width = 210 }
             };
-            _expiration.RegisterValueChangedCallback(evt =>
+            _duration.RegisterValueChangedCallback(evt =>
             {
-                var days = Mathf.Clamp(evt.newValue, 1, RequestStudioConfig.MaxExpirationDays);
+                var days = Mathf.Clamp(evt.newValue, 1, RequestStudioConfig.MaxDurationDays);
                 if (days != evt.newValue)
-                    _expiration.SetValueWithoutNotify(days);
-                Edit(draft => draft.ExpirationDays = days, onEdited);
+                    _duration.SetValueWithoutNotify(days);
+                Edit(draft => draft.DurationDays = days, onEdited);
             });
-            Root.Add(Row(_id, _expiration));
+            Root.Add(Row(_id, _duration));
 
             _nameUsage = new Label();
             _descriptionUsage = new Label
@@ -122,8 +120,8 @@ namespace WanderersGuild.EditorTools.Studio
             _id.SetEnabled(draft.IsNew);
             _id.textEdition.placeholder = draft.IsNew && string.IsNullOrEmpty(draft.Id) ? $"Auto: {savedId}" : string.Empty;
 
-            if (_expiration.value != draft.ExpirationDays)
-                _expiration.SetValueWithoutNotify(draft.ExpirationDays);
+            if (_duration.value != draft.DurationDays)
+                _duration.SetValueWithoutNotify(draft.DurationDays);
 
             ShowUsage(_nameUsage, TextLimits.RequestTitle, draft.DisplayName.Trim());
             ShowUsage(_descriptionUsage, TextLimits.RequestObjective, draft.Description);

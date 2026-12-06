@@ -1,4 +1,5 @@
-// One adventurer species (imported from the Species sheet): name, description, base stats and growth per level.
+// One adventurer species (Data Studio › Species): name, icon, base sprite, stat boost per level, quest affinity, and its name
+// list (assigned by hand).
 using UnityEngine;
 
 namespace WanderersGuild
@@ -9,36 +10,43 @@ namespace WanderersGuild
         [Tooltip("Stable, unique id (also the asset's file name) — saves refer to species by it.")]
         [SerializeField] private string id;
         [SerializeField] private string displayName;
-        [SerializeField, TextArea] private string description;
-        [Tooltip("Not set by the importer (yet) — assign by hand; reloads keep it.")]
+        [Tooltip("16×16 icon.")]
         [SerializeField] private Sprite icon;
-        [Tooltip("Names for this species' adventurers — assign by hand (reloads keep it; Tools › Wanderer's Guild › " +
-                 "Adventurers › Create Species Name Lists makes and assigns defaults). Empty = GameConfig › Adventurers › Name List.")]
+        [Tooltip("48×48 base species sprite.")]
+        [SerializeField] private Sprite baseSprite;
+
+        [Tooltip("Stat points the species adds every level (level 1 counts); may be negative.")]
+        [SerializeField] private StatBlock statBoost;
+        [Tooltip("The quest category this species is good at (success bonus).")]
+        [SerializeField] private QuestCategory affinity;
+
+        [Tooltip("Names for this species' adventurers — assign by hand (Tools › Wanderer's Guild › Adventurers › Create Species " +
+                 "Name Lists makes and assigns defaults). Empty = GameConfig › Adventurers › Name List.")]
         [SerializeField] private AdventurerNameList nameList;
-        [SerializeField] private StatBlock baseStatModifiers;
-        [Tooltip("General growth per level (every class); the class adds its own bonus on top.")]
-        [SerializeField] private StatBlock growthPerLevel;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
-        public string Description => description;
         public Sprite Icon => icon;
+        public Sprite BaseSprite => baseSprite;
+        public StatBlock StatBoost => statBoost;
+        public QuestCategory Affinity => affinity;
         public AdventurerNameList NameList => nameList;
-        public StatBlock BaseStatModifiers => baseStatModifiers;
-        public StatBlock GrowthPerLevel => growthPerLevel;
+
+        public bool HasAffinity(QuestCategory category) => affinity == category;
 
 #if UNITY_EDITOR
-        // >Editor-only: the sheet importer fills or updates this asset in place. NOTE: The icon is left untouched.
-        public void ApplyImport(in SpeciesImportRow row)
+        // Editor-only: the Data Studio writes a saved species in place. NOTE: The name list is left untouched.
+        public void ApplyRecord(in SpeciesRecord record)
         {
-            id = row.Id;
-            displayName = row.DisplayName;
-            description = row.Description;
-            baseStatModifiers = row.StatModifiers;
-            growthPerLevel = row.Growth;
+            id = record.Id;
+            displayName = record.DisplayName;
+            icon = record.Icon;
+            baseSprite = record.BaseSprite;
+            statBoost = record.StatBoost;
+            affinity = record.Affinity;
         }
-        
-        // Editor-only: the name-list tool assigns a list. NOTE: ApplyImport never touches it, so sheet reloads keep it.
+
+        // Editor-only: the name-list tool assigns a list.
         public void SetNameList(AdventurerNameList list) => nameList = list;
 #endif
     }

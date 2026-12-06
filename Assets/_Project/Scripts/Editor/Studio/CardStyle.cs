@@ -7,8 +7,8 @@ namespace WanderersGuild.EditorTools.Studio
 {
     public static class CardStyle
     {
-        // The paper card: border, padding, a fixed width (UI Toolkit sizes are border-box), lines aligned by LineAlign.
-        public static VisualElement Card(CardScaler scaler)
+        // The paper card: border, padding, a fixed width in UI px (UI Toolkit sizes are border-box), lines aligned by LineAlign.
+        public static VisualElement Card(CardScaler scaler, float width)
         {
             VisualElement card = new()
             {
@@ -26,7 +26,7 @@ namespace WanderersGuild.EditorTools.Studio
                 var padding = RequestStudioConfig.CardPadding * zoom;
                 SetPadding(card.style, padding, padding);
                 SetBorderWidth(card.style, RequestStudioConfig.CardBorder * zoom);
-                card.style.width = RequestCardLayout.CardWidth * zoom;
+                card.style.width = width * zoom;
             });
             return card;
         }

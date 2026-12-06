@@ -29,8 +29,8 @@ namespace WanderersGuild.EditorTools.Studio
                 problems.Add($"Party of {draft.PartySize} is outside {partyLimits.x}–{partyLimits.y} for rank {draft.Rank}.");
             if (draft.Gold < 0 || draft.Gold > RequestStudioConfig.MaxReward)
                 problems.Add($"Reward must be 0–{RequestStudioConfig.MaxReward} gold.");
-            if (draft.ExpirationDays < 1 || draft.ExpirationDays > RequestStudioConfig.MaxExpirationDays)
-                problems.Add($"Expiry must be 1–{RequestStudioConfig.MaxExpirationDays} days.");
+            if (draft.DurationDays < 1 || draft.DurationDays > RequestStudioConfig.MaxDurationDays)
+                problems.Add($"Expiry must be 1–{RequestStudioConfig.MaxDurationDays} days.");
 
             if (!draft.IsNew)
                 return problems;

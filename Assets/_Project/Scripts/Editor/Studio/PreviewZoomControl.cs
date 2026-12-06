@@ -14,14 +14,17 @@ namespace WanderersGuild.EditorTools.Studio
         private readonly Action<bool, int> _onSettingsChanged;
         private readonly ToolbarToggle _fit;
         private readonly SliderInt _slider;
+        private readonly Vector2 _cardSize;
         private int _applied = -1;
 
         // The toggle and slider, for the window's toolbar.
         public VisualElement Root { get; }
 
-        public PreviewZoomControl(VisualElement preview, bool fit, int zoom, Action<int> apply, Action<bool, int> onSettingsChanged)
+        public PreviewZoomControl(VisualElement preview, Vector2 cardSize, bool fit, int zoom, Action<int> apply,
+            Action<bool, int> onSettingsChanged)
         {
             _preview = preview;
+            _cardSize = cardSize;
             _apply = apply;
             _onSettingsChanged = onSettingsChanged;
 
@@ -86,7 +89,7 @@ namespace WanderersGuild.EditorTools.Studio
                 return _slider.value;
 
             var margins = 2f * RequestStudioConfig.PreviewMargin;
-            var fit = Mathf.Min((view.x - margins) / RequestCardLayout.CardWidth, (view.y - margins) / RequestCardLayout.CardHeight);
+            var fit = Mathf.Min((view.x - margins) / _cardSize.x, (view.y - margins) / _cardSize.y);
             return Mathf.Clamp(Mathf.FloorToInt(fit), RequestStudioConfig.MinZoom, RequestStudioConfig.MaxZoom);
         }
     }

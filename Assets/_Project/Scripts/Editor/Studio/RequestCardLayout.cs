@@ -14,9 +14,9 @@ namespace WanderersGuild.EditorTools.Studio
         {
             var small = TextLimits.SmallFontSize;
             var ink = RequestStudioConfig.Ink;
-            Root = BuildBackdrop(out var content);
+            Root = CardBackdrop.Build(out var content);
 
-            var card = CardStyle.Card(scaler);
+            var card = CardStyle.Card(scaler, CardWidth);
             content.Add(card);
 
             // 1–2: name and rank at 12px.
@@ -81,35 +81,6 @@ namespace WanderersGuild.EditorTools.Studio
         // The text fields' input boxes, which show the edit tints (dropdowns and the number expose their own).
         public VisualElement NameInput { get; }
         public VisualElement DescriptionInput { get; }
-
-        // NOTE: flex-basis 0 → the preview's size follows only the window, never the card (Fit zoom relies on that). The
-        // content is at least the view's size, so the card sits in its center and scrolls only when bigger.
-        private static ScrollView BuildBackdrop(out VisualElement content)
-        {
-            ScrollView backdrop = new(ScrollViewMode.VerticalAndHorizontal)
-            {
-                style =
-                {
-                    flexGrow = 1,
-                    flexShrink = 1,
-                    flexBasis = 0,
-                    minHeight = 0,
-                    backgroundColor = RequestStudioConfig.Backdrop
-                }
-            };
-
-            content = backdrop.contentContainer;
-            content.style.minWidth = Length.Percent(100);
-            content.style.minHeight = Length.Percent(100);
-            content.style.alignItems = Align.Center;
-            content.style.justifyContent = Justify.Center;
-            var margin = RequestStudioConfig.PreviewMargin;
-            content.style.paddingLeft = margin;
-            content.style.paddingRight = margin;
-            content.style.paddingTop = margin;
-            content.style.paddingBottom = margin;
-            return backdrop;
-        }
 
         // NOTE: Stretched explicitly — centred lines shrink to their content, and the buttons have no width of their own.
         private static VisualElement Buttons(CardScaler scaler)

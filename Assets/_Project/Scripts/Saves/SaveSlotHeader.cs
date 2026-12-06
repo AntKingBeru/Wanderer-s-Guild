@@ -8,8 +8,8 @@ namespace WanderersGuild
     {
         // NOTE: v2 = the six-stat / new-category rework. Slots older than MinimumCompatibleVersion are deleted
         // (SaveSlotManager.Refresh) — their adventurers, requests and quests can't be read anymore.
-        public const int CurrentVersion = 2;
-        public const int MinimumCompatibleVersion = 2;
+        public const int CurrentVersion = 3;
+        public const int MinimumCompatibleVersion = 3;
         
         // True for a readable header written before the last breaking change.
         public bool IsOutdated => version < MinimumCompatibleVersion;

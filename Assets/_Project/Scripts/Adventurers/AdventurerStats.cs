@@ -1,15 +1,14 @@
-// The stat formula: class base + species base + (species growth + class bonus) × (level − 1) + retained growth, each ≥ 1.
+// The stat formula: base + level × species boost + class growth (every level's class points, in the class held then), each ≥ 1.
 namespace WanderersGuild
 {
     public static class AdventurerStats
     {
         public const int MinimumStat = 1;
 
-        // NOTE: Level is the level in the CURRENT class; growth from earlier classes is carried in retainedGrowth.
-        public static StatBlock Compute(ClassData classData, SpeciesData species, int level, StatBlock retainedGrowth)
+        public static StatBlock Compute(SpeciesData species, int level, StatBlock classGrowth, int baseStat)
         {
-            var perLevel = species.GrowthPerLevel + classData.StatGrowthPerLevel;
-            return (classData.BaseStats + species.BaseStatModifiers + perLevel * (level - 1) + retainedGrowth).AtLeast(MinimumStat);
+            StatBlock start = new(baseStat, baseStat, baseStat, baseStat, baseStat, baseStat);
+            return (start + species.StatBoost * level + classGrowth).AtLeast(MinimumStat);
         }
     }
 }

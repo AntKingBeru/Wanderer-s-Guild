@@ -342,7 +342,7 @@ namespace WanderersGuild
     public readonly struct RequestImportRow
     {
         public RequestImportRow(string id, string displayName, string objective, QuestCategory category, GuildRank recommendedRank,
-            RequestSource source, int recommendedPartySize, RewardData reward, int expirationDays)
+            RequestSource source, int recommendedPartySize, RewardData reward, int durationDays)
         {
             Id = id;
             DisplayName = displayName;
@@ -352,7 +352,7 @@ namespace WanderersGuild
             Source = source;
             RecommendedPartySize = recommendedPartySize;
             Reward = reward;
-            ExpirationDays = expirationDays;
+            DurationDays = durationDays;
         }
 
         public string Id { get; }
@@ -363,7 +363,7 @@ namespace WanderersGuild
         public RequestSource Source { get; }
         public int RecommendedPartySize { get; }
         public RewardData Reward { get; }
-        public int ExpirationDays { get; }
+        public int DurationDays { get; }
     }
     
     // What completing a request pays. Gold only for now. NOTE: Field name "gold" is used by the database tool.
@@ -657,7 +657,7 @@ namespace WanderersGuild
         [SerializeField] private int wealth;
         [SerializeField] private AdventurerStatus status;
         [SerializeField] private long joinedAtMinutes;
-        [SerializeField] private StatBlock retainedGrowth;
+        [SerializeField] private StatBlock classGrowth;
         [SerializeField] private float rankProgress;
         [SerializeField] private long examReturnsAtMinutes;
         [SerializeField] private string[] equipmentIds;
@@ -669,7 +669,7 @@ namespace WanderersGuild
         [SerializeField] private long trialReturnsAtMinutes;
 
         public SavedAdventurer(int id, string name, string speciesId, string classId, long experience, GuildRank rank,
-                               int wealth, AdventurerStatus status, long joinedAtMinutes, StatBlock retainedGrowth,
+                               int wealth, AdventurerStatus status, long joinedAtMinutes, StatBlock classGrowth,
                                float rankProgress, long examReturnsAtMinutes, string[] equipmentIds, float wellFedBonus,
                                InjurySeverity injury, long injuredUntilMinutes, long returningUntilMinutes,
                                string trialClassId, long trialReturnsAtMinutes)
@@ -683,7 +683,7 @@ namespace WanderersGuild
             this.wealth = wealth;
             this.status = status;
             this.joinedAtMinutes = joinedAtMinutes;
-            this.retainedGrowth = retainedGrowth;
+            this.classGrowth = classGrowth;
             this.rankProgress = rankProgress;
             this.examReturnsAtMinutes = examReturnsAtMinutes;
             this.equipmentIds = equipmentIds;
@@ -704,7 +704,7 @@ namespace WanderersGuild
         public int Wealth => wealth;
         public AdventurerStatus Status => status;
         public long JoinedAtMinutes => joinedAtMinutes;
-        public StatBlock RetainedGrowth => retainedGrowth;
+        public StatBlock ClassGrowth => classGrowth;
 
         // Progress toward the next rank.
         public float RankProgress => rankProgress;
@@ -730,58 +730,53 @@ namespace WanderersGuild
         
     }
 
-    // One validated row of the Classes sheet, handed to ClassData.ApplyImport by the importer.
-    public readonly struct ClassImportRow
+    // A class as the Data Studio saves it (ClassData.ApplyRecord).
+    public readonly struct ClassRecord
     {
-        public ClassImportRow(string id, string displayName, string description, StatBlock baseStats, StatBlock statGrowth,
-            GuildRank requiredGuildRank, GuildRank maxRank, string[] advancesToIds, QuestCategory[] affinities,
-            string[] startingGearIds)
+        public ClassRecord(string id, string displayName, Sprite icon, int growthPoints, StatBlock growth, GuildRank minRank,
+            GuildRank maxRank, QuestCategory[] affinities, string upgradesFromId)
         {
             Id = id;
             DisplayName = displayName;
-            Description = description;
-            BaseStats = baseStats;
-            StatGrowth = statGrowth;
-            RequiredGuildRank = requiredGuildRank;
+            Icon = icon;
+            GrowthPoints = growthPoints;
+            Growth = growth;
+            MinRank = minRank;
             MaxRank = maxRank;
-            AdvancesToIds = advancesToIds;
             Affinities = affinities;
-            StartingGearIds = startingGearIds;
+            UpgradesFromId = upgradesFromId;
         }
 
         public string Id { get; }
         public string DisplayName { get; }
-        public string Description { get; }
-        public StatBlock BaseStats { get; }
-        public StatBlock StatGrowth { get; }
-        public GuildRank RequiredGuildRank { get; }
+        public Sprite Icon { get; }
+        public int GrowthPoints { get; }
+        public StatBlock Growth { get; }
+        public GuildRank MinRank { get; }
         public GuildRank MaxRank { get; }
-        public string[] AdvancesToIds { get; }
         public QuestCategory[] Affinities { get; }
-        public string[] StartingGearIds { get; }
-
-        // A copy with a different upgrade list (used after cross-row validation).
-        public ClassImportRow WithAdvancesTo(string[] ids) =>
-            new(Id, DisplayName, Description, BaseStats, StatGrowth, RequiredGuildRank, MaxRank, ids, Affinities, StartingGearIds);
+        public string UpgradesFromId { get; }
     }
 
-    // One validated row of the Species sheet, handed to SpeciesData.ApplyImport by the importer.
-    public readonly struct SpeciesImportRow
+    // A species as the Data Studio saves it (SpeciesData.ApplyRecord).
+    public readonly struct SpeciesRecord
     {
-        public SpeciesImportRow(string id, string displayName, string description, StatBlock statModifiers, StatBlock growth)
+        public SpeciesRecord(string id, string displayName, Sprite icon, Sprite baseSprite, StatBlock statBoost, QuestCategory affinity)
         {
             Id = id;
             DisplayName = displayName;
-            Description = description;
-            StatModifiers = statModifiers;
-            Growth = growth;
+            Icon = icon;
+            BaseSprite = baseSprite;
+            StatBoost = statBoost;
+            Affinity = affinity;
         }
 
         public string Id { get; }
         public string DisplayName { get; }
-        public string Description { get; }
-        public StatBlock StatModifiers { get; }
-        public StatBlock Growth { get; }
+        public Sprite Icon { get; }
+        public Sprite BaseSprite { get; }
+        public StatBlock StatBoost { get; }
+        public QuestCategory Affinity { get; }
     }
     
     // Whether an adventurer can take a promotion exam now: the target rank, its fee, or why not.

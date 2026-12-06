@@ -1,5 +1,4 @@
-// Class advancement rules (pure): who's at their class cap, which upgrades they may take, the fee, the trial's pass chance,
-// and the retained growth that keeps every stat from dropping.
+// Class advancement rules (pure): who's at their class cap, which upgrades they may take, the fee and the trial's pass chance.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,15 +6,16 @@ namespace WanderersGuild
 {
     public static class AdvancementRules
     {
-        // At the level cap AND at the class's rank cap — advancing is the only way forward.
+        // At the rank's level cap AND at the class's max rank — upgrading is the only way forward.
         public static bool IsAtClassCap(Adventurer adventurer) =>
-            adventurer.IsMaxLevel && adventurer.Rank >= adventurer.Class.MaxRank;
+            adventurer.IsAtLevelCap && adventurer.Rank >= adventurer.Class.MaxRank;
 
         // The trial fee: the next rank's promotion fee × the multiplier.
         public static long Fee(Adventurer adventurer, PromotionSettings promotion, AdvancementSettings settings) =>
             (long)Mathf.Round(promotion.Fee(NextRank(adventurer.Rank)) * settings.FeeMultiplier);
 
-        // NOTE: Order = what the player most needs to know first: busy, upgrades exist, guild rank, gold.
+        // NOTE: Order = what the player most needs to know first: busy, upgrades exist, guild rank, gold. Options = the classes
+        // that upgrade from the current one, the guild having reached their min rank.
         public static AdvancementCheck Check(Adventurer adventurer, GuildRank guildRank, long guildGold,
                                              PromotionSettings promotion, AdvancementSettings settings,
                                              IReadOnlyDictionary<string, ClassData> classes)
@@ -28,42 +28,32 @@ namespace WanderersGuild
                 return AdvancementCheck.Blocked(fee, "Taking a class trial");
             if (adventurer.Status != AdventurerStatus.Idle)
                 return AdvancementCheck.Blocked(fee, "Busy");
-            if (adventurer.Class.AdvancesToIds.Count == 0)
+
+            var upgrades = ClassDatabase.UpgradesOf(adventurer.Class.Id, classes.Values);
+            if (upgrades.Count == 0)
                 return AdvancementCheck.Blocked(fee, "No further class");
 
             List<ClassData> options = new();
             var lowestNeeded = GuildRank.National;
-            foreach (var id in adventurer.Class.AdvancesToIds)
+            foreach (var option in upgrades)
             {
-                if (!classes.TryGetValue(id, out var option))
-                    continue;
-                if (option.RequiredGuildRank <= guildRank)
+                if (option.MinRank <= guildRank)
                     options.Add(option);
-                else if (option.RequiredGuildRank < lowestNeeded)
-                    lowestNeeded = option.RequiredGuildRank;
+                else if (option.MinRank < lowestNeeded)
+                    lowestNeeded = option.MinRank;
             }
 
             if (options.Count == 0)
                 return AdvancementCheck.Blocked(fee, $"Guild must be Rank {lowestNeeded}");
-            return guildGold < fee ? AdvancementCheck.Blocked(fee, $"Trial fee {fee:N0}g: not enough gold") : AdvancementCheck.Eligible(options, fee);
+            return guildGold < fee
+                ? AdvancementCheck.Blocked(fee, $"Trial fee {fee:N0}g: not enough gold")
+                : AdvancementCheck.Eligible(options, fee);
         }
 
-        // Pass chance: the solo exam formula against their CURRENT rank (advancing doesn't raise the rank — they're
-        // proving the rank they hold, at their class's cap).
+        // Pass chance: the solo exam formula against their CURRENT rank (upgrading doesn't raise the rank — they're proving the
+        // rank they hold, at their class's cap).
         public static float TrialChance(Adventurer adventurer, QuestSettings quests) =>
             PromotionRules.ExamChance(adventurer, adventurer.Rank, quests);
-
-        // Retained growth after advancing: everything grown in the old class, topped up so that at level 1 in the new
-        // class no stat is lower than before (gear not included).
-        public static StatBlock RetainedAfter(Adventurer adventurer, ClassData newClass)
-        {
-            var perLevel = adventurer.Species.GrowthPerLevel + adventurer.Class.StatGrowthPerLevel;
-            var retained = adventurer.RetainedGrowth + perLevel * (adventurer.Level - 1);
-
-            var before = adventurer.BaseStats;
-            var after = AdventurerStats.Compute(newClass, adventurer.Species, 1, retained);
-            return retained + StatBlock.Shortfall(before, after);
-        }
 
         private static GuildRank NextRank(GuildRank rank) => rank >= GuildRank.National ? GuildRank.National : rank + 1;
     }

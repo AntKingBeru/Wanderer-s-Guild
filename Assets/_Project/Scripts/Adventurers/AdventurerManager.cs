@@ -164,7 +164,7 @@ namespace WanderersGuild
             }
 
             adventurer = new Adventurer(saved.Id, saved.Name, species, classData, saved.Experience, saved.Rank, saved.Wealth,
-                                        saved.Status, saved.JoinedAtMinutes, saved.RetainedGrowth, _settings.Experience,
+                                        saved.Status, saved.JoinedAtMinutes, saved.ClassGrowth, _settings,
                                         saved.RankProgress, saved.ExamReturnsAtMinutes, gear, saved.WellFedBonus,
                                         saved.Injury, saved.InjuredUntilMinutes, saved.ReturningUntilMinutes,
                                         saved.TrialClassId, saved.TrialReturnsAtMinutes);

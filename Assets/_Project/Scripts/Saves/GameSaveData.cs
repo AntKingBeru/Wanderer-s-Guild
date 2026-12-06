@@ -8,8 +8,8 @@ namespace WanderersGuild
     [Serializable]
     public class GameSaveData
     {
-        public const int CurrentVersion = 15;
-        public const int MinimumCompatibleVersion = 15;
+        public const int CurrentVersion = 16;
+        public const int MinimumCompatibleVersion = 16;
 
         // NOTE: Generous upper bound (~114 years) — anything above means a corrupted file.
         private const double MaxPlayTimeSeconds = 3.6e9;

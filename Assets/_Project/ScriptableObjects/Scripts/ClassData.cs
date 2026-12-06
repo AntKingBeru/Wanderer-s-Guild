@@ -1,4 +1,5 @@
-// One adventurer class (imported from the Classes sheet): base stats, growth bonus, unlock + max rank, upgrades, affinities, starting gear, rank icons.
+// One adventurer class (Data Studio › Classes): name, icon, points per level and their spread, rank range, quest affinities, the
+// class it upgrades from, and its avatar sheet (assigned by hand).
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,80 +13,78 @@ namespace WanderersGuild
         [Tooltip("Stable, unique id (also the asset's file name) — saves refer to classes by it.")]
         [SerializeField] private string id;
         [SerializeField] private string displayName;
-        [SerializeField, TextArea] private string description;
-        [Tooltip("Fallback icon — shown when Rank Icons is empty or a slot is blank. Not set by the importer; reloads keep it.")]
+        [Tooltip("16×16 icon (roster, cards, class chooser).")]
         [SerializeField] private Sprite icon;
-        [Tooltip("One icon per rank this class spans, lowest rank first. Anchored at MAX_RANK: the LAST icon is MAX_RANK, the one " +
-                 "before it MAX_RANK − 1, … (base F–D: F, E, D; a B–A class: B, A). Not set by the importer; reloads keep it.")]
-        [SerializeField] private Sprite[] rankIcons = Array.Empty<Sprite>();
 
-        [Header("Stats")]
-        [SerializeField] private StatBlock baseStats;
-        [Tooltip("The class's bonus per level, added on top of the species' growth.")]
-        [SerializeField] private StatBlock statGrowthPerLevel;
+        [Header("Growth")]
+        [Tooltip("How many stat points the class adds every level (usually 3; stronger classes may have more). Growth must add up " +
+                 "to it.")]
+        [SerializeField, Range(1, 9)] private int growthPoints = 3;
+        [Tooltip("The points added every level, on top of the species' boost. Level 1 counts.")]
+        [SerializeField] private StatBlock growth;
 
-        [Header("Progression")]
-        [Tooltip("Guild rank needed before adventurers of this class can arrive / advance into it.")]
-        [SerializeField] private GuildRank requiredGuildRank;
-        [Tooltip("Highest adventurer rank this class can reach; beyond it, the adventurer must advance to another class.")]
-        [SerializeField] private GuildRank maxRank = GuildRank.National;
-        [Tooltip("Ids of the classes this one can advance to. A class nobody lists here is a base class.")]
-        [SerializeField] private string[] advancesToIds = Array.Empty<string>();
+        [Header("Ranks")]
+        [Tooltip("Lowest adventurer rank of the class. The guild must reach it before adventurers arrive as the class or upgrade " +
+                 "into it.")]
+        [SerializeField] private GuildRank minRank;
+        [Tooltip("Highest adventurer rank the class reaches; past it the adventurer must upgrade to another class.")]
+        [SerializeField] private GuildRank maxRank = GuildRank.D;
 
         [Header("Quests")]
+        [Tooltip("One or two quest categories the class is good at (success bonus).")]
         [SerializeField] private QuestCategory[] categoryAffinities = Array.Empty<QuestCategory>();
 
-        [Header("Gear")]
-        [Tooltip("Equipment ids every new adventurer of this class arrives wearing (starter items: ARMORY_LEVEL 0).")]
-        [SerializeField] private string[] startingGearIds = Array.Empty<string>();
-        
-        [Header("Look (not set by the importer)")]
+        [Header("Upgrades")]
+        [Tooltip("Id of the class this one upgrades from. Empty = a base class adventurers can arrive as.")]
+        [SerializeField] private string upgradesFromId = string.Empty;
+
+        // NOTE: The old "advances to" list — kept hidden only so ClassUpgradesMigration can turn it into upgradesFromId. The
+        // migration empties it; the field is removed once the migration has run on every machine.
+        [SerializeField, HideInInspector]
+        private string[] legacyAdvancesToIds = Array.Empty<string>();
+
+        [Header("Look (not set by the studio)")]
         [Tooltip("This class's avatar sprite sheet. Empty = GameConfig › Avatars › Default Sheet, or a generated placeholder.")]
         [SerializeField] private AdventurerSpriteSheet avatarSheet;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
-        public string Description => description;
         public Sprite Icon => icon;
-        public StatBlock BaseStats => baseStats;
-        public StatBlock StatGrowthPerLevel => statGrowthPerLevel;
-        public GuildRank RequiredGuildRank => requiredGuildRank;
+
+        // The class's points per level (what Growth adds up to) — the studio's budget; the game only reads Growth.
+        public int GrowthPoints => growthPoints;
+
+        // Points added every level gained in this class.
+        public StatBlock Growth => growth;
+        public GuildRank MinRank => minRank;
         public GuildRank MaxRank => maxRank;
-        public IReadOnlyList<string> AdvancesToIds => advancesToIds ?? Array.Empty<string>();
         public IReadOnlyList<QuestCategory> CategoryAffinities => categoryAffinities ?? Array.Empty<QuestCategory>();
-        public IReadOnlyList<string> StartingGearIds => startingGearIds ?? Array.Empty<string>();
+        public string UpgradesFromId => upgradesFromId ?? string.Empty;
+        public bool IsBaseClass => string.IsNullOrEmpty(upgradesFromId);
         public AdventurerSpriteSheet AvatarSheet => avatarSheet;
 
-        public bool HasAffinity(QuestCategory category) => Array.IndexOf(categoryAffinities ?? Array.Empty<QuestCategory>(), category) >= 0;
-        
-        // The icon for an adventurer of this class at this rank.
-        // NOTE: Counted down from MAX_RANK (classes don't store their lowest rank); ranks below the first icon use the first.
-        // Blank slots and an empty list fall back to the single Icon.
-        public Sprite IconFor(GuildRank rank)
-        {
-            if (rankIcons == null || rankIcons.Length == 0)
-                return icon;
-
-            var index = rankIcons.Length - 1 - ((int)maxRank - (int)rank);
-            var sprite = rankIcons[Mathf.Clamp(index, 0, rankIcons.Length - 1)];
-            return sprite != null ? sprite : icon;
-        }
+        public bool HasAffinity(QuestCategory category) =>
+            Array.IndexOf(categoryAffinities ?? Array.Empty<QuestCategory>(), category) >= 0;
 
 #if UNITY_EDITOR
-        // Editor-only: the sheet importer fills or updates this asset in place. NOTE: Icon and Rank Icons are left untouched.
-        public void ApplyImport(in ClassImportRow row)
+        // Editor-only: the Data Studio writes a saved class in place. NOTE: The avatar sheet is left untouched.
+        public void ApplyRecord(in ClassRecord record)
         {
-            id = row.Id;
-            displayName = row.DisplayName;
-            description = row.Description;
-            baseStats = row.BaseStats;
-            statGrowthPerLevel = row.StatGrowth;
-            requiredGuildRank = row.RequiredGuildRank;
-            maxRank = row.MaxRank;
-            advancesToIds = row.AdvancesToIds ?? Array.Empty<string>();
-            categoryAffinities = row.Affinities ?? Array.Empty<QuestCategory>();
-            startingGearIds = row.StartingGearIds ?? Array.Empty<string>();
+            id = record.Id;
+            displayName = record.DisplayName;
+            icon = record.Icon;
+            growthPoints = Mathf.Clamp(record.GrowthPoints, 1, 9);
+            growth = record.Growth;
+            minRank = record.MinRank;
+            maxRank = record.MaxRank;
+            categoryAffinities = record.Affinities ?? Array.Empty<QuestCategory>();
+            upgradesFromId = record.UpgradesFromId ?? string.Empty;
         }
+
+        // Editor-only (ClassUpgradesMigration): the old "advances to" ids, and the new link.
+        public IReadOnlyList<string> LegacyAdvancesToIds => legacyAdvancesToIds ?? Array.Empty<string>();
+        public void SetUpgradesFrom(string classId) => upgradesFromId = classId ?? string.Empty;
+        public void ClearLegacyAdvancesTo() => legacyAdvancesToIds = Array.Empty<string>();
 #endif
     }
 }

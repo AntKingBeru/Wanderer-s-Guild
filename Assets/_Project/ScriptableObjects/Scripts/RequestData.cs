@@ -24,8 +24,8 @@ namespace WanderersGuild
 
         [Header("Reward & Timing")]
         [SerializeField] private RewardData reward;
-        [Tooltip("Days from generation until this request expires if unfulfilled.")]
-        [SerializeField, Min(1)] private int expirationDays = 7;
+        [Tooltip("In-game days from when the request arrives until it runs out — the whole time to post it and get it done.")]
+        [SerializeField, Min(1)] private int durationDays = 7;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
@@ -35,7 +35,7 @@ namespace WanderersGuild
         public RequestSource Source => source;
         public int RecommendedPartySize => recommendedPartySize;
         public RewardData Reward => reward;
-        public int ExpirationDays => expirationDays;
+        public int DurationDays => durationDays;
 
 #if UNITY_EDITOR
         // Editor-only: the sheet importer fills or updates this asset in place (its GUID never changes).
@@ -49,7 +49,7 @@ namespace WanderersGuild
             source = row.Source;
             recommendedPartySize = Mathf.Clamp(row.RecommendedPartySize, 1, 7);
             reward = row.Reward;
-            expirationDays = Mathf.Max(1, row.ExpirationDays);
+            durationDays = Mathf.Max(1, row.DurationDays);
         }
 #endif
     }

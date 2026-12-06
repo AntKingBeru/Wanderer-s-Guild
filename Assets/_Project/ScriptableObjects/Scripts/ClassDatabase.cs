@@ -1,4 +1,4 @@
-// The imported pool of every ClassData (built by Database › Load); finds classes by id and lists the base classes.
+// The pool of every ClassData (written by the Data Studio): finds classes by id, lists the base classes and a class's upgrades.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -16,21 +16,18 @@ namespace WanderersGuild
         // Usable classes by id. NOTE: Null entries and empty ids are skipped; for duplicate ids the first wins.
         public Dictionary<string, ClassData> BuildLookup() => DatabaseLookup.Build(Classes, nameof(ClassDatabase));
 
-        // Classes no other class advances to (the ones adventurers can arrive as).
-        public List<ClassData> BaseClasses(IReadOnlyDictionary<string, ClassData> lookup)
-        {
-            HashSet<string> advanced = new();
-            foreach (var data in lookup.Values)
-            {
-                foreach (var upgrade in data.AdvancesToIds)
-                    advanced.Add(upgrade);
-            }
+        // Classes adventurers can arrive as. NOTE: A class whose "upgrades from" names no existing class counts as a base class
+        // (otherwise nobody could ever reach it).
+        public List<ClassData> BaseClasses(IReadOnlyDictionary<string, ClassData> lookup) =>
+            lookup.Values.Where(data => data.IsBaseClass || !lookup.ContainsKey(data.UpgradesFromId)).ToList();
 
-            return lookup.Values.Where(data => !advanced.Contains(data.Id)).ToList();
-        }
+        // The classes that upgrade from this one, by name.
+        public static List<ClassData> UpgradesOf(string classId, IEnumerable<ClassData> classes) =>
+            classes.Where(data => data != null && !data.IsBaseClass && data.UpgradesFromId == classId)
+                .OrderBy(data => data.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
 
 #if UNITY_EDITOR
-        // Editor-only: the importer replaces the list after each load.
+        // Editor-only: the Data Studio replaces the list after each save.
         public void SetClasses(ClassData[] items) => classes = items ?? Array.Empty<ClassData>();
 #endif
     }

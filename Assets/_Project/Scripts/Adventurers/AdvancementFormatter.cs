@@ -5,10 +5,10 @@ namespace WanderersGuild
 {
     public static class AdvancementFormatter
     {
-        // "Knight · cap B · Combat, Escort" (affinities, or "—").
+        // "Knight · ranks C–B · Combat, Escort" (affinities, or "—").
         public static string Option(ClassData option)
         {
-            StringBuilder text = new($"{option.DisplayName} · cap {option.MaxRank} · ");
+            StringBuilder text = new($"{option.DisplayName} · ranks {option.MinRank}–{option.MaxRank} · ");
             if (option.CategoryAffinities.Count == 0)
                 return text.Append('—').ToString();
 
