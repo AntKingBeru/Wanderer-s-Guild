@@ -23,19 +23,23 @@ MonoBehaviour:
   baseStats:
     strength: 0
     agility: 0
-    intellect: 2
     vitality: 1
+    intelligence: 0
+    faith: 0
+    charm: 0
   statGrowthPerLevel:
     strength: 0
     agility: 0
-    intellect: 2
     vitality: 1
+    intelligence: 0
+    faith: 0
+    charm: 0
   requiredGuildRank: 2
   maxRank: 4
   advancesToIds:
   - oracle_class
   - bishop_class
-  categoryAffinities: 040000000200000006000000i
+  categoryAffinities: 000000000200000003000000i
   startingGearIds:
   - equipment_start_staff
   - equipment_start_robe

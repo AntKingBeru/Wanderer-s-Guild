@@ -36,10 +36,8 @@ namespace WanderersGuild
         public static string Stats(StatBlock stats)
         {
             StringBuilder text = new();
-            Append(text, "STR", stats.Strength);
-            Append(text, "AGI", stats.Agility);
-            Append(text, "INT", stats.Intellect);
-            Append(text, "VIT", stats.Vitality);
+            foreach (var stat in StatBlock.Order)
+                Append(text, StatLabels.Short(stat), stats[stat]);
             return text.Length > 0 ? text.ToString() : "No stat bonus";
         }
 

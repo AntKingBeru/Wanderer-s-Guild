@@ -25,19 +25,23 @@ MonoBehaviour:
   baseStats:
     strength: 0
     agility: 0
-    intellect: 1
     vitality: 2
+    intelligence: 0
+    faith: 0
+    charm: 0
   statGrowthPerLevel:
     strength: 0
     agility: 0
-    intellect: 1
     vitality: 2
+    intelligence: 0
+    faith: 0
+    charm: 0
   requiredGuildRank: 2
   maxRank: 4
   advancesToIds:
   - exorcist_class
   - shaman_class
-  categoryAffinities: 000000000200000007000000i
+  categoryAffinities: 000000000200000006000000i
   startingGearIds:
   - equipment_start_staff
   - equipment_start_robe

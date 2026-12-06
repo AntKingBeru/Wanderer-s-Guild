@@ -420,27 +420,34 @@ namespace WanderersGuild
     
     // How much each stat counts toward party power for one quest category.
     [Serializable]
-    public struct StatWeights
+    public struct CategoryProfile
     {
         [SerializeField] private QuestCategory category;
-        [SerializeField, Min(0f)] private float strength;
-        [SerializeField, Min(0f)] private float agility;
-        [SerializeField, Min(0f)] private float intellect;
-        [SerializeField, Min(0f)] private float vitality;
+        [SerializeField] private StatType preferred;
+        [SerializeField] private StatType notPreferred;
+        [Tooltip("Quest days at rank F (Ranks Per Extra Day adds more at higher ranks).")]
+        [SerializeField, Min(1)] private int baseDays;
 
-        public StatWeights(QuestCategory category, float strength, float agility, float intellect, float vitality)
+        public CategoryProfile(QuestCategory category, StatType preferred, StatType notPreferred, int baseDays)
         {
             this.category = category;
-            this.strength = strength;
-            this.agility = agility;
-            this.intellect = intellect;
-            this.vitality = vitality;
+            this.preferred = preferred;
+            this.notPreferred = notPreferred;
+            this.baseDays = baseDays;
         }
 
         public QuestCategory Category => category;
+        public StatType Preferred => preferred;
+        public StatType NotPreferred => notPreferred;
+        public int BaseDays => Mathf.Max(1, baseDays);
+        
+        public bool IsBalanced => preferred == notPreferred;
 
-        public float Apply(StatBlock stats) =>
-            stats.Strength * strength + stats.Agility * agility + stats.Intellect * intellect + stats.Vitality * vitality;
+        public CategoryProfile WithStats(StatType newPreferred, StatType newNotPreferred) =>
+            new(category, newPreferred, newNotPreferred, baseDays);
+
+        public static CategoryProfile Balanced(QuestCategory category, int baseDays) =>
+            new(category, StatType.Strength, StatType.Strength, baseDays);
     }
     
     // A posted quest as stored in game.json (request by template id; members by adventurer id; decline cooldowns;
@@ -541,41 +548,100 @@ namespace WanderersGuild
     [Serializable]
     public struct StatBlock : IEquatable<StatBlock>
     {
+        public const int Count = 6;
+
+        // NOTE: Every stat in display order — loop over this rather than Enum.GetValues (fixed order, no allocation).
+        public static readonly IReadOnlyList<StatType> Order = new[]
+        {
+            StatType.Strength, StatType.Agility, StatType.Vitality, StatType.Intelligence, StatType.Faith, StatType.Charm
+        };
+
         [SerializeField] private int strength;
         [SerializeField] private int agility;
-        [SerializeField] private int intellect;
         [SerializeField] private int vitality;
+        [SerializeField] private int intelligence;
+        [SerializeField] private int faith;
+        [SerializeField] private int charm;
 
-        public StatBlock(int strength, int agility, int intellect, int vitality)
+        public StatBlock(int strength, int agility, int vitality, int intelligence, int faith, int charm)
         {
             this.strength = strength;
             this.agility = agility;
-            this.intellect = intellect;
             this.vitality = vitality;
+            this.intelligence = intelligence;
+            this.faith = faith;
+            this.charm = charm;
         }
 
         public int Strength => strength;
         public int Agility => agility;
-        public int Intellect => intellect;
         public int Vitality => vitality;
-        public int Total => strength + agility + intellect + vitality;
+        public int Intelligence => intelligence;
+        public int Faith => faith;
+        public int Charm => charm;
+        public int Total => strength + agility + vitality + intelligence + faith + charm;
+
+        // The plain average (every stat counts the same): exams, gear for a class without affinities.
+        public float Average => Total / (float)Count;
+
+        public int this[StatType stat] => stat switch
+        {
+            StatType.Strength => strength,
+            StatType.Agility => agility,
+            StatType.Vitality => vitality,
+            StatType.Intelligence => intelligence,
+            StatType.Faith => faith,
+            StatType.Charm => charm,
+            _ => 0
+        };
+
+        // A copy with one stat replaced (an unknown StatType changes nothing).
+        public StatBlock With(StatType stat, int value)
+        {
+            var copy = this;
+            switch (stat)
+            {
+                case StatType.Strength: copy.strength = value; break;
+                case StatType.Agility: copy.agility = value; break;
+                case StatType.Vitality: copy.vitality = value; break;
+                case StatType.Intelligence: copy.intelligence = value; break;
+                case StatType.Faith: copy.faith = value; break;
+                case StatType.Charm: copy.charm = value; break;
+            }
+            return copy;
+        }
+
+        // Just one stat (e.g. a class's +1 to its primary stat); the rest 0.
+        public static StatBlock Of(StatType stat, int value) => default(StatBlock).With(stat, value);
 
         public static StatBlock operator +(StatBlock a, StatBlock b) =>
-            new(a.strength + b.strength, a.agility + b.agility, a.intellect + b.intellect, a.vitality + b.vitality);
+            new(a.strength + b.strength, a.agility + b.agility, a.vitality + b.vitality, a.intelligence + b.intelligence,
+                a.faith + b.faith, a.charm + b.charm);
 
         public static StatBlock operator *(StatBlock a, int factor) =>
-            new(a.strength * factor, a.agility * factor, a.intellect * factor, a.vitality * factor);
+            new(a.strength * factor, a.agility * factor, a.vitality * factor, a.intelligence * factor, a.faith * factor,
+                a.charm * factor);
 
         // Each stat raised to at least <paramref name="minimum"/>.
         public StatBlock AtLeast(int minimum) =>
-            new(Mathf.Max(minimum, strength), Mathf.Max(minimum, agility), Mathf.Max(minimum, intellect), Mathf.Max(minimum, vitality));
+            new(Mathf.Max(minimum, strength), Mathf.Max(minimum, agility), Mathf.Max(minimum, vitality),
+                Mathf.Max(minimum, intelligence), Mathf.Max(minimum, faith), Mathf.Max(minimum, charm));
+
+        // How far each stat of <paramref name="have"/> is below <paramref name="want"/> (0 where it isn't).
+        public static StatBlock Shortfall(StatBlock want, StatBlock have) =>
+            new(Mathf.Max(0, want.strength - have.strength), Mathf.Max(0, want.agility - have.agility),
+                Mathf.Max(0, want.vitality - have.vitality), Mathf.Max(0, want.intelligence - have.intelligence),
+                Mathf.Max(0, want.faith - have.faith), Mathf.Max(0, want.charm - have.charm));
 
         public bool Equals(StatBlock other) =>
-            strength == other.strength && agility == other.agility && intellect == other.intellect && vitality == other.vitality;
+            strength == other.strength && agility == other.agility && vitality == other.vitality &&
+            intelligence == other.intelligence && faith == other.faith && charm == other.charm;
 
         public override bool Equals(object obj) => obj is StatBlock other && Equals(other);
-        public override int GetHashCode() => HashCode.Combine(strength, agility, intellect, vitality);
-        public override string ToString() => $"STR {strength}  AGI {agility}  INT {intellect}  VIT {vitality}";
+        public override int GetHashCode() => HashCode.Combine(strength, agility, vitality, intelligence, faith, charm);
+
+        public override string ToString() =>
+            $"STR {strength}  AGI {agility}  VIT {vitality}  INT {intelligence}  FAI {faith}  CHA {charm}";
     }
     
     // An adventurer as stored in game.json (species, class and gear by id; level comes from experience).

@@ -47,8 +47,12 @@ namespace WanderersGuild
             _thumbnails.Clear();
             _slots.Clear();
 
+            // NOTE: Outdated saves are removed before reading, so they never show (TryDelete flushes for the web build).
             for (var i = 0; i < _store.SlotCount; i++)
+            {
+                _store.TryPurgeOutdated(i);
                 _slots.Add(_store.ReadSlot(i));
+            }
 
             GameEventsRelay.OnSaveSlotsChanged.Invoke();
         }

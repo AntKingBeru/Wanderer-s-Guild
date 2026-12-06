@@ -62,14 +62,10 @@ namespace WanderersGuild
 
                 retained += (species.GrowthPerLevel + from.StatGrowthPerLevel) * (maxLevel - 1);
                 var after = AdventurerStats.Compute(to, species, 1, retained);
-                retained += Shortfall(before, after);
+                retained += StatBlock.Shortfall(before, after);
             }
 
             return (chain[^2].MaxRank, retained);
         }
-
-        private static StatBlock Shortfall(StatBlock want, StatBlock have) =>
-            new(Mathf.Max(0, want.Strength - have.Strength), Mathf.Max(0, want.Agility - have.Agility),
-                Mathf.Max(0, want.Intellect - have.Intellect), Mathf.Max(0, want.Vitality - have.Vitality));
     }
 }

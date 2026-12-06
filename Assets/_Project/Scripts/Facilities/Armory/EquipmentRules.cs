@@ -9,6 +9,8 @@ namespace WanderersGuild
     {
         // The item's stats weighted like the class's quests: the average of its affinity categories' weights,
         // or even weights (¼ each) if it has none.
+        // The item's stats scored like the class's quests: the average of its affinity categories' scores, or the plain
+        // average of its stats if it has none.
         public static float Value(EquipmentData item, ClassData classData, QuestSettings quests)
         {
             if (item == null)
@@ -16,9 +18,9 @@ namespace WanderersGuild
 
             var affinities = classData.CategoryAffinities;
             if (affinities.Count == 0)
-                return item.Stats.Total * 0.25f;
+                return item.Stats.Average;
 
-            var total = affinities.Sum(category => quests.Weights(category).Apply(item.Stats));
+            var total = affinities.Sum(category => QuestCalculator.StatScore(item.Stats, quests.Profile(category), quests));
             return total / affinities.Count;
         }
 

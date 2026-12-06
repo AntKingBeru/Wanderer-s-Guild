@@ -19,7 +19,7 @@ MonoBehaviour:
     We don''t want any elves on our tails,
 
     Send some adventurers to scout and see that there are no elves.'
-  category: 5
+  category: 1
   recommendedRank: 1
   source: 5
   recommendedPartySize: 2

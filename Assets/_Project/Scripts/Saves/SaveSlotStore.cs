@@ -52,6 +52,32 @@ namespace WanderersGuild
             ReportCorrupted(index, reason);
             return new SaveSlotInfo(index, SaveSlotState.Corrupted, null);
         }
+        
+        // Deletes the slot if its header is readable but older than the last breaking change. True if it was deleted.
+        // NOTE: Unreadable headers are left alone (they show as Unreadable Save and can be deleted by hand).
+        public bool TryPurgeOutdated(int index)
+        {
+            var path = HeaderPath(index);
+            if (!File.Exists(path))
+                return false;
+
+            SaveSlotHeader header;
+            try
+            {
+                header = JsonUtility.FromJson<SaveSlotHeader>(File.ReadAllText(path));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            if (header is not { IsOutdated: true } || header.Version < 1)
+                return false;
+
+            Debug.Log($"[SaveSlotStore] Slot {index + 1} ('{header.GuildName}') is from an older, incompatible version " +
+                      $"(v{header.Version}); deleting it.");
+            return TryDelete(index);
+        }
 
         public bool TryWriteHeader(int index, SaveSlotHeader header) =>
             header != null && AtomicFile.TryWriteText(HeaderPath(index), JsonUtility.ToJson(header, true));

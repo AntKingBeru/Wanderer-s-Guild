@@ -243,14 +243,13 @@ namespace WanderersGuild
     // What a request or quest is about. NOTE: Shared with the request database tool.
     public enum QuestCategory
     {
-        Combat,
-        Gathering,
-        Escort,
-        Delivery,
-        Subjugation,
-        Exploration,
-        Investigation,
-        Dungeon
+        Combat = 0,
+        Exploration = 1,
+        Escort = 2,
+        Investigation = 3,
+        Gathering = 4,
+        Diplomacy = 5,
+        Dungeon = 6 // NOTE: Never random - comes from in-game events, rank D or higher, stats set per request.
     }
 
     // Who issued a request (Systems HLD › Request Generation).
@@ -292,6 +291,17 @@ namespace WanderersGuild
     #endregion
     
     #region Adventurers
+    // The six adventurer stats in display order. NOTE: StatBlock, the studios, and every stat line follow this order.
+    public enum StatType
+    {
+        Strength = 0,
+        Agility = 1,
+        Vitality = 2,
+        Intelligence = 3,
+        Faith = 4,
+        Charm = 5
+    }
+    
     // What an adventurer is doing. NOTE: Values are saved; append new ones (OnQuest, Resting…) at the end.
     public enum AdventurerStatus
     {

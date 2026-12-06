@@ -1,4 +1,4 @@
-// Quest maths (pure): default/clamped terms, who qualifies, appeal, duration, difficulty, member/party power, success chance.
+// Quest maths (pure): terms, who qualifies, appeal, category profile, duration, difficulty, member/party power, success chance.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -38,27 +38,33 @@ namespace WanderersGuild
             return offered / expectation;
         }
 
+        // The stats a request's quest leans on and its base days. NOTE: Every category reads GameConfig › Quests › Category
+        // Profiles for now; Dungeon requests bring their own stats in Session 1b (only this method changes).
+        public static CategoryProfile ProfileFor(RequestData request, QuestSettings settings) => settings.Profile(request.Category);
+
         public static int DurationDays(RequestData request, QuestSettings settings) =>
-            settings.BaseDays(request.Category) + (int)request.RecommendedRank / settings.RanksPerExtraDay;
+            ProfileFor(request, settings).BaseDays + (int)request.RecommendedRank / settings.RanksPerExtraDay;
 
         // Per-member difficulty of the request's rank × its recommended party size.
         public static float Difficulty(RequestData request, QuestSettings settings) =>
             settings.DifficultyPerMember(request.RecommendedRank) * request.RecommendedPartySize;
 
+        // How well a stat block fits the profile (weighted average; also used to value gear).
+        public static float StatScore(StatBlock stats, CategoryProfile profile, QuestSettings settings) =>
+            StatScoring.Weighted(stats, profile.Preferred, profile.NotPreferred, settings.PreferredWeight, settings.NotPreferredWeight);
+
         // NOTE: Weighted stats (incl. gear) × affinity bonus × (1 + Well fed + teamwork + morale). The bonuses add, then
-        // multiply once.
-        public static float MemberPower(Adventurer adventurer, QuestCategory category, QuestSettings settings)
+        // multiply once. (The affinity becomes a chance bonus in 1d.)
+        public static float MemberPower(Adventurer adventurer, CategoryProfile profile, QuestSettings settings)
         {
-            var power = settings.Weights(category).Apply(adventurer.Stats);
-            if (adventurer.Class.HasAffinity(category))
+            var power = StatScore(adventurer.Stats, profile, settings);
+            if (adventurer.Class.HasAffinity(profile.Category))
                 power *= 1f + settings.AffinityPowerBonus;
             return power * (1f + adventurer.WellFedBonus + adventurer.TeamworkBonus + adventurer.MoraleBonus);
         }
 
-        public static float PartyPower(IEnumerable<Adventurer> members, QuestCategory category, QuestSettings settings)
-        {
-            return members.Sum(member => MemberPower(member, category, settings));
-        }
+        public static float PartyPower(IEnumerable<Adventurer> members, CategoryProfile profile, QuestSettings settings) =>
+            members.Sum(member => MemberPower(member, profile, settings));
 
         // chanceAtEven at power = difficulty, moving chancePerRatio per 1.0 of power ÷ difficulty; plus a flat bonus
         // (potions) added before clamping.

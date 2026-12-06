@@ -17,7 +17,7 @@ MonoBehaviour:
   objective: 'I need and adventurer to deliver "goods" to my friend at Verasia
 
     Don''t let the guards see you with the goods.'
-  category: 3
+  category: 2
   recommendedRank: 0
   source: 2
   recommendedPartySize: 2

@@ -19,7 +19,7 @@ MonoBehaviour:
     But we are out of plants to brew...
 
     Can get us some premium plants?'
-  category: 1
+  category: 4
   recommendedRank: 1
   source: 4
   recommendedPartySize: 2

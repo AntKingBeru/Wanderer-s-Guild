@@ -62,12 +62,8 @@ namespace WanderersGuild
 
             var before = adventurer.BaseStats;
             var after = AdventurerStats.Compute(newClass, adventurer.Species, 1, retained);
-            return retained + Shortfall(before, after);
+            return retained + StatBlock.Shortfall(before, after);
         }
-
-        private static StatBlock Shortfall(StatBlock want, StatBlock have) =>
-            new(Mathf.Max(0, want.Strength - have.Strength), Mathf.Max(0, want.Agility - have.Agility),
-                Mathf.Max(0, want.Intellect - have.Intellect), Mathf.Max(0, want.Vitality - have.Vitality));
 
         private static GuildRank NextRank(GuildRank rank) => rank >= GuildRank.National ? GuildRank.National : rank + 1;
     }

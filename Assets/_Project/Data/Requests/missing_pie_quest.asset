@@ -17,7 +17,7 @@ MonoBehaviour:
   objective: 'I work at the bakery and we leave pies at the window but someone stole them,
 
     Find the culprit!'
-  category: 6
+  category: 3
   recommendedRank: 1
   source: 2
   recommendedPartySize: 2

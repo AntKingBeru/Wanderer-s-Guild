@@ -17,7 +17,7 @@ MonoBehaviour:
   objective: 'A new dungeon was created east of Wisazstein mines!
 
     Please should send an expadition to raid it!'
-  category: 7
+  category: 6
   recommendedRank: 2
   source: 5
   recommendedPartySize: 5

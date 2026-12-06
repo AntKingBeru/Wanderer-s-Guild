@@ -538,22 +538,22 @@ MonoBehaviour:
       pointsRequired: 60
       color: {r: 0.3764706, g: 0.72156864, b: 0.34509805, a: 1}
     - rank: 2
-      pointsRequired: 250
+      pointsRequired: 200
       color: {r: 0.2509804, g: 0.6901961, b: 0.65882355, a: 1}
     - rank: 3
-      pointsRequired: 700
+      pointsRequired: 600
       color: {r: 0.28235295, g: 0.47058824, b: 0.84705883, a: 1}
     - rank: 4
-      pointsRequired: 1500
+      pointsRequired: 1800
       color: {r: 0.59607846, g: 0.34509805, b: 0.78431374, a: 1}
     - rank: 5
-      pointsRequired: 3100
+      pointsRequired: 5320
       color: {r: 0.9098039, g: 0.53333336, b: 0.21960784, a: 1}
     - rank: 6
-      pointsRequired: 6300
+      pointsRequired: 15240
       color: {r: 0.9098039, g: 0.78431374, b: 0.28235295, a: 1}
     - rank: 7
-      pointsRequired: 12700
+      pointsRequired: 42120
       color: {r: 0.78431374, g: 0.15686275, b: 0.21960784, a: 1}
   reputation:
     minimum: -100
@@ -625,7 +625,37 @@ MonoBehaviour:
     higherRankFrom: 4
     expectedGoldPerLevel: 1
     affinityAcceptFactor: 1.25
-    baseDaysByCategory: 0200000001000000030000000100000002000000030000000200000004000000i
+    categoryProfiles:
+    - category: 0
+      preferred: 0
+      notPreferred: 5
+      baseDays: 2
+    - category: 4
+      preferred: 1
+      notPreferred: 4
+      baseDays: 3
+    - category: 2
+      preferred: 2
+      notPreferred: 3
+      baseDays: 3
+    - category: 2
+      preferred: 3
+      notPreferred: 2
+      baseDays: 2
+    - category: 0
+      preferred: 4
+      notPreferred: 1
+      baseDays: 1
+    - category: 1
+      preferred: 5
+      notPreferred: 0
+      baseDays: 2
+    - category: 3
+      preferred: 0
+      notPreferred: 5
+      baseDays: 4
+    preferredWeight: 1.5
+    notPreferredWeight: 0.5
     ranksPerExtraDay: 2
     difficultyPerMemberByRank:
     - 4.5
@@ -641,47 +671,6 @@ MonoBehaviour:
     chancePerRatio: 0.7
     minChance: 0.05
     maxChance: 0.95
-    statWeights:
-    - category: 0
-      strength: 0.5
-      agility: 0.2
-      intellect: 0
-      vitality: 0.3
-    - category: 1
-      strength: 0
-      agility: 0.4
-      intellect: 0.4
-      vitality: 0.2
-    - category: 2
-      strength: 0.3
-      agility: 0.3
-      intellect: 0
-      vitality: 0.4
-    - category: 3
-      strength: 0
-      agility: 0.6
-      intellect: 0
-      vitality: 0.4
-    - category: 4
-      strength: 0.4
-      agility: 0
-      intellect: 0.2
-      vitality: 0.4
-    - category: 5
-      strength: 0
-      agility: 0.4
-      intellect: 0.3
-      vitality: 0.3
-    - category: 6
-      strength: 0
-      agility: 0.3
-      intellect: 0.7
-      vitality: 0
-    - category: 7
-      strength: 0.3
-      agility: 0.2
-      intellect: 0.2
-      vitality: 0.3
     experienceByRank: 96000000000000002c010000000000005802000000000000b0040000000000006009000000000000c0120000000000008025000000000000004b000000000000l
     rankPointsByRank: 0a00000000000000140000000000000028000000000000005000000000000000a000000000000000400100000000000080020000000000000005000000000000l
     successReputation: 2
@@ -819,19 +808,19 @@ MonoBehaviour:
       brewCost: 30
     brewHour: 5
     potionIcons:
-    - category: 1
+    - category: 4
       icon: {fileID: -691558263, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
-    - category: 7
+    - category: 6
       icon: {fileID: 516315543, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
     - category: 0
       icon: {fileID: -211395796, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
-    - category: 4
+    - category: 0
       icon: {fileID: -1968361640, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
-    - category: 3
+    - category: 2
       icon: {fileID: -204489666, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
-    - category: 5
+    - category: 1
       icon: {fileID: 796568532, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
-    - category: 6
+    - category: 3
       icon: {fileID: 1610761481, guid: 26a303a39411e79409a157b9e378ea59, type: 3}
     - category: 2
       icon: {fileID: -1363439395, guid: 26a303a39411e79409a157b9e378ea59, type: 3}

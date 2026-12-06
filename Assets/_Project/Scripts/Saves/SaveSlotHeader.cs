@@ -6,7 +6,13 @@ namespace WanderersGuild
     [Serializable]
     public class SaveSlotHeader
     {
-        public const int CurrentVersion = 1;
+        // NOTE: v2 = the six-stat / new-category rework. Slots older than MinimumCompatibleVersion are deleted
+        // (SaveSlotManager.Refresh) — their adventurers, requests and quests can't be read anymore.
+        public const int CurrentVersion = 2;
+        public const int MinimumCompatibleVersion = 2;
+        
+        // True for a readable header written before the last breaking change.
+        public bool IsOutdated => version < MinimumCompatibleVersion;
 
         // NOTE: Generous upper bound (~114 years) — anything above means a corrupted file.
         private const double MaxPlayTimeSeconds = 3.6e9;

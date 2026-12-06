@@ -855,13 +855,13 @@ namespace WanderersGuild
         private static readonly RankDefinition[] Defaults =
         {
             new(GuildRank.F, 0, new Color32(150, 150, 150, 255)),
-            new(GuildRank.E, 100, new Color32(96, 184, 88, 255)),
-            new(GuildRank.D, 300, new Color32(64, 176, 168, 255)),
-            new(GuildRank.C, 700, new Color32(72, 120, 216, 255)),
-            new(GuildRank.B, 1500, new Color32(152, 88, 200, 255)),
-            new(GuildRank.A, 3100, new Color32(232, 136, 56, 255)),
-            new(GuildRank.S, 6300, new Color32(232, 200, 72, 255)),
-            new(GuildRank.National, 12700, new Color32(200, 40, 56, 255))
+            new(GuildRank.E, 60, new Color32(96, 184, 88, 255)),
+            new(GuildRank.D, 200, new Color32(64, 176, 168, 255)),
+            new(GuildRank.C, 600, new Color32(72, 120, 216, 255)),
+            new(GuildRank.B, 1800, new Color32(152, 88, 200, 255)),
+            new(GuildRank.A, 5320, new Color32(232, 136, 56, 255)),
+            new(GuildRank.S, 15240, new Color32(232, 200, 72, 255)),
+            new(GuildRank.National, 42120, new Color32(200, 40, 56, 255))
         };
 
         [Tooltip("One entry per rank, F → National, with cumulative points required (F must be 0, strictly ascending) and its colour.")]
@@ -1218,6 +1218,19 @@ namespace WanderersGuild
     [Serializable]
     public class QuestSettings
     {
+        // NOTE: Built-in profiles — the defaults for a new config and the fallback for a category missing from the list.
+        // Dungeon's is only a fallback: Dungeon requests set their own stats (Session 1b).
+        private static readonly CategoryProfile[] DefaultProfiles =
+        {
+            new(QuestCategory.Combat, StatType.Strength, StatType.Charm, 2),
+            new(QuestCategory.Exploration, StatType.Agility, StatType.Faith, 3),
+            new(QuestCategory.Escort, StatType.Vitality, StatType.Intelligence, 3),
+            new(QuestCategory.Investigation, StatType.Intelligence, StatType.Vitality, 2),
+            new(QuestCategory.Gathering, StatType.Faith, StatType.Agility, 1),
+            new(QuestCategory.Diplomacy, StatType.Charm, StatType.Strength, 2),
+            new(QuestCategory.Dungeon, StatType.Strength, StatType.Charm, 4)
+        };
+
         [Header("Quest board")]
         [Tooltip("Slots on the quest board, how many are open at rank F, and how many each rank above F opens.")]
         [SerializeField, Range(1, 20)] private int boardSlots = 10;
@@ -1246,33 +1259,28 @@ namespace WanderersGuild
         [Tooltip("Affinity for the category makes an offer look this much bigger (1.25 = accepts 20% less).")]
         [SerializeField, Min(1f)] private float affinityAcceptFactor = 1.25f;
 
+        [Header("Categories")]
+        [Tooltip("Per category: the stat that counts most and least in party power, and its base days. The same stat twice = " +
+                 "balanced. Dungeon requests set their own stats; their entry is the fallback.")]
+        [SerializeField] private CategoryProfile[] categoryProfiles = (CategoryProfile[])DefaultProfiles.Clone();
+        [Tooltip("How much the preferred / not-preferred stat counts in party power (every other stat counts 1).")]
+        [SerializeField, Min(1f)] private float preferredWeight = 1.5f;
+        [SerializeField, Range(0f, 1f)] private float notPreferredWeight = 0.5f;
+
         [Header("Duration")]
-        [Tooltip("Base days by category: Combat, Gathering, Escort, Delivery, Subjugation, Exploration, Investigation, Dungeon.")]
-        [SerializeField] private int[] baseDaysByCategory = { 2, 1, 3, 1, 2, 3, 2, 4 };
         [Tooltip("One extra day per this many ranks above F.")]
         [SerializeField, Min(1)] private int ranksPerExtraDay = 2;
 
         [Header("Resolution")]
         [Tooltip("Difficulty per recommended member, by request rank F → National.")]
         [SerializeField] private float[] difficultyPerMemberByRank = { 4.5f, 8.5f, 15f, 26f, 38f, 54f, 72f, 95f };
-        [Tooltip("A member with affinity for the category counts this much more (0.2 = +20%).")]
+        [Tooltip("A member with affinity for the category counts this much more (0.2 = +20%). Replaced by a chance bonus in 1d.")]
         [SerializeField, Min(0f)] private float affinityPowerBonus = 0.2f;
         [Tooltip("Success chance when party power equals difficulty, and how much it moves per 1.0 of power ÷ difficulty.")]
         [SerializeField, Range(0f, 1f)] private float chanceAtEven = 0.7f;
         [SerializeField, Min(0f)] private float chancePerRatio = 0.7f;
         [SerializeField, Range(0f, 1f)] private float minChance = 0.05f;
         [SerializeField, Range(0f, 1f)] private float maxChance = 0.95f;
-        [SerializeField] private StatWeights[] statWeights =
-        {
-            new(QuestCategory.Combat, 0.5f, 0.2f, 0f, 0.3f),
-            new(QuestCategory.Gathering, 0f, 0.4f, 0.4f, 0.2f),
-            new(QuestCategory.Escort, 0.3f, 0.3f, 0f, 0.4f),
-            new(QuestCategory.Delivery, 0f, 0.6f, 0f, 0.4f),
-            new(QuestCategory.Subjugation, 0.4f, 0f, 0.2f, 0.4f),
-            new(QuestCategory.Exploration, 0f, 0.4f, 0.3f, 0.3f),
-            new(QuestCategory.Investigation, 0f, 0.3f, 0.7f, 0f),
-            new(QuestCategory.Dungeon, 0.3f, 0.2f, 0.2f, 0.3f)
-        };
 
         [Header("Outcome")]
         [Tooltip("XP per member and guild rank points on success, by quest rank F → National.")]
@@ -1282,6 +1290,8 @@ namespace WanderersGuild
         [SerializeField] private int successReputation = 2;
         [SerializeField] private int failureReputation = -3;
 
+        [NonSerialized] private bool _warnedMissingProfile;
+
         public int BoardSlots => boardSlots;
         public int MinRewardShare => Mathf.Min(minRewardShare, maxRewardShare);
         public int MaxRewardShare => Mathf.Max(minRewardShare, maxRewardShare);
@@ -1289,6 +1299,8 @@ namespace WanderersGuild
         public int DefaultRewardShare => SnapShare(defaultRewardShare);
         public float ExpectedGoldPerLevel => expectedGoldPerLevel;
         public float AffinityAcceptFactor => affinityAcceptFactor;
+        public float PreferredWeight => preferredWeight;
+        public float NotPreferredWeight => notPreferredWeight;
         public int RanksPerExtraDay => ranksPerExtraDay;
         public float AffinityPowerBonus => affinityPowerBonus;
         public float ChanceAtEven => chanceAtEven;
@@ -1302,7 +1314,6 @@ namespace WanderersGuild
         public int OpenSlots(GuildRank guildRank) =>
             Mathf.Clamp(baseOpenSlots + (int)guildRank * slotsPerRank, 1, Mathf.Max(1, boardSlots));
 
-        // The lowest guild rank at which this slot (0-based) is open. False if no rank opens it.
         public bool TryGetUnlockRank(int slotIndex, out GuildRank rank)
         {
             for (rank = GuildRank.F; rank <= GuildRank.National; rank++)
@@ -1339,22 +1350,40 @@ namespace WanderersGuild
             return new Vector2Int(Mathf.Max(1, limits.x), Mathf.Max(Mathf.Max(1, limits.x), limits.y));
         }
 
-        public int BaseDays(QuestCategory category) => Mathf.Max(1, ByIndex(baseDaysByCategory, (int)category, 2));
         public float DifficultyPerMember(GuildRank rank) => ByIndex(difficultyPerMemberByRank, (int)rank, 10f);
         public long Experience(GuildRank rank) => ByIndex(experienceByRank, (int)rank, 150L);
         public long RankPoints(GuildRank rank) => ByIndex(rankPointsByRank, (int)rank, 10L);
 
-        public StatWeights Weights(QuestCategory category)
+        // The category's profile. NOTE: A category missing from the list uses the built-in profile (warned once); one with no
+        // built-in profile either is balanced.
+        public CategoryProfile Profile(QuestCategory category)
         {
-            if (statWeights != null)
+            if (TryFind(categoryProfiles, category, out var profile))
+                return profile;
+
+            if (!_warnedMissingProfile)
             {
-                foreach (var weights in statWeights)
+                _warnedMissingProfile = true;
+                Debug.LogWarning($"[QuestSettings] {category} has no entry in GameConfig › Quests › Category Profiles; " +
+                                 "using the built-in profile.");
+            }
+            return TryFind(DefaultProfiles, category, out profile) ? profile : CategoryProfile.Balanced(category, 2);
+        }
+
+        private static bool TryFind(CategoryProfile[] profiles, QuestCategory category, out CategoryProfile profile)
+        {
+            if (profiles != null)
+            {
+                foreach (var entry in profiles)
                 {
-                    if (weights.Category == category)
-                        return weights;
+                    if (entry.Category != category)
+                        continue;
+                    profile = entry;
+                    return true;
                 }
             }
-            return new StatWeights(category, 0.25f, 0.25f, 0.25f, 0.25f);
+            profile = default;
+            return false;
         }
 
         private static T ByIndex<T>(T[] values, int index, T fallback) =>

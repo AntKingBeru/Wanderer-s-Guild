@@ -13,10 +13,14 @@ namespace WanderersGuild
             var target = adventurer.Rank + 1;
             var fee = settings.Fee(target);
 
-            if (adventurer.Status == AdventurerStatus.InExam)
-                return PromotionCheck.Blocked(target, fee, "Taking an exam");
-            if (adventurer.Status == AdventurerStatus.InTrial)
-                return PromotionCheck.Blocked(target, fee, "Taking a class trial");
+            switch (adventurer.Status)
+            {
+                case AdventurerStatus.InExam:
+                    return PromotionCheck.Blocked(target, fee, "Taking an exam");
+                case AdventurerStatus.InTrial:
+                    return PromotionCheck.Blocked(target, fee, "Taking a class trial");
+            }
+
             if (adventurer.Status != AdventurerStatus.Idle)
                 return PromotionCheck.Blocked(target, fee, "Busy with a quest");
 
@@ -44,10 +48,10 @@ namespace WanderersGuild
         public static float PromotionExamChance(Adventurer adventurer, GuildRank target, QuestSettings quests, PromotionSettings settings) =>
             SoloChance(adventurer, quests.DifficultyPerMember(target) * settings.ExamDifficultyScale, quests);
 
-        // NOTE: All four stats weighted evenly, × (1 + Well fed) — the quest formula for one member.
+        // NOTE: All six stats weighted evenly, × (1 + Well fed) — the quest formula for one member.
         private static float SoloChance(Adventurer adventurer, float difficulty, QuestSettings quests)
         {
-            var power = adventurer.Stats.Total * 0.25f * (1f + adventurer.WellFedBonus);
+            var power = adventurer.Stats.Average * (1f + adventurer.WellFedBonus);
             return QuestCalculator.SuccessChance(power, difficulty, quests);
         }
     }

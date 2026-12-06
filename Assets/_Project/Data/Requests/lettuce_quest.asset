@@ -17,7 +17,7 @@ MonoBehaviour:
   objective: 'Those 3 maniacs always destroy my lettuce!
 
     Can you deal with them?'
-  category: 4
+  category: 0
   recommendedRank: 1
   source: 2
   recommendedPartySize: 2

@@ -23,19 +23,23 @@ MonoBehaviour:
   baseStats:
     strength: 0
     agility: 2
-    intellect: 1
     vitality: 0
+    intelligence: 0
+    faith: 0
+    charm: 0
   statGrowthPerLevel:
     strength: 0
     agility: 2
-    intellect: 1
     vitality: 0
+    intelligence: 0
+    faith: 0
+    charm: 0
   requiredGuildRank: 2
   maxRank: 4
   advancesToIds:
   - hunter_class
   - marksman_class
-  categoryAffinities: 010000000500000003000000i
+  categoryAffinities: 040000000100000002000000i
   startingGearIds:
   - equipment_start_bow
   - equipment_start_armor_archer

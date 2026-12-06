@@ -23,17 +23,21 @@ MonoBehaviour:
   baseStats:
     strength: 4
     agility: 0
-    intellect: 0
     vitality: 2
+    intelligence: 0
+    faith: 0
+    charm: 0
   statGrowthPerLevel:
     strength: 4
     agility: 0
-    intellect: 0
     vitality: 1
+    intelligence: 0
+    faith: 0
+    charm: 0
   requiredGuildRank: 4
   maxRank: 5
   advancesToIds: []
-  categoryAffinities: 000000000500000007000000i
+  categoryAffinities: 000000000100000006000000i
   startingGearIds:
   - equipment_start_sword
   - equipment_start_armor_fighter

@@ -8,10 +8,8 @@ namespace WanderersGuild
     [Serializable]
     public class GameSaveData
     {
-        // NOTE: v2 guild state; v3 request board; v4 roster; v5 posted quests; v6 facilities; v7 applicants; v8 armory stock;
-        // v9 parties + lineup progress; v10 lodging + starter bedrooms; v11 potion stock; v12 unlocked advanced classes;
-        // v13 start tutorial done + completed room guides; v14 adventurer moods (satisfaction).
-        public const int CurrentVersion = 14;
+        public const int CurrentVersion = 15;
+        public const int MinimumCompatibleVersion = 15;
 
         // NOTE: Generous upper bound (~114 years) — anything above means a corrupted file.
         private const double MaxPlayTimeSeconds = 3.6e9;
@@ -257,7 +255,7 @@ namespace WanderersGuild
             logEntries = items != null ? new List<LogEntry>(items) : new List<LogEntry>();
 
         public bool IsValid =>
-            version is >= 1 and <= CurrentVersion &&
+            version is >= MinimumCompatibleVersion and <= CurrentVersion &&
             totalMinutes >= 0 &&
             playTimeSeconds is >= 0d and <= MaxPlayTimeSeconds &&
             gold >= 0 && rankPoints >= 0 &&

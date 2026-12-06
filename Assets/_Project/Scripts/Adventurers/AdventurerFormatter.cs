@@ -45,8 +45,8 @@ namespace WanderersGuild
         public static float RankProgressFill(Adventurer adventurer, PromotionSettings settings) =>
             adventurer.Rank >= GuildRank.National ? 1f : adventurer.RankProgress / settings.ProgressRequired;
 
-        public static string StatsTop(StatBlock stats) => $"STR {stats.Strength}  AGI {stats.Agility}";
-        public static string StatsBottom(StatBlock stats) => $"INT {stats.Intellect}  VIT {stats.Vitality}";
+        public static string StatsTop(StatBlock stats) => StatLabels.Line(stats, 0, 3);
+        public static string StatsBottom(StatBlock stats) => StatLabels.Line(stats, 3, 3);
 
         public static string Wealth(Adventurer adventurer) => $"Wealth: {Number(adventurer.Wealth)}g";
 

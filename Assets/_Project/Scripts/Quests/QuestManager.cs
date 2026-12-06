@@ -286,7 +286,7 @@ namespace WanderersGuild
 
         // The chance with a given potion bonus (the Applications preview).
         public float SuccessChanceWith(Quest quest, float potionBonus) =>
-            QuestCalculator.SuccessChance(QuestCalculator.PartyPower(MembersOf(quest), quest.Request.Category, _settings),
+            QuestCalculator.SuccessChance(QuestCalculator.PartyPower(MembersOf(quest), QuestCalculator.ProfileFor(quest.Request, _settings), _settings),
                                           QuestCalculator.Difficulty(quest.Request, _settings), _settings, potionBonus);
 
         // Debug and testing: run the sign-up pass now / resolve every quest in progress now.
@@ -391,7 +391,7 @@ namespace WanderersGuild
                 return;
             }
 
-            var power = QuestCalculator.PartyPower(members, quest.Request.Category, _settings);
+            var power = QuestCalculator.PartyPower(members, QuestCalculator.ProfileFor(quest.Request, _settings), _settings);
             var difficulty = QuestCalculator.Difficulty(quest.Request, _settings);
             var chance = QuestCalculator.SuccessChance(power, difficulty, _settings, quest.PotionChanceBonus);
             var success = forcedSuccess ?? Random.value < chance;

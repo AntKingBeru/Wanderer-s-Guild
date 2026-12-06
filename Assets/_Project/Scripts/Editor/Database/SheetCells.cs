@@ -4,7 +4,6 @@ using System.Linq;
 using System.Globalization;
 using Csv;
 using UnityEngine;
-using WanderersGuild;
 
 namespace WanderersGuild.EditorTools.Database
 {
@@ -40,15 +39,21 @@ namespace WanderersGuild.EditorTools.Database
         // By name, ignoring case (e.g. "National", "gathering"). Unknown names throw instead of silently defaulting.
         public static T EnumValue<T>(CsvRow row, string column) where T : struct, Enum => ParseEnum<T>(Text(row, column), column);
 
-        // "Str,Agi,Int,Vit" — exactly four whole numbers (spaces allowed).
+        // "STR,AGI,VIT,INT,FAI,CHA" — six whole numbers (spaces allowed). The old four-number "Str,Agi,Int,Vit" still reads
+        // (Faith and Charm 0) until the Equipment sheet gets the new columns.
         public static StatBlock Stats(CsvRow row, string column)
         {
-            var parts = Text(row, column).Split(',');
-            if (parts.Length != 4)
-                throw new FormatException($"{column} needs 4 numbers (Str,Agi,Int,Vit), got '{Text(row, column)}'");
+            var text = Text(row, column);
+            var parts = text.Split(',');
 
-            return new StatBlock(ParseWholeNumber(parts[0], column), ParseWholeNumber(parts[1], column),
-                                 ParseWholeNumber(parts[2], column), ParseWholeNumber(parts[3], column));
+            return parts.Length switch
+            {
+                6 => new StatBlock(Part(0), Part(1), Part(2), Part(3), Part(4), Part(5)),
+                4 => new StatBlock(Part(0), Part(1), Part(3), Part(2), 0, 0), // NOTE: Legacy order Str, Agi, Int, Vit.
+                _ => throw new FormatException($"{column} needs 6 numbers (STR,AGI,VIT,INT,FAI,CHA), got '{text}'")
+            };
+
+            int Part(int index) => ParseWholeNumber(parts[index], column);
         }
 
         // "6x4" (or "6X4", "6×4") — width × depth, both at least 1.
