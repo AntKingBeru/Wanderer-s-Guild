@@ -218,9 +218,10 @@ namespace WanderersGuild
             var request = FindSorted(_clipboardRequestId);
             if (request == null || _termsOptions == null)
                 return;
-
-            var days = QuestCalculator.DurationDays(request.Data, GameConfig.Instance.Quests);
-            _clipboard.SetSummary(QuestFormatter.GoldSplit(request.Data, CurrentTerms()), QuestFormatter.Duration(days));
+            
+            var (shortest, longest) = QuestTiming.Range(request.Data, GameConfig.Instance.Quests);
+            _clipboard.SetSummary(QuestFormatter.GoldSplit(request.Data, CurrentTerms()),
+                $"About {QuestFormatter.TripRange(shortest, longest)}");
         }
 
         private bool IsClipboardButtonFocused()

@@ -18,6 +18,7 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestPartyReady.AddListener(OnPartyReady);
             GameEventsRelay.OnQuestUpdated.AddListener(OnQuestUpdated);
             GameEventsRelay.OnQuestEnded.AddListener(OnQuestEnded);
+            GameEventsRelay.OnQuestAttemptFailed.AddListener(OnQuestAttemptFailed);
             GameEventsRelay.OnPromotionExamStarted.AddListener(OnExamStarted);
             GameEventsRelay.OnPromotionExamEnded.AddListener(OnExamEnded);
             GameEventsRelay.OnClassTrialStarted.AddListener(OnTrialStarted);
@@ -37,6 +38,7 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestPartyReady.RemoveListener(OnPartyReady);
             GameEventsRelay.OnQuestUpdated.RemoveListener(OnQuestUpdated);
             GameEventsRelay.OnQuestEnded.RemoveListener(OnQuestEnded);
+            GameEventsRelay.OnQuestAttemptFailed.RemoveListener(OnQuestAttemptFailed);
             GameEventsRelay.OnPromotionExamStarted.RemoveListener(OnExamStarted);
             GameEventsRelay.OnPromotionExamEnded.RemoveListener(OnExamEnded);
             GameEventsRelay.OnClassTrialStarted.RemoveListener(OnTrialStarted);
@@ -102,6 +104,9 @@ namespace WanderersGuild
                     break;
             }
         }
+        
+        private void OnQuestAttemptFailed(Quest quest, int[] _) =>
+            Write(LogCategory.Quest, LogTone.Bad, $"Failed: {Title(quest)} — back on the board");
 
         // ---------- Promotions and advancements ----------
 

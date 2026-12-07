@@ -1,4 +1,5 @@
-// A posted quest: its request, terms, state (waiting → ready → in progress), applicants by id, decline cooldowns, timing, potions.
+// A posted quest: its request, terms, state (waiting → ready → in progress, back to waiting after a failure), applicants by id,
+// re-apply blocks, timing, the outcome rolled at departure, potions.
 using System.Linq;
 using System.Collections.Generic;
 
@@ -7,13 +8,15 @@ namespace WanderersGuild
     public sealed class Quest
     {
         private readonly List<int> _memberIds;
-        private readonly Dictionary<int, long> _declinedUntil = new();
+
+        // NOTE: Adventurer id → until when they can't apply to this quest (declined, or for a party that failed it).
+        private readonly Dictionary<int, long> _blockedUntil = new();
 
         public Quest(int id, RequestData request, long postedAtMinutes, long expiresAtMinutes, QuestTerms terms,
                      QuestState state = QuestState.Waiting, IEnumerable<int> memberIds = null,
                      long departedAtMinutes = 0, long returnsAtMinutes = 0,
-                     int[] declinedIds = null, long[] declinedUntilMinutes = null,
-                     int potionTier = 0, int potionShareCut = 0, float potionChanceBonus = 0f)
+                     int[] blockedIds = null, long[] blockedUntilMinutes = null,
+                     int potionTier = 0, int potionShareCut = 0, float potionChanceBonus = 0f, bool willSucceed = false)
         {
             Id = id;
             Request = request;
@@ -27,12 +30,13 @@ namespace WanderersGuild
             PotionTier = System.Math.Max(0, potionTier);
             PotionShareCut = System.Math.Max(0, potionShareCut);
             PotionChanceBonus = System.Math.Max(0f, potionChanceBonus);
+            WillSucceed = willSucceed;
 
-            // NOTE: Cooldown arrays are paired by index; a length mismatch (edited save) keeps only the matched pairs.
-            if (declinedIds != null && declinedUntilMinutes != null)
+            // NOTE: Block arrays are paired by index; a length mismatch (edited save) keeps only the matched pairs.
+            if (blockedIds != null && blockedUntilMinutes != null)
             {
-                for (var i = 0; i < declinedIds.Length && i < declinedUntilMinutes.Length; i++)
-                    _declinedUntil[declinedIds[i]] = declinedUntilMinutes[i];
+                for (var i = 0; i < blockedIds.Length && i < blockedUntilMinutes.Length; i++)
+                    _blockedUntil[blockedIds[i]] = blockedUntilMinutes[i];
             }
         }
 
@@ -41,12 +45,16 @@ namespace WanderersGuild
         public RequestData Request { get; }
         public long PostedAtMinutes { get; }
 
-        // The request's original expiry: a quest that hasn't departed by then expires.
+        // The request's deadline (counted from when it arrived). Not departed by then → it expires; a party away past it is
+        // waited for.
         public long ExpiresAtMinutes { get; }
         public QuestTerms Terms { get; }
         public QuestState State { get; private set; }
         public long DepartedAtMinutes { get; private set; }
         public long ReturnsAtMinutes { get; private set; }
+
+        // The outcome rolled when the party left (QuestTiming) — applied when they return. Meaningless before departure.
+        public bool WillSucceed { get; private set; }
 
         // Potions taken at departure (0 = none). The cut and bonus are copied then, so later tier edits don't
         // change a quest that's already out.
@@ -70,12 +78,14 @@ namespace WanderersGuild
         // What each member of a full party receives (the rounding remainder goes to the guild).
         public int GoldPerMember => PartyGold / System.Math.Max(1, Terms.PartySize);
 
-        // Open (waiting, not full), not already a member, and not on a decline cooldown for this quest.
+        public bool IsPastDeadline(long nowMinutes) => nowMinutes >= ExpiresAtMinutes;
+
+        // Open (waiting, not full), not already a member, and not blocked from this quest.
         public bool CanApply(int adventurerId, long nowMinutes) =>
             State == QuestState.Waiting && !IsFull && !_memberIds.Contains(adventurerId) &&
-            !(_declinedUntil.TryGetValue(adventurerId, out var until) && nowMinutes < until);
+            !(_blockedUntil.TryGetValue(adventurerId, out var until) && nowMinutes < until);
 
-        // False when not open, full, or already a member (cooldowns are checked by CanApply).
+        // False when not open, full, or already a member (blocks are checked by CanApply).
         public bool TryAddMember(int adventurerId)
         {
             if (State != QuestState.Waiting || IsFull || _memberIds.Contains(adventurerId))
@@ -101,9 +111,30 @@ namespace WanderersGuild
             if (!IsBeforeDeparture || !_memberIds.Remove(adventurerId))
                 return false;
 
-            _declinedUntil[adventurerId] = blockedUntilMinutes;
+            _blockedUntil[adventurerId] = blockedUntilMinutes;
             if (State == QuestState.Ready)
                 State = QuestState.Waiting;
+            return true;
+        }
+
+        // After a failed attempt: back to waiting with no members, each former member blocked from it until the time given;
+        // potions and trip times cleared for the next party. Only from in progress — true if it changed.
+        public bool Reopen(long blockedUntilMinutes)
+        {
+            if (State != QuestState.InProgress)
+                return false;
+
+            foreach (var id in _memberIds)
+                _blockedUntil[id] = blockedUntilMinutes;
+
+            _memberIds.Clear();
+            State = QuestState.Waiting;
+            DepartedAtMinutes = 0;
+            ReturnsAtMinutes = 0;
+            WillSucceed = false;
+            PotionTier = 0;
+            PotionShareCut = 0;
+            PotionChanceBonus = 0f;
             return true;
         }
 
@@ -126,19 +157,21 @@ namespace WanderersGuild
             PotionChanceBonus = System.Math.Max(0f, chanceBonus);
         }
 
-        public void Depart(long nowMinutes, long returnsAtMinutes)
+        // The party leaves with its outcome already rolled; they're back at returnsAtMinutes.
+        public void Depart(long nowMinutes, long returnsAtMinutes, bool willSucceed)
         {
             State = QuestState.InProgress;
             DepartedAtMinutes = nowMinutes;
             ReturnsAtMinutes = returnsAtMinutes;
+            WillSucceed = willSucceed;
         }
 
-        // NOTE: Expired cooldowns are dropped when saving.
+        // NOTE: Blocks that have run out are dropped when saving.
         public SavedQuest ToSaved(long nowMinutes)
         {
             List<int> ids = new();
             List<long> until = new();
-            foreach (var pair in _declinedUntil.Where(pair => pair.Value > nowMinutes))
+            foreach (var pair in _blockedUntil.Where(pair => pair.Value > nowMinutes))
             {
                 ids.Add(pair.Key);
                 until.Add(pair.Value);
@@ -146,7 +179,7 @@ namespace WanderersGuild
 
             return new SavedQuest(Id, Request.Id, PostedAtMinutes, ExpiresAtMinutes, Terms, State, _memberIds.ToArray(),
                                   DepartedAtMinutes, ReturnsAtMinutes, ids.ToArray(), until.ToArray(),
-                                  PotionTier, PotionShareCut, PotionChanceBonus);
+                                  PotionTier, PotionShareCut, PotionChanceBonus, WillSucceed);
         }
     }
 }

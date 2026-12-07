@@ -1,4 +1,4 @@
-// Quest maths (pure): terms, who qualifies, appeal, category profile, duration, difficulty, member/party power, success chance.
+// Quest maths (pure): terms, who qualifies, appeal, category profile, difficulty, member/party power, success chance.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -41,9 +41,6 @@ namespace WanderersGuild
         // The stats a request's quest leans on and its base days. NOTE: Every category reads GameConfig › Quests › Category
         // Profiles for now; Dungeon requests bring their own stats in Session 1b (only this method changes).
         public static CategoryProfile ProfileFor(RequestData request, QuestSettings settings) => settings.Profile(request.Category);
-
-        public static int DurationDays(RequestData request, QuestSettings settings) =>
-            ProfileFor(request, settings).BaseDays + (int)request.RecommendedRank / settings.RanksPerExtraDay;
 
         // Per-member difficulty of the request's rank × its recommended party size.
         public static float Difficulty(RequestData request, QuestSettings settings) =>

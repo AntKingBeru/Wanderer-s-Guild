@@ -32,11 +32,15 @@ namespace WanderersGuild
         public static string TimeAndChance(Quest quest, float chance, bool hasMembers, long nowMinutes) =>
             $"{QuestFormatter.TimeLine(quest, nowMinutes)} · {QuestFormatter.Chance(chance, hasMembers)}";
 
-        // Empty when ready, otherwise "Waiting for 1 more" / "Waiting for 2 more".
-        public static string ApproveHint(Quest quest)
+        // "Waiting for 1 more" until the party is full; then how long they'd be away with this chance: "Back in about 1–3 days".
+        public static string ApproveHint(Quest quest, float chance, QuestSettings settings)
         {
             var missing = quest.Terms.PartySize - quest.MemberIds.Count;
-            return quest.State == QuestState.Ready || missing <= 0 ? string.Empty : $"Waiting for {missing} more";
+            if (quest.State != QuestState.Ready && missing > 0)
+                return $"Waiting for {missing} more";
+
+            var (shortest, longest) = QuestTiming.Range(quest.Request, chance, settings);
+            return $"Back in about {QuestFormatter.TripRange(shortest, longest)}";
         }
 
         // "Bran won't take the lower share: the party goes without (it stays in stock)".

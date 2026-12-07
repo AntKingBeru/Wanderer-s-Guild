@@ -1,4 +1,4 @@
-// Display strings for quests: gold split, guild share, duration, note reward/time/placeholder, timeline, terms, success chance.
+// Display strings for quests: gold split, guild share, trip range, note reward/time/placeholder, timeline, terms, success chance.
 using System.Globalization;
 using UnityEngine;
 
@@ -23,7 +23,16 @@ namespace WanderersGuild
             return quest.Request.Reward.Gold - (long)(quest.PartyGold / members) * members;
         }
 
-        public static string Duration(int days) => days == 1 ? "About 1 day" : $"About {days} days";
+        // A trip's length as a rough range: "1–3 days", "2 days", "12–20 hours" (rounded; the shortest is at least 1).
+        public static string TripRange(long minMinutes, long maxMinutes)
+        {
+            var inDays = maxMinutes >= GameCalendar.MinutesPerDay;
+            double unit = inDays ? GameCalendar.MinutesPerDay : GameCalendar.MinutesPerHour;
+            var low = System.Math.Max(1L, (long)System.Math.Round(minMinutes / unit, System.MidpointRounding.AwayFromZero));
+            var high = System.Math.Max(low, (long)System.Math.Round(maxMinutes / unit, System.MidpointRounding.AwayFromZero));
+            var noun = inDays ? (high == 1 ? "day" : "days") : (high == 1 ? "hour" : "hours");
+            return low == high ? $"{high} {noun}" : $"{low}–{high} {noun}";
+        }
 
         // Placeholder for a missing category icon: the first two letters ("Co", "Ga", "Ex"…), unique per category.
         public static string CategoryShort(QuestCategory category)

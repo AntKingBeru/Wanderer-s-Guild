@@ -169,8 +169,13 @@ namespace WanderersGuild
         // A quest changed: an adventurer signed up, or the party departed. Arg: the quest.
         public static readonly UnityEvent<Quest> OnQuestUpdated = new();
 
-        // A quest left the list. Args: the quest, and why (succeeded, failed, expired, canceled).
+        // A quest left the list. Args: the quest, and why (succeeded, failed — only once its deadline has passed — expired,
+        // canceled, recalled).
         public static readonly UnityEvent<Quest, QuestEndReason> OnQuestEnded = new();
+
+        // A party failed a quest whose deadline hasn't passed: it's back on the board (waiting, no members). Args: the quest, and
+        // the ids of the party that failed. Raised after the outcome's injuries/deaths, and after they were released.
+        public static readonly UnityEvent<Quest, int[]> OnQuestAttemptFailed = new();
         
         // A quest's party filled and is waiting for the player's approval. Arg: the quest.
         public static readonly UnityEvent<Quest> OnQuestPartyReady = new();

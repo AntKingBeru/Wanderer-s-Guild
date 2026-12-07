@@ -21,6 +21,7 @@ namespace WanderersGuild
         {
             GameEventsRelay.OnQuestPartyReady.AddListener(OnPartyReady);
             GameEventsRelay.OnQuestEnded.AddListener(OnQuestEnded);
+            GameEventsRelay.OnQuestAttemptFailed.AddListener(OnQuestAttemptFailed);
             GameEventsRelay.OnPromotionExamEnded.AddListener(OnExamEnded);
             GameEventsRelay.OnRequestsArrived.AddListener(OnRequestsArrived);
             GameEventsRelay.OnAdventurersArrived.AddListener(OnAdventurersArrived);
@@ -51,6 +52,7 @@ namespace WanderersGuild
         {
             GameEventsRelay.OnQuestPartyReady.RemoveListener(OnPartyReady);
             GameEventsRelay.OnQuestEnded.RemoveListener(OnQuestEnded);
+            GameEventsRelay.OnQuestAttemptFailed.RemoveListener(OnQuestAttemptFailed);
             GameEventsRelay.OnPromotionExamEnded.RemoveListener(OnExamEnded);
             GameEventsRelay.OnRequestsArrived.RemoveListener(OnRequestsArrived);
             GameEventsRelay.OnAdventurersArrived.RemoveListener(OnAdventurersArrived);
@@ -101,6 +103,8 @@ namespace WanderersGuild
                     break;
             }
         }
+        
+        private void OnQuestAttemptFailed(Quest quest, int[] _) => Enqueue($"Quest failed: {quest.Request.DisplayName}", true);
 
         private void OnExamEnded(Adventurer adventurer, GuildRank target, bool passed) =>
             Enqueue(passed ? $"{adventurer.Name} passed the Rank {target} exam"

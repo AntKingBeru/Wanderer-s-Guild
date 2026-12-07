@@ -38,6 +38,7 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerLeft.AddListener(OnAdventurerLeft);
             GameEventsRelay.OnAdventurerDismissed.AddListener(OnAdventurerDismissed);
             GameEventsRelay.OnAdventurerQuit.AddListener(OnAdventurerQuit);
+            GameEventsRelay.OnQuestAttemptFailed.AddListener(OnQuestAttemptFailed);
         }
 
         private void OnDisable()
@@ -46,6 +47,7 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerLeft.RemoveListener(OnAdventurerLeft);
             GameEventsRelay.OnAdventurerDismissed.RemoveListener(OnAdventurerDismissed);
             GameEventsRelay.OnAdventurerQuit.RemoveListener(OnAdventurerQuit);
+            GameEventsRelay.OnQuestAttemptFailed.RemoveListener(OnQuestAttemptFailed);
         }
 
         private void Start()
@@ -101,18 +103,22 @@ namespace WanderersGuild
 
         // ---------- Quest results ----------
 
-        // NOTE: Only parties with ALL their members on this quest are affected (a declined member splits it — no change).
-        // A success also bonds the party-less members as a lineup.
+        // NOTE: Only parties with ALL their members in the attempt are affected (a declined member splits it — no change).
+        // A success also bonds the party-less members as a lineup. Failed attempts count like a quest that ended in failure.
         private void OnQuestEnded(Quest quest, QuestEndReason reason)
         {
-            if (reason != QuestEndReason.Succeeded && reason != QuestEndReason.Failed)
-                return;
+            if (reason is QuestEndReason.Succeeded or QuestEndReason.Failed)
+                RecordResult(quest.MemberIds, reason == QuestEndReason.Succeeded);
+        }
+
+        private void OnQuestAttemptFailed(Quest _, int[] memberIds) => RecordResult(memberIds, false);
+
+        private void RecordResult(IReadOnlyList<int> memberIds, bool success)
+        {
             if (!AdventurerManager.HasInstance)
                 return;
 
-            var alive = quest.MemberIds.Select(id => AdventurerManager.Instance.Find(id)).Where(adventurer => adventurer != null).ToList();
-
-            var success = reason == QuestEndReason.Succeeded;
+            var alive = memberIds.Select(id => AdventurerManager.Instance.Find(id)).Where(adventurer => adventurer != null).ToList();
             foreach (var party in new List<GuildParty>(_parties).Where(party => AllPresent(party, alive)))
             {
                 if (success)

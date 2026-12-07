@@ -1,4 +1,5 @@
-// Game-scene owner of posted quests: board slots, posting, sign-ups, approval (with potions)/declines, departure, expiry, cancel, resolution, save.
+// Game-scene owner of posted quests: board slots, posting, sign-ups, approval (with potions)/declines, departure (outcome and
+// trip rolled), expiry, cancel, resolution (a failure reopens the quest until its deadline), save.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -367,11 +368,12 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestUpdated.Invoke(quest);
         }
 
-        // NOTE: The trip's length starts at approval, so waiting for approval never shortens it.
+        // NOTE: The outcome is rolled as the party leaves, with the chance at that moment (potions included) — the trip's length
+        // depends on it: the likelier the result, the sooner they're back (QuestTiming). Waiting for approval never shortens it.
         private void Depart(Quest quest, long nowMinutes)
         {
-            var returnsAt = nowMinutes + (long)QuestCalculator.DurationDays(quest.Request, _settings) * GameCalendar.MinutesPerDay;
-            quest.Depart(nowMinutes, returnsAt);
+            var (success, minutes) = QuestTiming.Roll(quest.Request, SuccessChance(quest), _settings);
+            quest.Depart(nowMinutes, nowMinutes + minutes, success);
 
             foreach (var member in MembersOf(quest))
                 SetStatus(member, AdventurerStatus.OnQuest);
@@ -379,22 +381,22 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestUpdated.Invoke(quest);
         }
 
-        // NOTE: A quest whose members are all gone (dropped on load) fails without the reputation penalty. Potions taken
-        // at departure add their bonus to the roll; a scripted outcome replaces the roll. OnQuestOutcome fires after the payout
-        // and before the members are released, so injuries/deaths (InjuryManager) apply to the members and stick.
+                // NOTE: The outcome was rolled at departure; a scripted outcome replaces it. OnQuestOutcome fires after the payout and
+        // before the members are released, so injuries/deaths (InjuryManager) apply and stick. A quest whose members are all gone
+        // (dropped on load) counts as a failed attempt without the reputation penalty.
         private void Resolve(Quest quest, bool? forcedSuccess = null)
         {
             var members = MembersOf(quest);
             if (members.Count == 0)
             {
-                End(quest, QuestEndReason.Failed);
+                FailAttempt(quest);
                 return;
             }
 
-            var power = QuestCalculator.PartyPower(members, QuestCalculator.ProfileFor(quest.Request, _settings), _settings);
+            var profile = QuestCalculator.ProfileFor(quest.Request, _settings);
+            var power = QuestCalculator.PartyPower(members, profile, _settings);
             var difficulty = QuestCalculator.Difficulty(quest.Request, _settings);
-            var chance = QuestCalculator.SuccessChance(power, difficulty, _settings, quest.PotionChanceBonus);
-            var success = forcedSuccess ?? Random.value < chance;
+            var success = forcedSuccess ?? quest.WillSucceed;
 
             if (success)
                 PaySuccess(quest, members);
@@ -404,7 +406,35 @@ namespace WanderersGuild
             var ratio = difficulty > 0f ? power / difficulty : 1f;
             GameEventsRelay.OnQuestOutcome.Invoke(quest, members, success, ratio);
 
-            End(quest, success ? QuestEndReason.Succeeded : QuestEndReason.Failed);
+            if (success)
+                End(quest, QuestEndReason.Succeeded);
+            else
+                FailAttempt(quest);
+        }
+
+        // NOTE: Past its deadline (it ran out while the party was away) the quest ends as failed. Otherwise, it goes back on the
+        // board: members still On quest go idle (the injured stay injured), each is blocked from it for the re-apply cooldown,
+        // and anyone else may sign up. The ids are copied first — Reopen clears the list. A scripted quest's "safe" mark goes
+        // too, so later parties can be hurt.
+        private void FailAttempt(Quest quest)
+        {
+            var now = Now;
+            if (quest.IsPastDeadline(now))
+            {
+                End(quest, QuestEndReason.Failed);
+                return;
+            }
+
+            var formerIds = quest.MemberIds.ToArray();
+            foreach (var member in MembersOf(quest).Where(member => member.Status == AdventurerStatus.OnQuest))
+                SetStatus(member, AdventurerStatus.Idle);
+
+            quest.Reopen(now + GameConfig.Instance.Applications.ReapplyCooldownMinutes);
+            ScriptedQuests.Forget(quest.Id);
+
+            GameEventsRelay.OnQuestAttemptFailed.Invoke(quest, formerIds);
+            GameEventsRelay.OnQuestUpdated.Invoke(quest);
+            GameEventsRelay.OnQuestBoardChanged.Invoke();
         }
 
         // NOTE: The party share (after any potion cut) is split evenly; the guild keeps the rest of the request's gold plus
@@ -475,9 +505,9 @@ namespace WanderersGuild
                 }
 
                 Quest quest = new(saved.Id, request, saved.PostedAtMinutes, saved.ExpiresAtMinutes, saved.Terms, saved.State,
-                                  saved.MemberIds, saved.DepartedAtMinutes, saved.ReturnsAtMinutes,
-                                  saved.DeclinedIds, saved.DeclinedUntilMinutes,
-                                  saved.PotionTier, saved.PotionShareCut, saved.PotionChanceBonus);
+                    saved.MemberIds, saved.DepartedAtMinutes, saved.ReturnsAtMinutes,
+                    saved.BlockedIds, saved.BlockedUntilMinutes,
+                    saved.PotionTier, saved.PotionShareCut, saved.PotionChanceBonus, saved.WillSucceed);
                 if (AdventurerManager.HasInstance)
                     quest.PruneMembers(id => AdventurerManager.Instance.Find(id) != null);
 

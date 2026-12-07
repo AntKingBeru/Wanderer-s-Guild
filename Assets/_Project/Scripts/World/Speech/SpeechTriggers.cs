@@ -49,11 +49,21 @@ namespace WanderersGuild
             _departedQuests.Clear();
         }
 
-        // NOTE: OnQuestUpdated fires many times per quest — only the first time it's in progress do the members (now
-        // walking out) announce it. Quests restored in progress have no avatars, so their requests are simply dropped.
+        // NOTE: OnQuestUpdated fires many times per quest — only the first time it's in progress do the members (now walking out)
+        // announce it. Leaving In progress (a failed attempt reopened it) forgets that, so the next party speaks too. Quests
+        // restored in progress have no avatars, so their requests are simply dropped.
         private void OnQuestUpdated(Quest quest)
         {
-            if (quest == null || quest.State != QuestState.InProgress || !QuestManager.HasInstance || !_departedQuests.Add(quest.Id))
+            if (quest == null || !QuestManager.HasInstance)
+                return;
+
+            if (quest.State != QuestState.InProgress)
+            {
+                _departedQuests.Remove(quest.Id);
+                return;
+            }
+
+            if (!_departedQuests.Add(quest.Id))
                 return;
 
             foreach (var member in QuestManager.Instance.MembersOf(quest))

@@ -96,7 +96,7 @@ namespace WanderersGuild
             _split.Text = split;
             _timeChance.Text = ApplicationFormatter.TimeAndChance(quest, successChance, applicants.Count > 0, nowMinutes);
 
-            var hint = ApplicationFormatter.ApproveHint(quest);
+            var hint = ApplicationFormatter.ApproveHint(quest, successChance, GameConfig.Instance.Quests);
             _hint.Text = hint;
             _hint.style.display = hint.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
 

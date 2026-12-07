@@ -1218,17 +1218,17 @@ namespace WanderersGuild
     [Serializable]
     public class QuestSettings
     {
-        // NOTE: Built-in profiles — the defaults for a new config and the fallback for a category missing from the list.
-        // Dungeon's is only a fallback: Dungeon requests set their own stats (Session 1b).
+        [Tooltip("Per category: the stat that counts most and least in party power. The same stat twice = balanced." +
+                 "Dungeon requests set their own stats; their entry is the fallback.")]
         private static readonly CategoryProfile[] DefaultProfiles =
         {
-            new(QuestCategory.Combat, StatType.Strength, StatType.Charm, 2),
-            new(QuestCategory.Exploration, StatType.Agility, StatType.Faith, 3),
-            new(QuestCategory.Escort, StatType.Vitality, StatType.Intelligence, 3),
-            new(QuestCategory.Investigation, StatType.Intelligence, StatType.Vitality, 2),
-            new(QuestCategory.Gathering, StatType.Faith, StatType.Agility, 1),
-            new(QuestCategory.Diplomacy, StatType.Charm, StatType.Strength, 2),
-            new(QuestCategory.Dungeon, StatType.Strength, StatType.Charm, 4)
+            new(QuestCategory.Combat, StatType.Strength, StatType.Charm),
+            new(QuestCategory.Exploration, StatType.Agility, StatType.Faith),
+            new(QuestCategory.Escort, StatType.Vitality, StatType.Intelligence),
+            new(QuestCategory.Investigation, StatType.Intelligence, StatType.Vitality),
+            new(QuestCategory.Gathering, StatType.Faith, StatType.Agility),
+            new(QuestCategory.Diplomacy, StatType.Charm, StatType.Strength),
+            new(QuestCategory.Dungeon, StatType.Strength, StatType.Charm)
         };
 
         [Header("Quest board")]
@@ -1267,9 +1267,14 @@ namespace WanderersGuild
         [SerializeField, Min(1f)] private float preferredWeight = 1.5f;
         [SerializeField, Range(0f, 1f)] private float notPreferredWeight = 0.5f;
 
-        [Header("Duration")]
-        [Tooltip("One extra day per this many ranks above F.")]
-        [SerializeField, Min(1)] private int ranksPerExtraDay = 2;
+        [Header("Trip length")]
+        [Tooltip("A trip takes the request's Duration × (Base Share + Chance Share × the chance of the outcome that didn't " +
+                 "happen) — the likelier the result, the sooner they're back — then ± Variation at random.")]
+        [SerializeField, Range(0f, 1f)] private float tripBaseShare = 0.15f;
+        [SerializeField, Range(0f, 1f)] private float tripChanceShare = 0.35f;
+        [SerializeField, Range(0f, 0.5f)] private float tripVariation = 0.1f;
+        [Tooltip("The shortest a trip can be (in-game hours).")]
+        [SerializeField, Range(1, 72)] private int minTripHours = 12;
 
         [Header("Resolution")]
         [Tooltip("Difficulty per recommended member, by request rank F → National.")]
@@ -1301,7 +1306,10 @@ namespace WanderersGuild
         public float AffinityAcceptFactor => affinityAcceptFactor;
         public float PreferredWeight => preferredWeight;
         public float NotPreferredWeight => notPreferredWeight;
-        public int RanksPerExtraDay => ranksPerExtraDay;
+        public float TripBaseShare => tripBaseShare;
+        public float TripChanceShare => tripChanceShare;
+        public float TripVariation => tripVariation;
+        public long MinTripMinutes => (long)minTripHours * GameCalendar.MinutesPerHour;
         public float AffinityPowerBonus => affinityPowerBonus;
         public float ChanceAtEven => chanceAtEven;
         public float ChancePerRatio => chancePerRatio;
@@ -1367,7 +1375,7 @@ namespace WanderersGuild
                 Debug.LogWarning($"[QuestSettings] {category} has no entry in GameConfig › Quests › Category Profiles; " +
                                  "using the built-in profile.");
             }
-            return TryFind(DefaultProfiles, category, out profile) ? profile : CategoryProfile.Balanced(category, 2);
+            return TryFind(DefaultProfiles, category, out profile) ? profile : CategoryProfile.Balanced(category);
         }
 
         private static bool TryFind(CategoryProfile[] profiles, QuestCategory category, out CategoryProfile profile)

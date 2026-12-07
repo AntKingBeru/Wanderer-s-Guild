@@ -418,40 +418,37 @@ namespace WanderersGuild
         public int PartySize { get; }
     }
     
-    // How much each stat counts toward party power for one quest category.
+    // One quest category's stat leanings (GameConfig › Quests › Category Profiles): the stat that counts most in party power and
+    // the one that counts least.
     [Serializable]
     public struct CategoryProfile
     {
         [SerializeField] private QuestCategory category;
         [SerializeField] private StatType preferred;
         [SerializeField] private StatType notPreferred;
-        [Tooltip("Quest days at rank F (Ranks Per Extra Day adds more at higher ranks).")]
-        [SerializeField, Min(1)] private int baseDays;
 
-        public CategoryProfile(QuestCategory category, StatType preferred, StatType notPreferred, int baseDays)
+        public CategoryProfile(QuestCategory category, StatType preferred, StatType notPreferred)
         {
             this.category = category;
             this.preferred = preferred;
             this.notPreferred = notPreferred;
-            this.baseDays = baseDays;
         }
 
         public QuestCategory Category => category;
         public StatType Preferred => preferred;
         public StatType NotPreferred => notPreferred;
-        public int BaseDays => Mathf.Max(1, baseDays);
-        
+
+        // NOTE: The same stat as preferred and not-preferred = no leaning (every stat counts 1).
         public bool IsBalanced => preferred == notPreferred;
 
+        // The same category with other stats (Dungeon requests set their own).
         public CategoryProfile WithStats(StatType newPreferred, StatType newNotPreferred) =>
-            new(category, newPreferred, newNotPreferred, baseDays);
+            new(category, newPreferred, newNotPreferred);
 
-        public static CategoryProfile Balanced(QuestCategory category, int baseDays) =>
-            new(category, StatType.Strength, StatType.Strength, baseDays);
+        public static CategoryProfile Balanced(QuestCategory category) => new(category, StatType.Strength, StatType.Strength);
     }
     
-    // A posted quest as stored in game.json (request by template id; members by adventurer id; decline cooldowns;
-    // potions taken at departure).
+    // A posted quest in the save (Quest.ToSaved / QuestManager.Restore).
     [Serializable]
     public struct SavedQuest
     {
@@ -471,10 +468,12 @@ namespace WanderersGuild
         [SerializeField] private int potionTier;
         [SerializeField] private int potionShareCut;
         [SerializeField] private float potionChanceBonus;
+        [SerializeField] private bool willSucceed;
 
         public SavedQuest(int id, string requestId, long postedAtMinutes, long expiresAtMinutes, QuestTerms terms,
                           QuestState state, int[] memberIds, long departedAtMinutes, long returnsAtMinutes,
-                          int[] declinedIds, long[] declinedUntilMinutes, int potionTier, int potionShareCut, float potionChanceBonus)
+                          int[] blockedIds, long[] blockedUntilMinutes, int potionTier, int potionShareCut, float potionChanceBonus,
+                          bool willSucceed)
         {
             this.id = id;
             this.requestId = requestId;
@@ -487,11 +486,12 @@ namespace WanderersGuild
             this.memberIds = memberIds;
             this.departedAtMinutes = departedAtMinutes;
             this.returnsAtMinutes = returnsAtMinutes;
-            this.declinedIds = declinedIds;
-            this.declinedUntilMinutes = declinedUntilMinutes;
+            declinedIds = blockedIds;
+            declinedUntilMinutes = blockedUntilMinutes;
             this.potionTier = potionTier;
             this.potionShareCut = potionShareCut;
             this.potionChanceBonus = potionChanceBonus;
+            this.willSucceed = willSucceed;
         }
 
         public int Id => id;
@@ -504,14 +504,18 @@ namespace WanderersGuild
         public long DepartedAtMinutes => departedAtMinutes;
         public long ReturnsAtMinutes => returnsAtMinutes;
 
-        // Adventurers declined for this quest, and until when they can't re-apply (paired by index).
-        public int[] DeclinedIds => declinedIds ?? Array.Empty<int>();
-        public long[] DeclinedUntilMinutes => declinedUntilMinutes ?? Array.Empty<long>();
+        // Adventurers blocked from this quest (declined, or for a party that failed it), and until when (paired by index).
+        // NOTE: The field names are kept from when only declines were stored.
+        public int[] BlockedIds => declinedIds ?? Array.Empty<int>();
+        public long[] BlockedUntilMinutes => declinedUntilMinutes ?? Array.Empty<long>();
 
         // Potions taken at departure (0 = none).
         public int PotionTier => potionTier;
         public int PotionShareCut => potionShareCut;
         public float PotionChanceBonus => potionChanceBonus;
+
+        // The outcome rolled at departure (in progress only).
+        public bool WillSucceed => willSucceed;
     }
     
     // One entry of the QuestCategoryIcons asset: a category and its 12×12 icon.
