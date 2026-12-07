@@ -761,12 +761,12 @@ namespace WanderersGuild
     // A species as the Data Studio saves it (SpeciesData.ApplyRecord).
     public readonly struct SpeciesRecord
     {
-        public SpeciesRecord(string id, string displayName, Sprite icon, Sprite baseSprite, StatBlock statBoost, QuestCategory affinity)
+        public SpeciesRecord(string id, string displayName, Sprite icon, Texture2D baseSheet, StatBlock statBoost, QuestCategory affinity)
         {
             Id = id;
             DisplayName = displayName;
             Icon = icon;
-            BaseSprite = baseSprite;
+            BaseSheet = baseSheet;
             StatBoost = statBoost;
             Affinity = affinity;
         }
@@ -774,7 +774,7 @@ namespace WanderersGuild
         public string Id { get; }
         public string DisplayName { get; }
         public Sprite Icon { get; }
-        public Sprite BaseSprite { get; }
+        public Texture2D BaseSheet { get; }
         public StatBlock StatBoost { get; }
         public QuestCategory Affinity { get; }
     }

@@ -50,7 +50,7 @@ namespace WanderersGuild.EditorTools.Studio
             card.Add(CardStyle.Line(scaler, Word("Upgrades from", false, true, scaler), UpgradesFrom.Field));
 
             card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
-            Icon = new CardSpriteBox(DataStudioConfig.IconSize, DataStudioConfig.IconFolder, "Class icon", scaler);
+            Icon = new CardPictureBox(new SpriteSource(DataStudioConfig.IconFolder, DataStudioConfig.IconBox), "Class icon", scaler);
             card.Add(Icon.Root);
         }
 
@@ -64,10 +64,10 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: Added up from the rows built above — update it when a row is added or removed.
         public static float CardHeight =>
             2f * (RequestStudioConfig.CardPadding + RequestStudioConfig.CardBorder)
-            + TextFit.LineHeightAt(TextLimits.BaseFontSize)        // Name.
+            + TextFit.LineHeightAt(TextLimits.BaseFontSize) // Name.
             + 6f * TextFit.LineHeightAt(TextLimits.SmallFontSize)  // Points, two growth rows, ranks, affinities, upgrades from.
-            + 4f * RequestStudioConfig.SmallGap                   // Gap, gap, double gap.
-            + DataStudioConfig.SpriteGap + CardSpriteBox.OuterSize(DataStudioConfig.IconSize);
+            + 4f * RequestStudioConfig.SmallGap // Gap, gap, double gap.
+            + DataStudioConfig.SpriteGap + CardPictureBox.OuterSize(DataStudioConfig.IconBox).y;
 
         public static Vector2 CardSize => new(CardWidth, CardHeight);
 
@@ -81,7 +81,7 @@ namespace WanderersGuild.EditorTools.Studio
         public CardDropdown Affinity { get; }
         public CardDropdown SecondAffinity { get; }
         public CardDropdown UpgradesFrom { get; }
-        public CardSpriteBox Icon { get; }
+        public CardPictureBox Icon { get; }
 
         // A fixed word on the card with a character of space before and/or after it.
         private static Label Word(string text, bool before, bool after, CardScaler scaler)

@@ -14,18 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeciesData
   id: human_species
   displayName: Human
-  description: 'The most common species in the lands.
-
-    Nothing remarkable about them.'
   icon: {fileID: 0}
+  baseSheet: {fileID: 2800000, guid: ea575025c21df1344ab3d2eab0bf9058, type: 3}
+  statBoost:
+    strength: 0
+    agility: 0
+    vitality: 0
+    intelligence: 0
+    faith: 0
+    charm: 0
+  affinity: 0
   nameList: {fileID: 11400000, guid: f6453ff0f4b926747a8512f357ea8f86, type: 2}
-  baseStatModifiers:
-    strength: 2
-    agility: 2
-    intellect: 2
-    vitality: 2
-  growthPerLevel:
-    strength: 1
-    agility: 1
-    intellect: 1
-    vitality: 1

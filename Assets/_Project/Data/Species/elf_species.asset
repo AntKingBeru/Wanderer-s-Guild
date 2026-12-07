@@ -14,16 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeciesData
   id: elf_species
   displayName: Elf
-  description: Snotty bastards that live long and look down on others for no reason.
   icon: {fileID: 0}
-  nameList: {fileID: 11400000, guid: d8a783d96f2278849ab8afd8d4fb4726, type: 2}
-  baseStatModifiers:
-    strength: 1
-    agility: 3
-    intellect: 2
-    vitality: 1
-  growthPerLevel:
+  baseSheet: {fileID: 2800000, guid: 45ea171cf1ceef34da53b8acf8df3536, type: 3}
+  statBoost:
     strength: 0
-    agility: 2
-    intellect: 1
+    agility: 0
     vitality: 0
+    intelligence: 0
+    faith: 0
+    charm: 0
+  affinity: 0
+  nameList: {fileID: 11400000, guid: d8a783d96f2278849ab8afd8d4fb4726, type: 2}

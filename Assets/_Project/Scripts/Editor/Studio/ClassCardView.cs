@@ -47,9 +47,10 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.GrowthPoints.Field.RegisterValueChangedCallback(evt => PickGrowthPoints(evt.newValue));
             _layout.Stats.Changed += growth => Edit(draft => draft.Growth = growth);
             _layout.Stats.Refused += message => onStatus($"Growth: {message}");
-            _layout.Icon.Picked += sprite =>
+            _layout.Icon.Picked += item =>
             {
-                _layout.Icon.SetSprite(sprite);
+                var sprite = item as Sprite;
+                _layout.Icon.SetItem(sprite);
                 Edit(draft => draft.Icon = sprite);
             };
 
@@ -81,7 +82,7 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.GrowthPoints.SetValue(draft.GrowthPoints);
             _layout.Stats.SetLimits(draft.GrowthPoints, draft.GrowthPoints);
             _layout.Stats.SetValue(draft.Growth);
-            _layout.Icon.SetSprite(draft.Icon);
+            _layout.Icon.SetItem(draft.Icon);
             ShowRanks();
             ShowAffinities();
             ShowUpgrades();

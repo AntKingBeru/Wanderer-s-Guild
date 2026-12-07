@@ -1,37 +1,37 @@
-// A square sprite box on a card (an icon, or the species sprite): shows the chosen sprite and opens the sprite picker when clicked.
+// A picture box on a card (an icon, or a species' base sheet): shows the chosen asset the way its source draws it and opens the
+// picker when clicked.
 using System;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
 
 namespace WanderersGuild.EditorTools.Studio
 {
-    public sealed class CardSpriteBox
+    public sealed class CardPictureBox
     {
-        // NOTE: The frame sits outside the sprite area, so a 16×16 box shows 16×16 sprite pixels.
+        // NOTE: The frame sits outside the picture area, so a 16×16 box shows 16×16 pixels.
         private const float Border = 1f;
 
-        private readonly int _size;
-        private readonly string _folder;
+        private readonly IPictureSource _source;
         private readonly string _title;
-        private Sprite _sprite;
+        private Object _item;
 
-        public event Action<Sprite> Picked;
+        public event Action<Object> Picked;
 
         public VisualElement Root { get; }
 
-        // The box's full size in UI px (sprite area + frame).
-        public static float OuterSize(int size) => size + 2f * Border;
+        // The box's full size in UI px (picture area + frame).
+        public static Vector2 OuterSize(Vector2Int size) => new(size.x + 2f * Border, size.y + 2f * Border);
 
-        public CardSpriteBox(int size, string folder, string title, CardScaler scaler)
+        public CardPictureBox(IPictureSource source, string title, CardScaler scaler)
         {
-            _size = size;
-            _folder = folder;
+            _source = source;
             _title = title;
 
             Root = new VisualElement
             {
-                tooltip = $"{title} ({size}×{size}) — click to choose.",
+                tooltip = $"{title} ({source.Size.x}×{source.Size.y}) — click to choose.",
                 style =
                 {
                     flexShrink = 0,
@@ -44,8 +44,9 @@ namespace WanderersGuild.EditorTools.Studio
             };
             scaler.Add(zoom =>
             {
-                Root.style.width = OuterSize(size) * zoom;
-                Root.style.height = OuterSize(size) * zoom;
+                var outer = OuterSize(source.Size);
+                Root.style.width = outer.x * zoom;
+                Root.style.height = outer.y * zoom;
                 var border = Border * zoom;
                 Root.style.borderLeftWidth = border;
                 Root.style.borderRightWidth = border;
@@ -55,14 +56,15 @@ namespace WanderersGuild.EditorTools.Studio
             Root.RegisterCallback<ClickEvent>(_ => Open());
         }
 
-        public void SetSprite(Sprite sprite)
+        // Shows a choice (null = empty).
+        public void SetItem(Object item)
         {
-            _sprite = sprite;
-            Root.style.backgroundImage = sprite ? new StyleBackground(sprite) : new StyleBackground(StyleKeyword.None);
+            _item = item;
+            var picture = item ? _source.Preview(item) : null;
+            Root.style.backgroundImage = picture ? new StyleBackground(picture) : new StyleBackground(StyleKeyword.None);
         }
 
-        private void Open() =>
-            SpritePickerWindow.Open(ScreenRect(), _folder, _size, _title, _sprite, sprite => Picked?.Invoke(sprite));
+        private void Open() => PicturePickerWindow.Open(ScreenRect(), _source, _title, _item, item => Picked?.Invoke(item));
 
         // NOTE: There's no IMGUI context here for GUIToScreenRect, so the screen rect is the studio window's position + the box's
         // panel bounds (on a docked window the picker may sit a few pixels low).

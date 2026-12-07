@@ -1,4 +1,3 @@
-using UnityEditor;
 using UnityEngine;
 using WanderersGuild.EditorTools.Database;
 
@@ -18,7 +17,7 @@ namespace WanderersGuild.EditorTools.Studio
         public bool HasConfig => _config;
 
         // Finds the prefab again (window opened or refocused — the limits may have been edited).
-        public void Refresh() => _config = FindConfigPrefab();
+        public void Refresh() => _config = GameConfigPrefab.Find();
 
         // x = smallest, y = largest party for a request of this rank.
         public Vector2Int For(GuildRank rank)
@@ -37,16 +36,5 @@ namespace WanderersGuild.EditorTools.Studio
 
         // The importer's default by rank (F–E 2 … S–National 5), kept within the limits.
         public int Default(GuildRank rank) => Clamp(DatabaseImportConfig.DefaultPartySize(rank), rank);
-
-        private static GameConfig FindConfigPrefab()
-        {
-            foreach (var guid in AssetDatabase.FindAssets("GameConfig t:Prefab"))
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                if (prefab && prefab.TryGetComponent(out GameConfig config))
-                    return config;
-            }
-            return null;
-        }
     }
 }

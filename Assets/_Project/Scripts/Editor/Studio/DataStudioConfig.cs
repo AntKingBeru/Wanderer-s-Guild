@@ -20,9 +20,10 @@ namespace WanderersGuild.EditorTools.Studio
 
         // Sprite boxes: the folder each picker lists (sprite sheets included) and the box sizes (UI px).
         public const string IconFolder = "Assets/_Project/Art/2D/UI/Icons";
-        public const string CharacterSpriteFolder = "Assets/_Project/Art/2D/Characters";
+        public const string AvatarSheetFolder = "Assets/_Project/Art/2D/Characters/Spritesheets";
         public const int IconSize = 16;
-        public const int SpeciesSpriteSize = 48;
+        public static Vector2Int IconBox => new(IconSize, IconSize);
+        public static readonly Vector2Int FallbackFrameSize = new(48, 52);
 
         // Automatic IDs: prefix + the name with spaces as underscores ("class_Fighter", "species_Elf").
         public const string ClassIdPrefix = "class_";
@@ -41,9 +42,9 @@ namespace WanderersGuild.EditorTools.Studio
         // Species stat boost range. NOTE: The game raises every final stat to at least 1.
         public const int MinStat = -99;
         public const int MaxStat = 99;
-
-        // Class card: its widest 8px line in characters — two 13-character categories and " · ".
+        
         public const int ClassCardChars = 29;
+        public const int SpeciesCardChars = 25;
 
         // Space above a card's sprite box (UI px).
         public const float SpriteGap = 2f;

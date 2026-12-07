@@ -12,8 +12,9 @@ namespace WanderersGuild
         [SerializeField] private string displayName;
         [Tooltip("16×16 icon.")]
         [SerializeField] private Sprite icon;
-        [Tooltip("48×48 base species sprite.")]
-        [SerializeField] private Sprite baseSprite;
+        [Tooltip("The species' base avatar sheet (Art/2D/Characters/Spritesheets). Its top-left frame — facing the camera, idle — " +
+                 "is the species' picture.")]
+        [SerializeField] private Texture2D baseSheet;
 
         [Tooltip("Stat points the species adds every level (level 1 counts); may be negative.")]
         [SerializeField] private StatBlock statBoost;
@@ -27,7 +28,7 @@ namespace WanderersGuild
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
         public Sprite Icon => icon;
-        public Sprite BaseSprite => baseSprite;
+        public Texture2D BaseSheet => baseSheet;
         public StatBlock StatBoost => statBoost;
         public QuestCategory Affinity => affinity;
         public AdventurerNameList NameList => nameList;
@@ -41,7 +42,7 @@ namespace WanderersGuild
             id = record.Id;
             displayName = record.DisplayName;
             icon = record.Icon;
-            baseSprite = record.BaseSprite;
+            baseSheet = record.BaseSheet;
             statBoost = record.StatBoost;
             affinity = record.Affinity;
         }
