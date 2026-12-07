@@ -1,4 +1,4 @@
-// The Species tab's preview card, edited in place: name, stat boost, affinity, base sheet and icon go into the bound draft.
+// The Species tab's preview card, edited in place: name, stat boost, affinity and base sheet go into the bound draft.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,12 +38,6 @@ namespace WanderersGuild.EditorTools.Studio
                 _layout.BaseSheet.SetItem(sheet);
                 Edit(draft => draft.BaseSheet = sheet);
             };
-            _layout.Icon.Picked += item =>
-            {
-                var sprite = item as Sprite;
-                _layout.Icon.SetItem(sprite);
-                Edit(draft => draft.Icon = sprite);
-            };
 
             AddTints();
         }
@@ -65,7 +59,6 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.Stats.SetValue(draft.StatBoost);
             _layout.Affinity.SetValue(draft.Affinity.ToString());
             _layout.BaseSheet.SetItem(draft.BaseSheet);
-            _layout.Icon.SetItem(draft.Icon);
             RefreshTints();
         }
 
@@ -94,7 +87,6 @@ namespace WanderersGuild.EditorTools.Studio
                 _tints.Add(new EditableTint(number.Field, number.Input, fill));
             _tints.Add(new EditableTint(_layout.Affinity.Field, _layout.Affinity.Input, fill));
             _tints.Add(new EditableTint(_layout.BaseSheet.Root, _layout.BaseSheet.Root, fill));
-            _tints.Add(new EditableTint(_layout.Icon.Root, _layout.Icon.Root, fill));
         }
 
         private void RefreshTints()

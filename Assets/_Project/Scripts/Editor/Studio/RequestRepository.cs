@@ -1,6 +1,7 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Collections.Generic;
 using WanderersGuild.EditorTools.Database;
 using UnityEditor;
 
@@ -62,14 +63,19 @@ namespace WanderersGuild.EditorTools.Studio
             return asset;
         }
 
-        public bool Delete(string id)
-        {
-            if (!Exists(id) || !AssetDatabase.DeleteAsset($"{RequestStudioConfig.RequestsFolder}/{id}.asset"))
-                return false;
+        public RequestData Find(string id) =>
+            _requests.FirstOrDefault(data => data && string.Equals(data.name, id, StringComparison.OrdinalIgnoreCase));
 
-            Reload();
-            SyncDatabase();
-            return true;
+        // Deletes these requests in one go, then rebuilds RequestDatabase once. Returns the IDs deleted.
+        public List<string> DeleteMany(IEnumerable<RequestData> requests)
+        {
+            var deleted = AssetDeletion.Delete(requests);
+            if (deleted.Count > 0)
+            {
+                Reload();
+                SyncDatabase();
+            }
+            return deleted;
         }
 
         // NOTE: LoadOrCreate keeps the database's GUID, so GameConfig › Requests › Database stays assigned.

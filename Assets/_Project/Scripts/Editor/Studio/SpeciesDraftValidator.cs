@@ -20,18 +20,11 @@ namespace WanderersGuild.EditorTools.Studio
             return problems;
         }
 
-        // NOTE: Pictures can be added later, so they never block saving — but a sheet the avatars couldn't use is pointed out.
+        // NOTE: The sheet can be added later, so it never blocks saving — but one the avatars couldn't use is pointed out.
         public static List<string> Warnings(SpeciesDraft draft)
         {
             List<string> warnings = new();
-            var frame = AvatarFrame.Size;
-            if (!draft.BaseSheet)
-                warnings.Add("No base sheet yet.");
-            else if (!SheetFrames.IsSheet(draft.BaseSheet, frame))
-                warnings.Add($"The base sheet isn't {AdventurerSpriteSheet.Rows} rows of {frame.x}×{frame.y} frames.");
-
-            if (!draft.Icon)
-                warnings.Add("No icon yet.");
+            SheetFrames.Warn(draft.BaseSheet, "base sheet", AvatarFrame.Size, warnings);
             return warnings;
         }
     }

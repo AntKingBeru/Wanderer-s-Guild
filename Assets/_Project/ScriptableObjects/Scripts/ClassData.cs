@@ -1,5 +1,5 @@
-// One adventurer class (Data Studio › Classes): name, icon, points per level and their spread, rank range, quest affinities, the
-// class it upgrades from, and its avatar sheet (assigned by hand).
+// One adventurer class (Data Studio › Classes): name, icon, class sheet (drawn over the species' sheet), points per level and
+// their spread, rank range, quest affinities, and the class it upgrades from.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,6 +15,11 @@ namespace WanderersGuild
         [SerializeField] private string displayName;
         [Tooltip("16×16 icon (roster, cards, class chooser).")]
         [SerializeField] private Sprite icon;
+
+        [Header("Look")]
+        [Tooltip("The class's avatar sheet (Art/2D/Characters/Classes), drawn over the species' sheet in the world. Same layout: " +
+                 "4 rows (Down, Left, Right, Up) of GameConfig › Avatars › Frame Size frames.")]
+        [SerializeField] private Texture2D classSheet;
 
         [Header("Growth")]
         [Tooltip("How many stat points the class adds every level (usually 3; stronger classes may have more). Growth must add up " +
@@ -43,13 +48,12 @@ namespace WanderersGuild
         [SerializeField, HideInInspector]
         private string[] legacyAdvancesToIds = Array.Empty<string>();
 
-        [Header("Look (not set by the studio)")]
-        [Tooltip("This class's avatar sprite sheet. Empty = GameConfig › Avatars › Default Sheet, or a generated placeholder.")]
-        [SerializeField] private AdventurerSpriteSheet avatarSheet;
-
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
         public Sprite Icon => icon;
+
+        // The class's layer of the avatar (null = not drawn yet).
+        public Texture2D ClassSheet => classSheet;
 
         // The class's points per level (what Growth adds up to) — the studio's budget; the game only reads Growth.
         public int GrowthPoints => growthPoints;
@@ -61,18 +65,18 @@ namespace WanderersGuild
         public IReadOnlyList<QuestCategory> CategoryAffinities => categoryAffinities ?? Array.Empty<QuestCategory>();
         public string UpgradesFromId => upgradesFromId ?? string.Empty;
         public bool IsBaseClass => string.IsNullOrEmpty(upgradesFromId);
-        public AdventurerSpriteSheet AvatarSheet => avatarSheet;
 
         public bool HasAffinity(QuestCategory category) =>
             Array.IndexOf(categoryAffinities ?? Array.Empty<QuestCategory>(), category) >= 0;
 
 #if UNITY_EDITOR
-        // Editor-only: the Data Studio writes a saved class in place. NOTE: The avatar sheet is left untouched.
+        // Editor-only: the Data Studio writes a saved class in place.
         public void ApplyRecord(in ClassRecord record)
         {
             id = record.Id;
             displayName = record.DisplayName;
             icon = record.Icon;
+            classSheet = record.ClassSheet;
             growthPoints = Mathf.Clamp(record.GrowthPoints, 1, 9);
             growth = record.Growth;
             minRank = record.MinRank;

@@ -1,8 +1,8 @@
 // The Classes tab's preview card, edited in place: each change goes into the bound draft, and the points, rank, affinity and
-// upgrade choices are kept so the card only offers valid picks.
+// upgrade choices are kept so the card only offers valid picks (an upgrade starts at the rank its class tops out at).
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,8 +12,10 @@ namespace WanderersGuild.EditorTools.Studio
     {
         private const string NoneLabel = "None";
         private const string BrokenMark = " !";
+        private const string LockedRankTip = "Set by Upgrades from — an upgrade starts at the rank its class tops out at.";
 
         private static readonly GuildRank[] Ranks = (GuildRank[])Enum.GetValues(typeof(GuildRank));
+        private static readonly GuildRank TopRank = Ranks[^1];
 
         // NOTE: Dungeon is never an affinity (Dungeon requests aren't random).
         private static readonly QuestCategory[] Categories =
@@ -53,6 +55,12 @@ namespace WanderersGuild.EditorTools.Studio
                 _layout.Icon.SetItem(sprite);
                 Edit(draft => draft.Icon = sprite);
             };
+            _layout.ClassSheet.Picked += item =>
+            {
+                var sheet = item as Texture2D;
+                _layout.ClassSheet.SetItem(sheet);
+                Edit(draft => draft.ClassSheet = sheet);
+            };
 
             _layout.MinRank.Field.RegisterValueChangedCallback(_ => PickMinRank(_layout.MinRank.Field.index));
             _layout.MaxRank.Field.RegisterValueChangedCallback(_ => PickMaxRank(_layout.MaxRank.Field.index));
@@ -83,6 +91,7 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.Stats.SetLimits(draft.GrowthPoints, draft.GrowthPoints);
             _layout.Stats.SetValue(draft.Growth);
             _layout.Icon.SetItem(draft.Icon);
+            _layout.ClassSheet.SetItem(draft.ClassSheet);
             ShowRanks();
             ShowAffinities();
             ShowUpgrades();
@@ -110,7 +119,8 @@ namespace WanderersGuild.EditorTools.Studio
         #endregion
 
         #region Ranks
-        // NOTE: The first offers only ranks below the second, the second only ranks above the first.
+        // NOTE: The first offers only ranks below the second, the second only ranks above the first. An upgraded class's first
+        // rank is locked — it follows the class it upgrades from (PickUpgrade).
         private void ShowRanks()
         {
             _minChoices.Clear();
@@ -127,17 +137,19 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.MinRank.SetValue(_draft.MinRank.ToString());
             _layout.MaxRank.SetChoices(_maxChoices.Select(rank => rank.ToString()).ToList());
             _layout.MaxRank.SetValue(_draft.MaxRank.ToString());
+
+            var locked = UpgradeSource() != null;
+            _layout.MinRank.Field.SetEnabled(!locked);
+            _layout.MinRank.Field.tooltip = locked ? LockedRankTip : string.Empty;
         }
 
         private void PickMinRank(int index)
         {
-            if (_draft == null || index < 0 || index >= _minChoices.Count)
+            if (_draft == null || UpgradeSource() != null || index < 0 || index >= _minChoices.Count)
                 return;
 
             _draft.MinRank = _minChoices[index];
             ShowRanks();
-            DropBrokenUpgrade();
-            ShowUpgrades();
             Changed();
         }
 
@@ -195,16 +207,17 @@ namespace WanderersGuild.EditorTools.Studio
         #endregion
 
         #region Upgrades from
-        // None + every other saved class that tops out below this class's first rank (by max rank, then name).
-        // NOTE: A saved link that no longer qualifies, or whose class is gone, stays listed with " !" until changed (the
-        // validator explains it).
+        // None + every other saved class with a rank above its last (an upgrade needs room to grow) that doesn't already upgrade
+        // from this one, at any depth (by last rank, then name). NOTE: A saved link whose class is gone, or whose last rank no
+        // longer matches this class's first, is listed again with " !" — picking the plain entry re-applies the rank.
         private void ShowUpgrades()
         {
             _upgradeIds.Clear();
             List<string> labels = new() { NoneLabel };
 
             var selfId = _draft.IsNew ? null : _draft.Id;
-            var options = _classes.Where(data => data && data.Id != selfId && data.MaxRank < _draft.MinRank)
+            var below = selfId == null ? new HashSet<string>() : ClassDraftValidator.Descendants(selfId, _classes);
+            var options = _classes.Where(data => data && data.Id != selfId && data.MaxRank < TopRank && !below.Contains(data.Id))
                                   .OrderBy(data => data.MaxRank)
                                   .ThenBy(data => data.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
             foreach (var option in options)
@@ -218,13 +231,13 @@ namespace WanderersGuild.EditorTools.Studio
             if (!string.IsNullOrEmpty(current))
             {
                 var index = _upgradeIds.IndexOf(current);
-                if (index >= 0)
+                var found = ClassDraftValidator.Find(current, _classes);
+                if (index >= 0 && found && found.MaxRank == _draft.MinRank)
                 {
                     shown = labels[index + 1];
                 }
                 else
                 {
-                    var found = ClassDraftValidator.Find(current, _classes);
                     shown = (found ? found.DisplayName : current) + BrokenMark;
                     _upgradeIds.Add(current);
                     labels.Add(shown);
@@ -235,27 +248,38 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.UpgradesFrom.SetValue(shown);
         }
 
-        // Index 0 = None.
+        // Index 0 = None (a base class — the first rank unlocks).
         private void PickUpgrade(int index)
         {
             if (_draft == null || index < 0 || index > _upgradeIds.Count)
                 return;
 
             _draft.UpgradesFromId = index == 0 ? string.Empty : _upgradeIds[index - 1];
+            ApplyUpgradeRank();
+            ShowRanks();
             ShowUpgrades();
             Changed();
         }
 
-        // NOTE: Lowering the first rank can break the link — it's cleared, with a note, rather than saved by mistake.
-        private void DropBrokenUpgrade()
+        // NOTE: The first rank becomes the rank the class it upgrades from tops out at; the last moves up one if it's no longer
+        // above it (never past the top rank — then the validator explains).
+        private void ApplyUpgradeRank()
         {
-            var from = ClassDraftValidator.Find(_draft.UpgradesFromId, _classes);
-            if (from == null || from.MaxRank < _draft.MinRank)
+            var from = UpgradeSource();
+            if (from == null)
                 return;
 
-            _draft.UpgradesFromId = string.Empty;
-            _pendingStatus = $"Upgrades from cleared — {from.DisplayName} reaches rank {from.MaxRank}.";
+            _draft.MinRank = from.MaxRank;
+            if (_draft.MaxRank > _draft.MinRank || _draft.MinRank >= TopRank)
+                return;
+
+            _draft.MaxRank = _draft.MinRank + 1;
+            _pendingStatus = $"Last rank moved to {_draft.MaxRank} — it must be above {_draft.MinRank}.";
         }
+
+        // The saved class this one upgrades from (null = a base class, or a link to a class that's gone).
+        private ClassData UpgradeSource() =>
+            string.IsNullOrEmpty(_draft?.UpgradesFromId) ? null : ClassDraftValidator.Find(_draft.UpgradesFromId, _classes);
 
         // NOTE: Same display name twice → "Name (id)", so the dropdown's labels stay unique.
         private static string Label(ClassData option, List<ClassData> options) =>
@@ -294,6 +318,7 @@ namespace WanderersGuild.EditorTools.Studio
             foreach (var dropdown in new[] { _layout.MinRank, _layout.MaxRank, _layout.Affinity, _layout.SecondAffinity, _layout.UpgradesFrom })
                 _tints.Add(new EditableTint(dropdown.Field, dropdown.Input, fill));
             _tints.Add(new EditableTint(_layout.Icon.Root, _layout.Icon.Root, fill));
+            _tints.Add(new EditableTint(_layout.ClassSheet.Root, _layout.ClassSheet.Root, fill));
         }
 
         private void RefreshTints()

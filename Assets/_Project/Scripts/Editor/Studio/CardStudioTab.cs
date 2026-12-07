@@ -1,6 +1,7 @@
-// Shared Data Studio tab for assets edited on a preview card (Template Method): list on the left, the zoomable card, and ID /
-// problems / warnings / Save · Revert · Delete below. Classes and Species use it.
+// Shared Data Studio tab for assets edited on a preview card (Template Method): list on the left (one or several selected), the
+// zoomable card, and ID / problems / warnings / Save · Revert · Delete below. Classes and Species use it.
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
@@ -63,9 +64,9 @@ namespace WanderersGuild.EditorTools.Studio
         protected abstract string SearchTextOf(TAsset asset);
         protected virtual string TooltipOf(TAsset asset) => string.Empty;
 
-        // Extra lines for the delete prompt, and tidying up other assets before it's deleted.
-        protected virtual string DeleteDetails(TAsset asset) => string.Empty;
-        protected virtual void OnDeleting(TAsset asset) { }
+        // Extra lines for the delete prompt about these assets (one or several), and tidying up other assets before they go.
+        protected virtual string DeleteDetails(IReadOnlyList<TAsset> assets) => string.Empty;
+        protected virtual void OnDeleting(IReadOnlyList<TAsset> assets) { }
         #endregion
 
         public bool IsDirty => Draft != null && !Draft.IsSameAs(Saved);
@@ -88,8 +89,8 @@ namespace WanderersGuild.EditorTools.Studio
             _store = CreateStore();
             _store.Reload();
 
-            _list = new StudioListPane<TAsset>(PluralNoun, BadgeOf, TitleOf, SearchTextOf, TooltipOf, OnPicked, OnNew);
-            _footer = new StudioFooter(Noun, OnIdEdited, () => TrySave(), Revert, Delete);
+            _list = new StudioListPane<TAsset>(PluralNoun, BadgeOf, TitleOf, SearchTextOf, TooltipOf, OnPicked, OnNew, DeleteAssets);
+            _footer = new StudioFooter(Noun, OnIdEdited, () => TrySave(), Revert, DeleteOpen);
             var card = BuildCard();
 
             VisualElement editor = new() { style = { flexGrow = 1 } };
@@ -202,7 +203,7 @@ namespace WanderersGuild.EditorTools.Studio
         #region Flow
         private void OnPicked(TAsset asset)
         {
-            if (!asset || (!Draft.IsNew && asset.name == Draft.Id))
+            if (!asset || (!Draft.IsNew && IsOpen(asset)))
                 return;
 
             if (!ConfirmLeave())
@@ -267,36 +268,57 @@ namespace WanderersGuild.EditorTools.Studio
             _footer.SetStatus("Changes reverted.");
         }
 
-        private void Delete()
+        // The footer's Delete: the open asset.
+        private void DeleteOpen()
         {
-            if (Draft.IsNew || !CanWrite)
+            if (Draft.IsNew)
                 return;
 
-            var id = Draft.Id;
-            var asset = _store.Find(id);
+            var asset = _store.Find(Draft.Id);
             if (!asset)
             {
-                _footer.SetStatus($"Couldn't find '{id}'.");
+                _footer.SetStatus($"Couldn't find '{Draft.Id}'.");
                 return;
             }
-
-            var details = DeleteDetails(asset);
-            var message = $"Delete '{DraftLabel}' ({id})?\n\nIts asset is deleted and it leaves the database." +
-                          (details.Length > 0 ? $"\n\n{details}" : string.Empty);
-            if (!EditorUtility.DisplayDialog($"Delete {Noun}", message, "Delete", "Cancel"))
-                return;
-
-            OnDeleting(asset);
-            if (!_store.Delete(id))
-            {
-                _footer.SetStatus($"Couldn't delete '{id}'.");
-                return;
-            }
-
-            _list.SetItems(_store.Assets);
-            StartNew();
-            _footer.SetStatus($"Deleted '{id}'.");
+            DeleteAssets(new[] { asset });
         }
+
+        // NOTE: One prompt and one delete for the lot (the list's Delete, or the footer's). The open asset among them → a new draft
+        // afterward. Otherwise, an unedited open draft is reloaded (OnDeleting may have rewritten its asset, e.g. a cleared
+        // upgrade link); an edited one is kept as it is.
+        private void DeleteAssets(IReadOnlyList<TAsset> assets)
+        {
+            if (!CanWrite)
+            {
+                _footer.SetStatus("Can't delete in Play Mode.");
+                return;
+            }
+
+            var targets = assets.Where(asset => asset).Distinct().ToList();
+            if (targets.Count == 0)
+                return;
+
+            var openIncluded = !Draft.IsNew && targets.Any(IsOpen);
+            var labels = targets.Select(asset => $"'{TitleOf(asset)}' ({asset.name})").ToList();
+            if (!DeletePrompt.Confirm(Noun, PluralNoun, labels, DeleteDetails(targets), openIncluded && IsDirty))
+                return;
+
+            OnDeleting(targets);
+            var deleted = _store.DeleteMany(targets);
+            _list.SetItems(_store.Assets);
+
+            var open = Draft.IsNew ? null : _store.Find(Draft.Id);
+            if (openIncluded && !open)
+                StartNew();
+            else if (open && !IsDirty)
+                Load(DraftFrom(open), string.Empty);
+            else
+                ShowDraft();
+
+            _footer.SetStatus(DeletePrompt.Result(deleted, targets.Count, PluralNoun));
+        }
+
+        private bool IsOpen(TAsset asset) => string.Equals(asset.name, Draft.Id, StringComparison.OrdinalIgnoreCase);
 
         private void OnIdEdited(string id)
         {

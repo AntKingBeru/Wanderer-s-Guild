@@ -1,5 +1,5 @@
-// Builds the Species tab's preview card — name, stat boost (two rows of three), affinity, the base sheet's first frame, the icon —
-// sized in UI px and centred in the view. SpeciesCardView binds it to a draft.
+// Builds the Species tab's preview card — name, stat boost (two rows of three), affinity, the base sheet's first frame — sized
+// in UI px and centred in the view. SpeciesCardView binds it to a draft.
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -30,15 +30,11 @@ namespace WanderersGuild.EditorTools.Studio
             Affinity = new CardDropdown(small, scaler);
             card.Add(CardStyle.Line(scaler, Affinity.Field));
 
-            // The base sheet (one frame), then the icon.
+            // The base sheet (one frame, full size).
             card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
-            BaseSheet = new CardPictureBox(new SheetFrameSource(DataStudioConfig.AvatarSheetFolder, AvatarFrame.Size),
-                                           "Base sheet", scaler);
+            var frame = AvatarFrame.Size;
+            BaseSheet = new CardPictureBox(new SheetFrameSource(DataStudioConfig.SpeciesSheetFolder, frame, frame), "Base sheet", scaler);
             card.Add(BaseSheet.Root);
-
-            card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
-            Icon = new CardPictureBox(new SpriteSource(DataStudioConfig.IconFolder, DataStudioConfig.IconBox), "Species icon", scaler);
-            card.Add(Icon.Root);
         }
 
         // The widest of: the name box, a boost row (DataStudioConfig.SpeciesCardChars at 8px), the frame box.
@@ -53,10 +49,9 @@ namespace WanderersGuild.EditorTools.Studio
         public static float CardHeight =>
             2f * (RequestStudioConfig.CardPadding + RequestStudioConfig.CardBorder)
             + TextFit.LineHeightAt(TextLimits.BaseFontSize) // Name.
-            + 3f * TextFit.LineHeightAt(TextLimits.SmallFontSize) // Two boost rows, affinity.
-            + 2f * DataStudioConfig.SpriteGap
-            + CardPictureBox.OuterSize(AvatarFrame.Size).y
-            + CardPictureBox.OuterSize(DataStudioConfig.IconBox).y;
+            + 3f * TextFit.LineHeightAt(TextLimits.SmallFontSize)  // Two boost rows, affinity.
+            + DataStudioConfig.SpriteGap
+            + CardPictureBox.OuterSize(AvatarFrame.Size).y;
 
         public static Vector2 CardSize => new(CardWidth, CardHeight);
 
@@ -66,6 +61,5 @@ namespace WanderersGuild.EditorTools.Studio
         public CardStatGrid Stats { get; }
         public CardDropdown Affinity { get; }
         public CardPictureBox BaseSheet { get; }
-        public CardPictureBox Icon { get; }
     }
 }

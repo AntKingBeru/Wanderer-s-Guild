@@ -1,4 +1,5 @@
-// Checks a class draft before saving (problems block saving) and points out what it would break in other classes (warnings).
+// Checks a class draft before saving (problems block saving) and points out what it would change or break in other classes
+// (warnings). An upgraded class starts at the rank the class it upgrades from tops out at.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -32,18 +33,53 @@ namespace WanderersGuild.EditorTools.Studio
             return problems;
         }
 
-        // Classes that upgrade from this one but would no longer start above its last rank.
-        public static List<string> Warnings(ClassDraft draft, IReadOnlyList<ClassData> classes) =>
-            draft.IsNew
-                ? new List<string>()
-                : Dependents(draft.Id, classes).Where(other => other.MinRank <= draft.MaxRank)
-                    .Select(other => $"{other.DisplayName} upgrades from this class but starts at rank {other.MinRank} — it must start " +
-                                     $"above {draft.MaxRank}.").ToList();
+        // A missing or odd class sheet, and what saving does to the classes that upgrade from this one.
+        public static List<string> Warnings(ClassDraft draft, IReadOnlyList<ClassData> classes)
+        {
+            List<string> warnings = new();
+            SheetFrames.Warn(draft.ClassSheet, "class sheet", AvatarFrame.Size, warnings);
+            if (draft.IsNew)
+                return warnings;
 
-        // The saved classes that upgrade from this id.
+            foreach (var other in Dependents(draft.Id, classes).Where(other => other.MinRank != draft.MaxRank))
+            {
+                warnings.Add(other.MaxRank > draft.MaxRank
+                    ? $"Saving moves {other.DisplayName} (it upgrades from this class) to start at rank {draft.MaxRank}."
+                    : $"{other.DisplayName} upgrades from this class but tops out at rank {other.MaxRank} — it can't start at " +
+                      $"{draft.MaxRank}; fix its ranks after saving.");
+            }
+            return warnings;
+        }
+
+        // The saved classes that upgrade from this id (directly).
         public static List<ClassData> Dependents(string classId, IReadOnlyList<ClassData> classes) =>
             classes.Where(data => data && !data.IsBaseClass && string.Equals(data.UpgradesFromId, classId, StringComparison.Ordinal))
                    .ToList();
+
+        // Every saved class that upgrades from this one, directly or further down the chain. NOTE: Breadth-first; a loop in bad
+        // data stops at classes already seen, and the class itself is never in the result.
+        public static HashSet<string> Descendants(string classId, IReadOnlyList<ClassData> classes)
+        {
+            HashSet<string> found = new(StringComparer.Ordinal);
+            Queue<string> next = new();
+            next.Enqueue(classId);
+            while (next.Count > 0)
+            {
+                foreach (var child in Dependents(next.Dequeue(), classes))
+                {
+                    if (found.Add(child.Id))
+                        next.Enqueue(child.Id);
+                }
+            }
+
+            found.Remove(classId);
+            return found;
+        }
+
+        // Dependents to move when this class saves with this last rank: those not starting there whose own last rank is still
+        // above it (the rest can't follow and are flagged on their own card).
+        public static List<ClassData> ToRealign(string classId, GuildRank maxRank, IReadOnlyList<ClassData> classes) =>
+            Dependents(classId, classes).Where(other => other.MinRank != maxRank && other.MaxRank > maxRank).ToList();
 
         public static ClassData Find(string classId, IReadOnlyList<ClassData> classes) =>
             classes.FirstOrDefault(data => data && string.Equals(data.Id, classId, StringComparison.Ordinal));
@@ -72,8 +108,10 @@ namespace WanderersGuild.EditorTools.Studio
                 problems.Add($"Upgrades from '{draft.UpgradesFromId}', which doesn't exist.");
             else if (string.Equals(from.Id, id, StringComparison.Ordinal))
                 problems.Add("A class can't upgrade from itself.");
-            else if (from.MaxRank >= draft.MinRank)
-                problems.Add($"Upgrades from {from.DisplayName}, which reaches rank {from.MaxRank} — this class must start above it.");
+            else if (Descendants(id, classes).Contains(from.Id))
+                problems.Add($"{from.DisplayName} already upgrades from this class (directly or further down) — that would loop.");
+            else if (from.MaxRank != draft.MinRank)
+                problems.Add($"Upgrades from {from.DisplayName}, which tops out at rank {from.MaxRank} — this class must start there.");
         }
     }
 }

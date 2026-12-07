@@ -1,5 +1,5 @@
-// One adventurer species (Data Studio › Species): name, icon, base sprite, stat boost per level, quest affinity, and its name
-// list (assigned by hand).
+// One adventurer species (Data Studio › Species): name, base sheet (the avatar's bottom layer), stat boost per level, quest
+// affinity, and its name list (assigned by hand).
 using UnityEngine;
 
 namespace WanderersGuild
@@ -10,10 +10,8 @@ namespace WanderersGuild
         [Tooltip("Stable, unique id (also the asset's file name) — saves refer to species by it.")]
         [SerializeField] private string id;
         [SerializeField] private string displayName;
-        [Tooltip("16×16 icon.")]
-        [SerializeField] private Sprite icon;
-        [Tooltip("The species' base avatar sheet (Art/2D/Characters/Spritesheets). Its top-left frame — facing the camera, idle — " +
-                 "is the species' picture.")]
+        [Tooltip("The species' avatar sheet (Art/2D/Characters/Species) — the class's sheet is drawn over it in the world. Its " +
+                 "top-left frame (facing the camera, idle) is the species' picture in the studio.")]
         [SerializeField] private Texture2D baseSheet;
 
         [Tooltip("Stat points the species adds every level (level 1 counts); may be negative.")]
@@ -27,7 +25,6 @@ namespace WanderersGuild
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
-        public Sprite Icon => icon;
         public Texture2D BaseSheet => baseSheet;
         public StatBlock StatBoost => statBoost;
         public QuestCategory Affinity => affinity;
@@ -41,7 +38,6 @@ namespace WanderersGuild
         {
             id = record.Id;
             displayName = record.DisplayName;
-            icon = record.Icon;
             baseSheet = record.BaseSheet;
             statBoost = record.StatBoost;
             affinity = record.Affinity;

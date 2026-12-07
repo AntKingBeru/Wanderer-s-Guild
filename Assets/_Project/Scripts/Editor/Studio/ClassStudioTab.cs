@@ -35,8 +35,24 @@ namespace WanderersGuild.EditorTools.Studio
         protected override ClassDraft CreateNewDraft() => ClassDraft.CreateNew();
         protected override ClassDraft DraftFrom(ClassData asset) => ClassDraft.FromAsset(asset);
 
-        protected override ClassData Write(ClassDraft classDraft, string id) =>
-            Store.Save(id, asset => asset.ApplyRecord(classDraft.ToRecord(id)));
+        // NOTE: Upgrades start where their class tops out — saving a new last rank moves the classes that upgrade from this one
+        // and still fit above it (the others keep their ranks and are flagged on their own card).
+        protected override ClassData Write(ClassDraft classDraft, string id)
+        {
+            var asset = Store.Save(id, target => target.ApplyRecord(classDraft.ToRecord(id)));
+
+            var realign = ClassDraftValidator.ToRealign(id, asset.MaxRank, Store.Assets);
+            if (realign.Count > 0)
+            {
+                Store.Update(realign, other =>
+                {
+                    var moved = ClassDraft.FromAsset(other);
+                    moved.MinRank = asset.MaxRank;
+                    other.ApplyRecord(moved.ToRecord(other.name));
+                });
+            }
+            return asset;
+        }
 
         protected override VisualElement BuildCard()
         {
@@ -66,25 +82,34 @@ namespace WanderersGuild.EditorTools.Studio
             $"{string.Join(", ", asset.CategoryAffinities)}" +
             (asset.IsBaseClass ? " · base class" : $" · upgrades from {asset.UpgradesFromId}");
 
-        // Classes that upgrade from it become base classes; a GameConfig reference (Starting Party) must be reassigned.
-        protected override string DeleteDetails(ClassData asset)
+        // Classes upgrading from any of them become base classes; GameConfig references (Starting Party) must be reassigned.
+        protected override string DeleteDetails(IReadOnlyList<ClassData> assets)
         {
-            var dependents = ClassDraftValidator.Dependents(asset.Id, Store.Assets);
             List<string> lines = new();
+            var dependents = OutsideDependents(assets);
             if (dependents.Count > 0)
-                lines.Add($"These classes upgrade from it and become base classes: {string.Join(", ", dependents.Select(d => d.DisplayName))}.");
-            if (GameConfigReferences.References(asset))
-                lines.Add("GameConfig refers to it (e.g. Starting Party) — reassign that entry.");
+                lines.Add($"These classes upgrade from one being deleted and become base classes: {Names(dependents)}.");
+
+            var referenced = assets.Where(asset => GameConfigReferences.References(asset)).ToList();
+            if (referenced.Count > 0)
+                lines.Add($"GameConfig refers to {Names(referenced)} (e.g. Starting Party) — reassign those entries.");
             return string.Join("\n\n", lines);
         }
 
-        protected override void OnDeleting(ClassData asset) =>
-            Store.Update(ClassDraftValidator.Dependents(asset.Id, Store.Assets), other =>
+        protected override void OnDeleting(IReadOnlyList<ClassData> assets) =>
+            Store.Update(OutsideDependents(assets), other =>
             {
                 var cleaned = ClassDraft.FromAsset(other);
                 cleaned.UpgradesFromId = string.Empty;
                 other.ApplyRecord(cleaned.ToRecord(other.name));
             });
+
+        // NOTE: Saved classes upgrading from one of these that aren't being deleted themselves (those are left alone).
+        private List<ClassData> OutsideDependents(IReadOnlyList<ClassData> deleting) =>
+            deleting.SelectMany(asset => ClassDraftValidator.Dependents(asset.Id, Store.Assets))
+                .Where(other => !deleting.Contains(other)).Distinct().ToList();
+
+        private static string Names(IEnumerable<ClassData> classes) => string.Join(", ", classes.Select(data => data.DisplayName));
 
         // By first rank, last rank, then name.
         private static int Compare(ClassData a, ClassData b)

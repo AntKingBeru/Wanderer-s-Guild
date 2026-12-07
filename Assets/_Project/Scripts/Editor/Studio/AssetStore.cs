@@ -1,8 +1,8 @@
 // Reads and writes one data folder's assets (file name = ID) and keeps its database asset in step: list, check IDs, save
-// (create or update in place), update several, delete. Used by the Class and Species studios.
+// (create or update in place), update several, delete several. Used by the Class and Species studios.
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using WanderersGuild.EditorTools.Database;
@@ -77,14 +77,16 @@ namespace WanderersGuild.EditorTools.Studio
             WriteDatabase();
         }
 
-        public bool Delete(string id)
+        // Deletes these assets in one go, then rebuilds the database once. Returns the IDs deleted.
+        public List<string> DeleteMany(IEnumerable<TAsset> assets)
         {
-            if (!Exists(id) || !AssetDatabase.DeleteAsset($"{_folder}/{id}.asset"))
-                return false;
-
-            Reload();
-            WriteDatabase();
-            return true;
+            var deleted = AssetDeletion.Delete(assets);
+            if (deleted.Count > 0)
+            {
+                Reload();
+                WriteDatabase();
+            }
+            return deleted;
         }
 
         // A database writer for the constructor. NOTE: LoadOrCreate keeps the database's GUID, so GameConfig stays assigned.

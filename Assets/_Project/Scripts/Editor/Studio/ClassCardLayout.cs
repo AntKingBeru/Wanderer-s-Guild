@@ -1,5 +1,5 @@
 // Builds the Classes tab's preview card — name, points per level, growth (two rows of three), ranks, affinities, upgrades from,
-// icon — sized in UI px and centred in the view. ClassCardView binds it to a draft.
+// icon, class sheet — sized in UI px and centred in the view. ClassCardView binds it to a draft.
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -44,7 +44,7 @@ namespace WanderersGuild.EditorTools.Studio
             SecondAffinity = new CardDropdown(small, scaler);
             card.Add(CardStyle.Line(scaler, Affinity.Field, Word(AffinitySeparator, true, true, scaler), SecondAffinity.Field));
 
-            // Double gap, "Upgrades from None", the icon box.
+            // Double gap, "Upgrades from None", the icon box, then the class sheet box (16×16, its first frame scaled to fit).
             card.Add(CardStyle.Gap(2f * gap, scaler));
             UpgradesFrom = new CardDropdown(small, scaler);
             card.Add(CardStyle.Line(scaler, Word("Upgrades from", false, true, scaler), UpgradesFrom.Field));
@@ -52,6 +52,11 @@ namespace WanderersGuild.EditorTools.Studio
             card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
             Icon = new CardPictureBox(new SpriteSource(DataStudioConfig.IconFolder, DataStudioConfig.IconBox), "Class icon", scaler);
             card.Add(Icon.Root);
+
+            card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
+            ClassSheet = new CardPictureBox(new SheetFrameSource(DataStudioConfig.ClassSheetFolder, AvatarFrame.Size,
+                                                                 DataStudioConfig.IconBox), "Class sheet", scaler);
+            card.Add(ClassSheet.Root);
         }
 
         // The widest line sets the content width: the name box, or the affinity line (DataStudioConfig.ClassCardChars at 8px).
@@ -64,10 +69,10 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: Added up from the rows built above — update it when a row is added or removed.
         public static float CardHeight =>
             2f * (RequestStudioConfig.CardPadding + RequestStudioConfig.CardBorder)
-            + TextFit.LineHeightAt(TextLimits.BaseFontSize) // Name.
-            + 6f * TextFit.LineHeightAt(TextLimits.SmallFontSize)  // Points, two growth rows, ranks, affinities, upgrades from.
-            + 4f * RequestStudioConfig.SmallGap // Gap, gap, double gap.
-            + DataStudioConfig.SpriteGap + CardPictureBox.OuterSize(DataStudioConfig.IconBox).y;
+            + TextFit.LineHeightAt(TextLimits.BaseFontSize)         // Name.
+            + 6f * TextFit.LineHeightAt(TextLimits.SmallFontSize)   // Points, two growth rows, ranks, affinities, upgrades from.
+            + 4f * RequestStudioConfig.SmallGap                    // Gap, gap, double gap.
+            + 2f * (DataStudioConfig.SpriteGap + CardPictureBox.OuterSize(DataStudioConfig.IconBox).y); // Icon, class sheet.
 
         public static Vector2 CardSize => new(CardWidth, CardHeight);
 
@@ -82,6 +87,7 @@ namespace WanderersGuild.EditorTools.Studio
         public CardDropdown SecondAffinity { get; }
         public CardDropdown UpgradesFrom { get; }
         public CardPictureBox Icon { get; }
+        public CardPictureBox ClassSheet { get; }
 
         // A fixed word on the card with a character of space before and/or after it.
         private static Label Word(string text, bool before, bool after, CardScaler scaler)

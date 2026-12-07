@@ -13,6 +13,15 @@ namespace WanderersGuild.EditorTools.Studio
         public static bool IsSheet(Texture2D sheet, Vector2Int frame) =>
             sheet && frame.x > 0 && frame.y > 0 && sheet.width >= frame.x && sheet.width % frame.x == 0 &&
             sheet.height == frame.y * AdventurerSpriteSheet.Rows;
+        
+        // A warning for a missing sheet, or one that isn't 4 rows of whole frames (what = "class sheet" → "No class sheet yet.").
+        public static void Warn(Texture2D sheet, string what, Vector2Int frame, List<string> warnings)
+        {
+            if (!sheet)
+                warnings.Add($"No {what} yet.");
+            else if (!IsSheet(sheet, frame))
+                warnings.Add($"The {what} isn't {AdventurerSpriteSheet.Rows} rows of {frame.x}×{frame.y} frames.");
+        }
 
         // The top-left frame (row Down, column 0 = idle) as a sprite; null if the sheet is smaller than one frame.
         // NOTE: Texture rects start at the bottom-left, so the top row sits at height − frame height. These sprites aren't

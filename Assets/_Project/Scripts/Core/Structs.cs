@@ -737,12 +737,13 @@ namespace WanderersGuild
     // A class as the Data Studio saves it (ClassData.ApplyRecord).
     public readonly struct ClassRecord
     {
-        public ClassRecord(string id, string displayName, Sprite icon, int growthPoints, StatBlock growth, GuildRank minRank,
-            GuildRank maxRank, QuestCategory[] affinities, string upgradesFromId)
+        public ClassRecord(string id, string displayName, Sprite icon, Texture2D classSheet, int growthPoints, StatBlock growth,
+            GuildRank minRank, GuildRank maxRank, QuestCategory[] affinities, string upgradesFromId)
         {
             Id = id;
             DisplayName = displayName;
             Icon = icon;
+            ClassSheet = classSheet;
             GrowthPoints = growthPoints;
             Growth = growth;
             MinRank = minRank;
@@ -754,6 +755,7 @@ namespace WanderersGuild
         public string Id { get; }
         public string DisplayName { get; }
         public Sprite Icon { get; }
+        public Texture2D ClassSheet { get; }
         public int GrowthPoints { get; }
         public StatBlock Growth { get; }
         public GuildRank MinRank { get; }
@@ -765,11 +767,10 @@ namespace WanderersGuild
     // A species as the Data Studio saves it (SpeciesData.ApplyRecord).
     public readonly struct SpeciesRecord
     {
-        public SpeciesRecord(string id, string displayName, Sprite icon, Texture2D baseSheet, StatBlock statBoost, QuestCategory affinity)
+        public SpeciesRecord(string id, string displayName, Texture2D baseSheet, StatBlock statBoost, QuestCategory affinity)
         {
             Id = id;
             DisplayName = displayName;
-            Icon = icon;
             BaseSheet = baseSheet;
             StatBoost = statBoost;
             Affinity = affinity;
@@ -777,7 +778,6 @@ namespace WanderersGuild
 
         public string Id { get; }
         public string DisplayName { get; }
-        public Sprite Icon { get; }
         public Texture2D BaseSheet { get; }
         public StatBlock StatBoost { get; }
         public QuestCategory Affinity { get; }

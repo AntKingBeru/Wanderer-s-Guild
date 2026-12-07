@@ -1,6 +1,8 @@
 // The Data Studio's Requests tab: browse, search, create, edit and delete requests on a preview card typed on directly; Save
 // writes the RequestData asset and rebuilds RequestDatabase.
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -21,7 +23,7 @@ namespace WanderersGuild.EditorTools.Studio
 
         [NonSerialized] private RequestRepository _repository;
         [NonSerialized] private PartySizeRules _partyRules;
-        [NonSerialized] private RequestListPane _list;
+        [NonSerialized] private StudioListPane<RequestData> _list;
         [NonSerialized] private RequestCardView _card;
         [NonSerialized] private RequestMetaPane _meta;
         [NonSerialized] private PreviewZoomControl _zoom;
@@ -43,9 +45,11 @@ namespace WanderersGuild.EditorTools.Studio
             _repository.Reload();
             _partyRules.Refresh();
 
-            _list = new RequestListPane(OnPicked, OnNew);
+            _list = new StudioListPane<RequestData>("requests", data => RankFormatter.BadgeLabel(data.RecommendedRank),
+                data => data.DisplayName, SearchTextOf, data => data.Objective, OnPicked,
+                OnNew, DeleteAssets, "Matches ID, name, description, category, origin and rank.");
             _card = new RequestCardView(_partyRules, OnDraftEdited, status => _meta.SetStatus(status));
-            _meta = new RequestMetaPane(OnDraftEdited, () => TrySave(), Revert, Delete);
+            _meta = new RequestMetaPane(OnDraftEdited, () => TrySave(), Revert, DeleteOpen);
 
             VisualElement editor = new() { style = { flexGrow = 1 } };
             editor.Add(BuildToolbar());
@@ -59,7 +63,7 @@ namespace WanderersGuild.EditorTools.Studio
             split.Add(_list.Root);
             split.Add(editor);
 
-            _list.SetRequests(_repository.Requests);
+            _list.SetItems(_repository.Requests);
             if (!hasDraft || draft == null || saved == null)
                 StartNew();
             else
@@ -86,7 +90,7 @@ namespace WanderersGuild.EditorTools.Studio
                 return;
 
             _repository.Reload();
-            _list.SetRequests(_repository.Requests);
+            _list.SetItems(_repository.Requests);
 
             if (!draft.IsNew && !_repository.Exists(draft.Id))
             {
@@ -120,7 +124,7 @@ namespace WanderersGuild.EditorTools.Studio
             }
 
             var asset = _repository.Save(draft.ToRow(id));
-            _list.SetRequests(_repository.Requests);
+            _list.SetItems(_repository.Requests);
             Load(RequestDraft.FromAsset(asset), $"Saved '{id}' — RequestDatabase has {_repository.Requests.Count} requests.");
             return true;
         }
@@ -217,26 +221,52 @@ namespace WanderersGuild.EditorTools.Studio
             _meta.SetStatus("Changes reverted.");
         }
 
-        private void Delete()
+                // What the list's search matches besides the ID (as the old request search did).
+        private static string SearchTextOf(RequestData data) =>
+            $"{data.DisplayName} {data.Objective} {data.Category} {data.Source} rank {data.RecommendedRank}";
+
+        // The meta pane's Delete: the open request.
+        private void DeleteOpen()
         {
-            if (draft.IsNew || !CanWrite)
+            if (draft.IsNew)
                 return;
 
-            var id = draft.Id;
-            if (!EditorUtility.DisplayDialog("Delete request",
-                    $"Delete '{DraftLabel}' ({id})?\n\nIts asset is deleted and it leaves RequestDatabase. " +
-                    "Saves holding it drop it when they load.", "Delete", "Cancel"))
-                return;
-
-            if (!_repository.Delete(id))
+            var asset = _repository.Find(draft.Id);
+            if (!asset)
             {
-                _meta.SetStatus($"Couldn't delete '{id}'.");
+                _meta.SetStatus($"Couldn't find '{draft.Id}'.");
+                return;
+            }
+            DeleteAssets(new[] { asset });
+        }
+
+        // NOTE: One prompt and one delete for the lot; the open request among them → a new draft afterward.
+        private void DeleteAssets(IReadOnlyList<RequestData> requests)
+        {
+            if (!CanWrite)
+            {
+                _meta.SetStatus("Can't delete in Play Mode.");
                 return;
             }
 
-            _list.SetRequests(_repository.Requests);
-            StartNew();
-            _meta.SetStatus($"Deleted '{id}'.");
+            var targets = requests.Where(data => data).Distinct().ToList();
+            if (targets.Count == 0)
+                return;
+
+            var openIncluded = !draft.IsNew &&
+                               targets.Any(data => string.Equals(data.name, draft.Id, StringComparison.OrdinalIgnoreCase));
+            var labels = targets.Select(data => $"'{data.DisplayName}' ({data.name})").ToList();
+            var details = targets.Count == 1 ? "Saves holding it drop it when they load." : "Saves holding them drop them when they load.";
+            if (!DeletePrompt.Confirm("request", "requests", labels, details, openIncluded && IsDirty))
+                return;
+
+            var deleted = _repository.DeleteMany(targets);
+            _list.SetItems(_repository.Requests);
+            if (openIncluded && !_repository.Exists(draft.Id))
+                StartNew();
+            else
+                ShowDraft();
+            _meta.SetStatus(DeletePrompt.Result(deleted, targets.Count, "requests"));
         }
         #endregion
 

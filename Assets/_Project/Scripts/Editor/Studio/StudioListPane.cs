@@ -1,8 +1,8 @@
-// The studios' left column: search box, New, and the asset list (optional badge · name · ID); clicking a row asks the window to
-// open it. Every typed word must appear in the item's ID or search text.
+// The studios' left column: search, New, the asset list (several rows can be selected) and its selection bar. A click that
+// leaves one row selected opens it; Delete (button or key) deletes the selected rows. Every typed word must match.
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,51 +13,70 @@ namespace WanderersGuild.EditorTools.Studio
     public sealed class StudioListPane<T> where T : Object
     {
         private const float RowHeight = 20f;
-        private const string BadgeName = "badge";
-        private const string TitleName = "title";
-        private const string IdName = "id";
 
-        private readonly string _pluralNoun;
-        private readonly Func<T, string> _badge;
-        private readonly Func<T, string> _title;
         private readonly Func<T, string> _searchText;
-        private readonly Func<T, string> _tooltip;
+        private readonly Action<T> _onPicked;
+        private readonly Action<IReadOnlyList<T>> _onDelete;
+        private readonly ListSelectionBar _bar;
         private readonly List<T> _all = new();
         private readonly List<T> _shown = new();
         private readonly ListView _list;
-        private readonly Label _count;
         private string _query = string.Empty;
         private string _selectedId;
         private bool _silent;
 
         public VisualElement Root { get; }
-        
+
         public StudioListPane(string pluralNoun, Func<T, string> badge, Func<T, string> title, Func<T, string> searchText,
-                              Func<T, string> tooltip, Action<T> onPicked, Action onNew)
+                              Func<T, string> tooltip, Action<T> onPicked, Action onNew, Action<IReadOnlyList<T>> onDelete,
+                              string searchTooltip = null)
         {
-            _pluralNoun = pluralNoun;
-            _badge = badge;
-            _title = title;
             _searchText = searchText;
-            _tooltip = tooltip;
+            _onPicked = onPicked;
+            _onDelete = onDelete;
+            var rows = new StudioListRow<T>(badge, title, tooltip);
+            _bar = new ListSelectionBar(pluralNoun, SelectAllShown, DeleteSelected);
 
-            Root = new VisualElement
+            Root = new VisualElement { style = { flexGrow = 1 } };
+            Root.Add(BuildToolbar(onNew, searchTooltip));
+
+            _list = new ListView(_shown, RowHeight, rows.Make, (row, index) => rows.Bind(row, index < _shown.Count ? _shown[index] : null))
             {
-                style =
-                {
-                    flexGrow = 1
-                }
+                selectionType = SelectionType.Multiple,
+                style = { flexGrow = 1 }
             };
+            _list.selectionChanged += OnSelectionChanged;
+            _list.RegisterCallback<KeyDownEvent>(OnKeyDown);
+            Root.Add(_list);
+            Root.Add(_bar.Root);
+        }
 
+        // The selected rows that still exist, top to bottom.
+        public List<T> Selected =>
+            _list.selectedIndices.Where(index => index >= 0 && index < _shown.Count).OrderBy(index => index)
+                 .Select(index => _shown[index]).Where(item => item).ToList();
+
+        public void SetItems(IReadOnlyList<T> items)
+        {
+            _all.Clear();
+            _all.AddRange(items);
+            ApplyFilter();
+        }
+
+        // Highlights only the item with this ID, without raising a pick (null = none).
+        public void Select(string id)
+        {
+            _selectedId = id;
+            ShowSelection();
+        }
+
+        private Toolbar BuildToolbar(Action onNew, string searchTooltip)
+        {
             Toolbar toolbar = new();
             ToolbarSearchField search = new()
             {
-                style =
-                {
-                    flexGrow = 1,
-                    flexShrink = 1,
-                    width = StyleKeyword.Auto
-                }
+                tooltip = searchTooltip ?? string.Empty,
+                style = { flexGrow = 1, flexShrink = 1, width = StyleKeyword.Auto }
             };
             search.RegisterValueChangedCallback(evt =>
             {
@@ -66,73 +85,20 @@ namespace WanderersGuild.EditorTools.Studio
             });
             toolbar.Add(search);
             toolbar.Add(new ToolbarButton(onNew) { text = "New" });
-            Root.Add(toolbar);
-
-            _list = new ListView(_shown, RowHeight, MakeRow, BindRow)
-            {
-                selectionType = SelectionType.Single,
-                style =
-                {
-                    flexGrow = 1
-                }
-            };
-
-            // NOTE: Only clicks raise picks — the pane's own selection changes (filtering, Select) are silent.
-            _list.selectionChanged += items =>
-            {
-                if (_silent)
-                    return;
-                foreach (var item in items)
-                {
-                    if (item is T asset)
-                        onPicked(asset);
-                    return;
-                }
-            };
-            Root.Add(_list);
-
-            _count = new Label
-            {
-                style =
-                {
-                    color = DataStudioConfig.FaintText,
-                    paddingLeft = 4,
-                    paddingTop = 2,
-                    paddingBottom = 2
-                }
-            };
-            Root.Add(_count);
+            return toolbar;
         }
 
-        public void SetItems(IReadOnlyList<T> items)
-        {
-            _all.Clear();
-            foreach (var item in items)
-                _all.Add(item);
-            ApplyFilter();
-        }
-
-        // Highlights the item with this ID without raising a pick (null = none).
-        public void Select(string id)
-        {
-            _selectedId = id;
-            ShowSelection();
-        }
-
+        // NOTE: Filtering resets the selection to the open item (a batch is chosen from what's shown).
         private void ApplyFilter()
         {
             _shown.Clear();
-            foreach (var item in _all.Where(Matches))
-            {
-                _shown.Add(item);
-            }
+            _shown.AddRange(_all.Where(Matches));
 
             _silent = true;
             _list.RefreshItems();
             _silent = false;
 
             ShowSelection();
-            _count.text = $"{_shown.Count} of {_all.Count} {_pluralNoun}";
         }
 
         private bool Matches(T item)
@@ -143,12 +109,14 @@ namespace WanderersGuild.EditorTools.Studio
                 return true;
 
             var text = $"{item.name} {_searchText(item)}";
-            return _query.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => text.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0);
+            return _query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                         .All(word => text.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        // NOTE: Silent — and silent changes never reach OnSelectionChanged, so the bar is refreshed here too.
         private void ShowSelection()
         {
-            var index = string.IsNullOrEmpty(_selectedId) ? -1 : _shown.FindIndex(item => item != null && item.name == _selectedId);
+            var index = string.IsNullOrEmpty(_selectedId) ? -1 : _shown.FindIndex(item => item && item.name == _selectedId);
             if (index >= 0)
             {
                 _list.SetSelectionWithoutNotify(new[] { index });
@@ -158,77 +126,46 @@ namespace WanderersGuild.EditorTools.Studio
             {
                 _list.SetSelectionWithoutNotify(Array.Empty<int>());
             }
+            RefreshBar();
         }
 
-        private static VisualElement MakeRow()
+        // NOTE: Only a selection of exactly one row opens it — picking several (Ctrl/Cmd/Shift-click, All) opens nothing, so the
+        // open card stays while a batch is chosen.
+        private void OnSelectionChanged(IEnumerable<object> _)
         {
-            VisualElement row = new()
-            {
-                style =
-                {
-                    flexDirection = FlexDirection.Row,
-                    alignItems = Align.Center,
-                    paddingLeft = 4,
-                    paddingRight = 4
-                }
-            };
+            RefreshBar();
+            if (_silent)
+                return;
 
-            Label badge = new()
-            {
-                name = BadgeName,
-                style =
-                {
-                    width = 18,
-                    unityFontStyleAndWeight = FontStyle.Bold
-                }
-            };
-
-            Label title = new()
-            {
-                name = TitleName,
-                style =
-                {
-                    flexGrow = 1,
-                    flexShrink = 1,
-                    overflow = Overflow.Hidden,
-                    textOverflow = TextOverflow.Ellipsis,
-                    whiteSpace = WhiteSpace.NoWrap
-                }
-            };
-
-            Label id = new()
-            {
-                name = IdName,
-                style =
-                {
-                    color = DataStudioConfig.FaintText,
-                    flexShrink = 1,
-                    maxWidth = Length.Percent(45),
-                    overflow = Overflow.Hidden,
-                    textOverflow = TextOverflow.Ellipsis,
-                    whiteSpace = WhiteSpace.NoWrap
-                }
-            };
-
-            row.Add(badge);
-            row.Add(title);
-            row.Add(id);
-            return row;
+            var selected = Selected;
+            if (selected.Count == 1)
+                _onPicked(selected[0]);
         }
 
-        // NOTE: An asset deleted since the last reload is a Unity-null reference — shown blank until the list refreshes.
-        private void BindRow(VisualElement row, int index)
+        // NOTE: Read on the list only — Delete typed in the search box stays there.
+        private void OnKeyDown(KeyDownEvent evt)
         {
-            var item = index < _shown.Count ? _shown[index] : null;
-            var alive = item;
-            var badgeText = alive ? _badge?.Invoke(item) : null;
+            if (evt.keyCode is not (KeyCode.Delete or KeyCode.Backspace))
+                return;
 
-            var badge = row.Q<Label>(BadgeName);
-            badge.text = badgeText ?? string.Empty;
-            badge.style.display = string.IsNullOrEmpty(badgeText) ? DisplayStyle.None : DisplayStyle.Flex;
-            row.Q<Label>(TitleName).text = alive ? _title(item) : string.Empty;
-            row.Q<Label>(IdName).text = alive ? item.name : string.Empty;
-            row.tooltip = alive ? _tooltip(item) : string.Empty;
+            DeleteSelected();
+            evt.StopPropagation();
         }
+
+        private void DeleteSelected()
+        {
+            var selected = Selected;
+            if (selected.Count > 0)
+                _onDelete(selected);
+        }
+
+        // NOTE: There's no public SelectAll on ListView — every shown index is set instead.
+        private void SelectAllShown()
+        {
+            if (_shown.Count > 0)
+                _list.SetSelection(Enumerable.Range(0, _shown.Count));
+        }
+
+        private void RefreshBar() => _bar.Show(_shown.Count, _all.Count, _list.selectedIndices.Count());
     }
 }

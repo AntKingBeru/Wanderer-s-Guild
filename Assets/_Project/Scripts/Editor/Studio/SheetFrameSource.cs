@@ -1,5 +1,5 @@
-// Picture source for avatar sheets: every texture under a folder, shown by its top-left frame (facing the camera, idle); right
-// size = 4 rows of whole frames.
+// Picture source for avatar sheets: every texture under a folder, shown by its top-left frame (facing the camera, idle) scaled to
+// the box; right size = 4 rows of whole frames.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -11,16 +11,19 @@ namespace WanderersGuild.EditorTools.Studio
 {
     public sealed class SheetFrameSource : IPictureSource
     {
-        public SheetFrameSource(string folder, Vector2Int frameSize)
+        // NOTE: frameSize cuts the sheet and judges its shape; boxSize is only how big the box is (the species box is one frame,
+        // the class box 16×16).
+        public SheetFrameSource(string folder, Vector2Int frameSize, Vector2Int boxSize)
         {
             Folder = folder;
-            Size = frameSize;
+            FrameSize = frameSize;
+            Size = boxSize;
         }
 
-        // NOTE: The box is one frame.
         public Vector2Int Size { get; }
+        public Vector2Int FrameSize { get; }
         public string Folder { get; }
-        public string SizeLabel => $"sheets of {Size.x}×{Size.y} frames";
+        public string SizeLabel => $"sheets of {FrameSize.x}×{FrameSize.y} frames";
 
         // NOTE: The sheets are imported as one sprite each, so the textures are listed (their sprites would be the whole strip).
         public List<Object> Load()
@@ -35,8 +38,8 @@ namespace WanderersGuild.EditorTools.Studio
                 .Cast<Object>().ToList();
         }
 
-        public Sprite Preview(Object item) => item is Texture2D sheet ? SheetFrames.First(sheet, Size) : null;
+        public Sprite Preview(Object item) => item is Texture2D sheet ? SheetFrames.First(sheet, FrameSize) : null;
 
-        public bool IsRightSize(Object item) => item is Texture2D sheet && SheetFrames.IsSheet(sheet, Size);
+        public bool IsRightSize(Object item) => item is Texture2D sheet && SheetFrames.IsSheet(sheet, FrameSize);
     }
 }

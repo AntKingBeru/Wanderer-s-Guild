@@ -1,6 +1,7 @@
 // The Data Studio's Species tab: create, edit and delete adventurer species on a preview card — saved as SpeciesData assets with
 // SpeciesDatabase rebuilt.
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -57,12 +58,15 @@ namespace WanderersGuild.EditorTools.Studio
         protected override string TooltipOf(SpeciesData asset) => $"Good at {asset.Affinity} · boost {asset.StatBoost}";
 
         // NOTE: Saved adventurers of a deleted species can't be rebuilt — AdventurerManager skips them with a warning.
-        protected override string DeleteDetails(SpeciesData asset)
+        protected override string DeleteDetails(IReadOnlyList<SpeciesData> assets)
         {
-            var details = "Adventurers of this species in existing saves won't load.";
-            return GameConfigReferences.References(asset)
-                ? details + "\n\nGameConfig refers to it (e.g. Starting Party) — reassign that entry."
-                : details;
+            var details = assets.Count == 1 ? "Adventurers of this species in existing saves won't load."
+                : "Adventurers of these species in existing saves won't load.";
+            var referenced = assets.Where(GameConfigReferences.References).ToList();
+            return referenced.Count == 0
+                ? details
+                : details + $"\n\nGameConfig refers to {string.Join(", ", referenced.Select(asset => asset.DisplayName))} " +
+                  "(e.g. Starting Party) — reassign those entries.";
         }
     }
 }
