@@ -50,7 +50,7 @@ namespace WanderersGuild.EditorTools.Studio
             card.Add(CardStyle.Line(scaler, Word("Upgrades from", false, true, scaler), UpgradesFrom.Field));
 
             card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));
-            Icon = new CardPictureBox(new SpriteSource(DataStudioConfig.IconFolder, DataStudioConfig.IconBox), "Class icon", scaler);
+            Icon = new CardPictureBox(new SpriteSource(DataStudioConfig.ClassIconsFolder, DataStudioConfig.IconBox), "Class icon", scaler);
             card.Add(Icon.Root);
 
             card.Add(CardStyle.Gap(DataStudioConfig.SpriteGap, scaler));

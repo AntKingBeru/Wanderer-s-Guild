@@ -20,9 +20,10 @@ namespace WanderersGuild.EditorTools.Studio
 
         // Picture boxes: the folder each picker lists and the box sizes (UI px). Avatars are two layers — the species' sheet with
         // the class's sheet drawn over it — each in its own folder.
-        public const string IconFolder = "Assets/_Project/Art/2D/UI/Icons";
+        public const string ClassIconsFolder = "Assets/_Project/Art/2D/UI/Icons/ClassIcons";
         public const string SpeciesSheetFolder = "Assets/_Project/Art/2D/Characters/Species";
         public const string ClassSheetFolder = "Assets/_Project/Art/2D/Characters/Classes";
+        public const string EquipmentIconsFolder = "Assets/_Project/Art/2D/Characters/EquipmentIcons";
         public const int IconSize = 16;
         public static Vector2Int IconBox => new(IconSize, IconSize);
         public static readonly Vector2Int FallbackFrameSize = new(48, 52);
