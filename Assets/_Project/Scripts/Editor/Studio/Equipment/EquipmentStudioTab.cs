@@ -8,7 +8,7 @@ using UnityEngine.UIElements;
 
 namespace WanderersGuild.EditorTools.Studio
 {
-    // NOTE: [Serializable] and held by DataStudioWindow, so the request being edited (and its saved state) and the zoom settings
+    // NOTE: [Serializable] and held by DataStudioWindow, so the equipment being edited (and its saved state) and the zoom settings
     // survive script reloads. Everything else is rebuilt by Build.
     [Serializable]
     public sealed class EquipmentStudioTab : IStudioTab
@@ -22,8 +22,8 @@ namespace WanderersGuild.EditorTools.Studio
         [NonSerialized] private EquipmentRepository _repository;
         [NonSerialized] private StudioListPane<EquipmentData> _list;
         // [TODO] - Change to Equipment card view
-        [NonSerialized] private RequestCardView _card;
-        [NonSerialized] private RequestMetaPane _meta;
+        [NonSerialized] private EquipmentCardView _card;
+        [NonSerialized] private EquipmentMetaPane _meta;
         [NonSerialized] private PreviewZoomControl _zoom;
         [NonSerialized] private Action _onStateChanged;
         
@@ -38,28 +38,30 @@ namespace WanderersGuild.EditorTools.Studio
         public VisualElement Build(Action onStateChanged)
         {
             
-            // [TODO] - Build this
-            // _list = new StudioListPane<RequestData>("requests", data => RankFormatter.BadgeLabel(data.RecommendedRank),
-            //     data => data.DisplayName, SearchTextOf, data => data.Objective, OnPicked,
-            //     OnNew, DeleteAssets, "Matches ID, name, description, category, origin and rank.");
-            // _card = new RequestCardView(_partyRules, OnDraftEdited, status => _meta.SetStatus(status));
-            // _meta = new RequestMetaPane(OnDraftEdited, () => TrySave(), Revert, DeleteOpen);
+            _onStateChanged = onStateChanged;
+            _repository = new EquipmentRepository();
+            _repository.Reload();
+            
+            // [TODO] - Change list to be correct
+            _list = new StudioListPane<EquipmentData>("equipment", data => RankFormatter.BadgeLabel(data.UnlockRank),
+                data => data.DisplayName, SearchTextOf, data => data.Description, OnPicked,
+                OnNew, DeleteAssets, "Matches ID, name, description, category, origin and rank.");
+            _card = new EquipmentCardView(OnDraftEdited, status => _meta.SetStatus(status));
+            _meta = new EquipmentMetaPane(OnDraftEdited, () => TrySave(), Revert, DeleteOpen);
             //
             VisualElement editor = new() { style = { flexGrow = 1 } };
             editor.Add(BuildToolbar());
-            // [TODO] - Add card layout and stuff
-            // editor.Add(_card.Root);
-            // editor.Add(_meta.Root);
+            editor.Add(_card.Root);
+            editor.Add(_meta.Root);
             
             TwoPaneSplitView split = new(0, EquipmentStudioConfig.ListWidth, TwoPaneSplitViewOrientation.Horizontal)
             {
                 style = { flexGrow = 1 }
             };
-            // [TODO] - finish this
-            // split.Add(_list.Root);
+            split.Add(_list.Root);
             split.Add(editor);
             
-            // _list.SetItems(_repository.Equipment);
+            _list.SetItems(_repository.Equipment);
             if (!hasDraft || draft == null || saved == null)
                 StartNew();
             else
@@ -72,7 +74,6 @@ namespace WanderersGuild.EditorTools.Studio
             if (!IsBuilt)
                 return;
             
-            _card.ShowPartyLimits();
             RefreshMeta();
         }
 
@@ -107,13 +108,13 @@ namespace WanderersGuild.EditorTools.Studio
             }
 
             var id = SavedId();
-            // var problems = RequestDraftValidator.Problems(draft, id, _partyRules.For(draft.Rank), _repository);
-            // if (problems.Count > 0)
-            // {
-            //     _meta.SetStatus($"Not saved — {problems[0]}");
-            //     RefreshMeta();
-            //     return false;
-            // }
+            var problems = EquipmentDraftValidator.Problems(draft, id, _repository);
+            if (problems.Count > 0)
+            {
+                _meta.SetStatus($"Not saved — {problems[0]}");
+                RefreshMeta();
+                return false;
+            }
 
             var asset = _repository.Save(draft.ToRow(id));
             _list.SetItems(_repository.Equipment);
@@ -126,23 +127,23 @@ namespace WanderersGuild.EditorTools.Studio
         {
             // [TODO] - fix this
             Toolbar toolbar = new();
-            // _zoom = new PreviewZoomControl(_card.Root, new Vector2(RequestCardLayout.CardWidth, RequestCardLayout.CardHeight),
-            //     fitZoom, zoom, value => _card.SetZoom(value), (fit, manual) =>
-            //     {
-            //         fitZoom = fit;
-            //         zoom = manual;
-            //     });
-            // toolbar.Add(_zoom.Root);
-            // toolbar.Add(new ToolbarSpacer { flex = true });
-            //
-            // var font = GameFont.Asset;
-            // Label fontLabel = new(font ? $"Font: {font.name}" : "Font: editor default — game font not found")
-            // {
-            //     style = { unityTextAlign = TextAnchor.MiddleLeft, paddingRight = 6 }
-            // };
-            // if (!font)
-            //     fontLabel.style.color = EquipmentStudioConfig.OverLimit;
-            // toolbar.Add(fontLabel);
+            _zoom = new PreviewZoomControl(_card.Root, new Vector2(EquipmentCardLayout.CardWidth, EquipmentCardLayout.CardHeight),
+                fitZoom, zoom, value => _card.SetZoom(value), (fit, manual) =>
+                {
+                    fitZoom = fit;
+                    zoom = manual;
+                });
+            toolbar.Add(_zoom.Root);
+            toolbar.Add(new ToolbarSpacer { flex = true });
+            
+            var font = GameFont.Asset;
+            Label fontLabel = new(font ? $"Font: {font.name}" : "Font: editor default — game font not found")
+            {
+                style = { unityTextAlign = TextAnchor.MiddleLeft, paddingRight = 6 }
+            };
+            if (!font)
+                fontLabel.style.color = EquipmentStudioConfig.OverLimit;
+            toolbar.Add(fontLabel);
             return toolbar;
         }
         
@@ -194,14 +195,14 @@ namespace WanderersGuild.EditorTools.Studio
             saved = next.Clone();
             hasDraft = true;
             ShowDraft();
-            // _meta.SetStatus(status);
+            _meta.SetStatus(status);
         }
 
         private void ShowDraft()
         {
-            // _card.Bind(draft);
-            // _list.Select(draft.IsNew ? null : draft.Id);
-            // RefreshMeta();
+            _card.Bind(draft);
+            _list.Select(draft.IsNew ? null : draft.Id);
+            RefreshMeta();
         }
 
         private void Revert()
@@ -215,11 +216,11 @@ namespace WanderersGuild.EditorTools.Studio
         }
 
         // [TODO] - Check about this
-        // What the list's search matches besides the ID (as the old request search did).
+        // What the list's search matches besides the ID (as the old equipment search did).
         private static string SearchTextOf(EquipmentData data) =>
             $"{data.DisplayName}";
 
-        // The meta pane's Delete: the open request.
+        // The meta pane's Delete: the open equipment.
         private void DeleteOpen()
         {
             if (draft.IsNew)
@@ -234,8 +235,8 @@ namespace WanderersGuild.EditorTools.Studio
             DeleteAssets(new[] { asset });
         }
 
-        // NOTE: One prompt and one delete for the lot; the open request among them → a new draft afterward.
-        private void DeleteAssets(IReadOnlyList<EquipmentData> requests)
+        // NOTE: One prompt and one delete for the lot; the open equipment among them → a new draft afterward.
+        private void DeleteAssets(IReadOnlyList<EquipmentData> equipment)
         {
             if (!CanWrite)
             {
@@ -243,7 +244,7 @@ namespace WanderersGuild.EditorTools.Studio
                 return;
             }
 
-            var targets = requests.Where(data => data).Distinct().ToList();
+            var targets = equipment.Where(data => data).Distinct().ToList();
             if (targets.Count == 0)
                 return;
 
@@ -251,7 +252,7 @@ namespace WanderersGuild.EditorTools.Studio
                                targets.Any(data => string.Equals(data.name, draft.Id, StringComparison.OrdinalIgnoreCase));
             var labels = targets.Select(data => $"'{data.DisplayName}' ({data.name})").ToList();
             var details = targets.Count == 1 ? "Saves holding it drop it when they load." : "Saves holding them drop them when they load.";
-            if (!DeletePrompt.Confirm("request", "requests", labels, details, openIncluded && IsDirty))
+            if (!DeletePrompt.Confirm("equipment", "equipment", labels, details, openIncluded && IsDirty))
                 return;
 
             var deleted = _repository.DeleteMany(targets);
@@ -260,7 +261,7 @@ namespace WanderersGuild.EditorTools.Studio
                 StartNew();
             else
                 ShowDraft();
-            _meta.SetStatus(DeletePrompt.Result(deleted, targets.Count, "requests"));
+            _meta.SetStatus(DeletePrompt.Result(deleted, targets.Count, "equipment"));
         }
         #endregion
         
@@ -273,22 +274,21 @@ namespace WanderersGuild.EditorTools.Studio
 
         private void RefreshMeta()
         {
-            // if (!IsBuilt || draft == null)
-            //     return;
-            //
-            // var id = SavedId();
-            // var problems = RequestDraftValidator.Problems(draft, id, _partyRules.For(draft.Rank), _repository);
-            // _meta.Show(draft, id, problems, IsDirty, CanWrite, _partyRules.HasConfig);
-            // _onStateChanged?.Invoke();
+            if (!IsBuilt || draft == null)
+                return;
+            
+            var id = SavedId();
+            var problems = EquipmentDraftValidator.Problems(draft, id, _repository);
+            _meta.Show(draft, id, problems, IsDirty, CanWrite, false);
+            _onStateChanged?.Invoke();
         }
 
-        // An existing request keeps its ID; a new one uses the typed ID, or "request_" + its name.
+        // An existing equipment keeps its ID; a new one uses the typed ID, or "equipment_" + its name.
         private string SavedId()
         {
-            return "Hello";
-            // if (!draft.IsNew)
-            //     return draft.Id;
-            // return string.IsNullOrWhiteSpace(draft.Id) ? RequestIdGenerator.Generate(draft.DisplayName, _repository) : draft.Id;
+            if (!draft.IsNew)
+                return draft.Id;
+            return string.IsNullOrWhiteSpace(draft.Id) ? EquipmentIdGenerator.Generate(draft.DisplayName, _repository) : draft.Id;
         }
         #endregion
     }

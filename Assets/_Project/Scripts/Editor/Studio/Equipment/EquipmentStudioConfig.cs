@@ -34,8 +34,9 @@ namespace WanderersGuild.EditorTools.Studio
 
         // Value limits.
         public const int MaxReward = 99999;
-        public const int RewardDigits = 5;
-        public const int MaxDurationDays = 99;
+        public const int ArmoryLevelDigits = 1;
+        public const int StockDigits = 1;
+        public const int PriceDigits = 5;
 
         // NOTE: RequestData's [Range(1, 7)] — ApplyImport clamps party size to it whatever GameConfig allows.
         public const int MaxPartySize = 7;

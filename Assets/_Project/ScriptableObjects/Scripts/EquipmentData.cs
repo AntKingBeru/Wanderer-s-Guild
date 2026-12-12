@@ -13,7 +13,6 @@ namespace WanderersGuild
         [SerializeField, TextArea] private string description;
         [Tooltip("Not set by the importer — assign by hand; reloads keep it.")]
         [SerializeField] private Sprite icon;
-
         [SerializeField] private EquipmentSlot slot;
         [Tooltip("Class ids that may use it. Empty = any class.")]
         [SerializeField] private string[] classIds = Array.Empty<string>();
