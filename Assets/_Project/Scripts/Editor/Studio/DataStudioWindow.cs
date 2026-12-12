@@ -15,6 +15,7 @@ namespace WanderersGuild.EditorTools.Studio
         [SerializeField] private RequestStudioTab requests = new();
         [SerializeField] private ClassStudioTab classes = new();
         [SerializeField] private SpeciesStudioTab species = new();
+        [SerializeField] private EquipmentStudioTab equipment = new();
         [SerializeField] private int selectedTab;
 
         private readonly List<IStudioTab> _tabs = new();
@@ -42,6 +43,7 @@ namespace WanderersGuild.EditorTools.Studio
             yield return requests ??= new RequestStudioTab();
             yield return classes ??= new ClassStudioTab();
             yield return species ??= new SpeciesStudioTab();
+            yield return equipment ??= new EquipmentStudioTab();
         }
 
         private void CreateGUI()
