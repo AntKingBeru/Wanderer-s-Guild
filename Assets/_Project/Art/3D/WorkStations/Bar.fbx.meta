@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Props
+    second: {fileID: 2100000, guid: f577c0acd14981545b19bd0e8ee4f84c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Specular
     second: {fileID: 2100000, guid: 0a6a84a7ad5b99c47902f41b9b5e787a, type: 2}
   materials:

@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: 1ffd0842f871d6b49b5113dff79288ac
+guid: 6bc25449f5453f340a526f60552c9b73
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
   externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Props
+    second: {fileID: 2100000, guid: f577c0acd14981545b19bd0e8ee4f84c, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
