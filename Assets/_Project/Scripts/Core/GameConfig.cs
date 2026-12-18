@@ -2166,6 +2166,7 @@ namespace WanderersGuild
         // pass its font size).
         public static readonly TextBox ClassName = new("Class name", 50f, 1);
         public static readonly TextBox SpeciesName = new("Species name", 50f, 1);
+        public static readonly TextBox EquipmentName = new("Equipment name", 60f, 1);
 
         // Lifted note's party column (QuestBoard.uss › .note-col--party, 119px): "Name · Lv 12".
         public static readonly TextBox NoteMember = new("Quest note member line", 119f, 1);

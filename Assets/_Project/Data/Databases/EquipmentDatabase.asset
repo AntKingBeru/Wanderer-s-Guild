@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 991159eee2d04114585e68c8d1cdcc86, type: 3}
   m_Name: EquipmentDatabase
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.EquipmentDatabase
-  items: []
+  items:
+  - {fileID: 0}

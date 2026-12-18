@@ -51,30 +51,22 @@ namespace WanderersGuild.EditorTools.Studio
                 return;
 
             SetText(_layout.Name, _draft.DisplayName);
-            SetText(_layout.Description, _draft.Description);
             _layout.UnlockRank.SetValue(RankLabel(_draft.UnlockRank));
             _layout.Price.SetValue(_draft.Price);
             _layout.Slot.SetValue(EquipmentSlotLabel(_draft.Slot));
-            _layout.ArmoryLevel.SetValue(_draft.ArmoryLevel);
             // [TODO] - fix this
             // _layout.TwoHanded.SetValue(_draft.TwoHanded);
-            _layout.Stock.SetValue(_draft.Stock);
             
             RefreshTints();
         }
 
         private void GuardTexts(Action<string> onRefused)
         {
-            var title = TextLimits.RequestTitle;
+            // [TODO] Change to 16 chars
+            var title = TextLimits.EquipmentName;
             TextLimitGuard.Attach(_layout.Name, CleanName, text => text.Length, title.CharsPerLine,
                 text => Edit(draft => draft.DisplayName = text),
                 () => onRefused($"Name: at most {title.CharsPerLine} characters."));
-
-            var body = TextLimits.RequestObjective;
-            TextLimitGuard.Attach(_layout.Description, CleanDescription, text => TextFit.CountLines(text, body.CharsPerLine),
-                body.MaxLines,
-                text => Edit(draft => draft.Description = text),
-                () => onRefused($"Description: at most {body.MaxLines} lines of {body.CharsPerLine} characters."));
         }
 
         private void ListenToPickers()
@@ -84,18 +76,6 @@ namespace WanderersGuild.EditorTools.Studio
             {
                 // [TODO] - Add some clamp and validators
                 _draft.Price = evt.newValue;
-            });
-            
-            _layout.Stock.Field.RegisterValueChangedCallback(evt =>
-            {
-                // [TODO] - Add some clamp and validators
-                _draft.Stock = evt.newValue;
-            });
-            
-            _layout.ArmoryLevel.Field.RegisterValueChangedCallback(evt =>
-            {
-                // [TODO] - Add some clamp and validators
-                _draft.ArmoryLevel = evt.newValue;
             });
         }
 
@@ -135,15 +115,13 @@ namespace WanderersGuild.EditorTools.Studio
         private void AddTints()
         {
             var clear = Color.clear;
-            var fill = RequestStudioConfig.DropdownFill;
+            var fill = EquipmentStudioConfig.DropdownFill;
             _tints.Add(new EditableTint(_layout.Name, _layout.NameInput, clear, () => string.IsNullOrEmpty(_layout.Name.value)));
             _tints.Add(new EditableTint(_layout.UnlockRank.Field, _layout.UnlockRank.Input, fill));
             _tints.Add(new EditableTint(_layout.Price.Field, _layout.Price.Input, fill));
             _tints.Add(new EditableTint(_layout.Slot.Field, _layout.Slot.Input, fill));
-            _tints.Add(new EditableTint(_layout.ArmoryLevel.Field, _layout.ArmoryLevel.Input, fill));
-            _tints.Add(new EditableTint(_layout.Description, _layout.DescriptionInput, clear,
-                                        () => string.IsNullOrEmpty(_layout.Description.value)));
-            _tints.Add(new EditableTint(_layout.Stock.Field, _layout.Stock.Input, clear));
+            foreach (var number in _layout.Stats.Numbers)
+                _tints.Add(new EditableTint(number.Field, number.Input, fill));
         }
 
         private void RefreshTints()
@@ -160,7 +138,7 @@ namespace WanderersGuild.EditorTools.Studio
             text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\t', ' ');
 
         private static string RankLabel(GuildRank rank) => $"Rank {rank}";
-        private static string EquipmentSlotLabel(EquipmentSlot slot) => $"Slot {slot}";
+        private static string EquipmentSlotLabel(EquipmentSlot slot) => $"{slot}";
 
         private static List<string> Labels<T>(T[] values, Func<T, string> label)
         {

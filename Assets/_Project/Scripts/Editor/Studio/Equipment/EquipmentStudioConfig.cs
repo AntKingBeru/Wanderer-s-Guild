@@ -38,9 +38,6 @@ namespace WanderersGuild.EditorTools.Studio
         public const int StockDigits = 1;
         public const int PriceDigits = 5;
 
-        // NOTE: RequestData's [Range(1, 7)] — ApplyImport clamps party size to it whatever GameConfig allows.
-        public const int MaxPartySize = 7;
-
         // Window: list width (px), preview zoom (screen px per UI px; whole numbers only) and the space around the card (px).
         public const float ListWidth = 260f;
         public const int MinZoom = 1;
@@ -52,9 +49,8 @@ namespace WanderersGuild.EditorTools.Studio
         public const float CardPadding = 4f;
         public const float CardBorder = 1f;
         public const float SmallGap = 3f;
+        public const float MediumGap = 6f;
         public const float ButtonRowGap = 2f;
-        public const float ButtonPaddingY = 2f;
-        public const float ButtonSpacing = 2f;
 
         // NOTE: Dropdown arrow size in UI px — one 8px character wide, so it fits the space after a label without moving text.
         public const float DropdownArrowSize = 3f;

@@ -17,6 +17,7 @@ namespace WanderersGuild.EditorTools.Studio
         public static string SpeciesFolder => DatabaseImportConfig.ItemFolder("Species");
         public static string SpeciesDatabasePath => DatabaseImportConfig.DatabasePath("SpeciesDatabase");
         public static string EquipmentFolder => DatabaseImportConfig.ItemFolder("Equipment");
+        public static string EquipmentDatabasePath => DatabaseImportConfig.DatabasePath("EquipmentDatabase");
 
         // Picture boxes: the folder each picker lists and the box sizes (UI px). Avatars are two layers — the species' sheet with
         // the class's sheet drawn over it — each in its own folder.
@@ -31,6 +32,7 @@ namespace WanderersGuild.EditorTools.Studio
         // Automatic IDs: prefix + the name with spaces as underscores ("class_Fighter", "species_Elf").
         public const string ClassIdPrefix = "class_";
         public const string SpeciesIdPrefix = "species_";
+        public const string EquipmentIdPrefix = "equipment_";
 
         // New classes: ranks F to D, good at Combat.
         public const GuildRank DefaultMinRank = GuildRank.F;

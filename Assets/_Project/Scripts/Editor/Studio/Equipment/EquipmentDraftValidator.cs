@@ -17,13 +17,13 @@ namespace WanderersGuild.EditorTools.Studio
             var name = draft.DisplayName.Trim();
             if (name.Length == 0)
                 problems.Add("Name is empty.");
-            else if (!TextLimits.RequestTitle.Fits(name, out var nameUsed))
-                problems.Add($"Name uses {TextLimits.RequestTitle.Usage(nameUsed)}.");
+            else if (!TextLimits.EquipmentName.Fits(name, out var nameUsed))
+                problems.Add($"Name uses {TextLimits.EquipmentName.Usage(nameUsed)}.");
 
-            if (string.IsNullOrWhiteSpace(draft.Description))
-                problems.Add("Description is empty.");
-            else if (!TextLimits.RequestObjective.Fits(draft.Description, out var linesUsed))
-                problems.Add($"Description uses {TextLimits.RequestObjective.Usage(linesUsed)}.");
+            // if (string.IsNullOrWhiteSpace(draft.Description))
+            //     problems.Add("Description is empty.");
+            // else if (!TextLimits.RequestObjective.Fits(draft.Description, out var linesUsed))
+            //     problems.Add($"Description uses {TextLimits.RequestObjective.Usage(linesUsed)}.");
             
             if (!draft.IsNew)
                 return problems;

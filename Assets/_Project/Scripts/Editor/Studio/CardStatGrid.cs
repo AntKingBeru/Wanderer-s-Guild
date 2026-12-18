@@ -27,11 +27,13 @@ namespace WanderersGuild.EditorTools.Studio
         // The numbers in StatBlock.Order (for tints).
         public IReadOnlyList<CardNumber> Numbers => _numbers;
 
-        public CardStatGrid(float fontSize, int min, int max, int maxDigits, int totalLimit, CardScaler scaler)
+        public CardStatGrid(float fontSize, int min, int max, int maxDigits, int totalLimit, CardScaler scaler, string customTextAddition = "", string customSeparator = "")
         {
             _min = min;
             _max = max;
             _totalLimit = totalLimit;
+            
+            var hasSeparator = !string.IsNullOrEmpty(customSeparator);
 
             List<VisualElement> rows = new();
             for (var row = 0; row * PerRow < StatBlock.Count; row++)
@@ -40,12 +42,25 @@ namespace WanderersGuild.EditorTools.Studio
                 for (var column = 0; column < PerRow; column++)
                 {
                     var index = row * PerRow + column;
-                    parts.Add(Label(StatLabels.Short(StatBlock.Order[index]), column > 0, fontSize, scaler));
+
+                    if (column > 0 && hasSeparator)
+                    {
+                        parts.Add(Separator(customSeparator, fontSize, scaler));
+                    }
+
+                    // With a separator, it provides the spacing, so no extra left margin here
+                    parts.Add(Label(StatLabels.Short(StatBlock.Order[index]), column > 0 && !hasSeparator, fontSize, scaler));
+
+                    if (!string.IsNullOrEmpty(customTextAddition))
+                    {
+                        parts.Add(Label(customTextAddition, false, fontSize, scaler, attachToNext: true));
+                    }
 
                     CardNumber number = new(fontSize, maxDigits, scaler);
                     number.Field.RegisterValueChangedCallback(evt => OnEdited(index, evt.newValue));
                     _numbers[index] = number;
                     parts.Add(number.Field);
+                    
                 }
                 rows.Add(CardStyle.Line(scaler, parts.ToArray()));
             }
@@ -71,13 +86,25 @@ namespace WanderersGuild.EditorTools.Studio
         }
 
         // NOTE: One character of space after each label; every label after the first in a row has two before it.
-        private static Label Label(string text, bool notFirst, float fontSize, CardScaler scaler)
+        private static Label Label(string text, bool notFirst, float fontSize, CardScaler scaler, bool attachToNext = false)
         {
             var label = CardStyle.Text(text, fontSize, RequestStudioConfig.Ink, scaler);
             scaler.Add(zoom =>
             {
                 var space = TextFit.CharAdvanceAt(fontSize) * zoom;
                 label.style.marginLeft = notFirst ? 2f * space : 0f;
+                label.style.marginRight = attachToNext ? 0f : space;
+            });
+            return label;
+        }
+        
+        private static Label Separator(string text, float fontSize, CardScaler scaler)
+        {
+            var label = CardStyle.Text(text, fontSize, RequestStudioConfig.Ink, scaler);
+            scaler.Add(zoom =>
+            {
+                var space = TextFit.CharAdvanceAt(fontSize) * zoom;
+                label.style.marginLeft = space;
                 label.style.marginRight = space;
             });
             return label;
