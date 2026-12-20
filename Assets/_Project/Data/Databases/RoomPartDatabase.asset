@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e39f348d5382d44bae4aeaefd50250e, type: 3}
   m_Name: RoomPartDatabase
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomPartDatabase
-  parts: []
+  parts:
+  - {fileID: 11400000, guid: ba7352717acf2c34b81b067496bc7b92, type: 2}
+  - {fileID: 11400000, guid: 44298f66047faf94582716a3732f133c, type: 2}
+  - {fileID: 11400000, guid: b75eb649735f35c4599f5f8953cfd56c, type: 2}
