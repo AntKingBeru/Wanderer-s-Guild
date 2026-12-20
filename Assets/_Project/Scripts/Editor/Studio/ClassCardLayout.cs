@@ -1,5 +1,6 @@
-// Builds the Classes tab's preview card — name, points per level, growth (two rows of three), ranks, affinities, upgrades from,
-// icon, class sheet — sized in UI px and centred in the view. ClassCardView binds it to a draft.
+// Builds the Classes tab's preview card — name, points per level, growth (two rows of three), ranks, affinities, usable item types,
+// upgrades from, icon, class sheet — sized in UI px and centred in the view. ClassCardView binds it to a draft.
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -44,6 +45,11 @@ namespace WanderersGuild.EditorTools.Studio
             SecondAffinity = new CardDropdown(small, scaler);
             card.Add(CardStyle.Line(scaler, Affinity.Field, Word(AffinitySeparator, true, true, scaler), SecondAffinity.Field));
 
+            // "Armor Light, Heavy", "Weapons Sword, Bow", "Off-hand Shield" — the item types the class can use.
+            ArmorTypes = TypeRow("Armor", EquipmentSlot.Armor, card, scaler);
+            WeaponTypes = TypeRow("Weapons", EquipmentSlot.Weapon, card, scaler);
+            OffhandTypes = TypeRow("Off-hand", EquipmentSlot.Offhand, card, scaler);
+
             // Double gap, "Upgrades from None", the icon box, then the class sheet box (16×16, its first frame scaled to fit).
             card.Add(CardStyle.Gap(2f * gap, scaler));
             UpgradesFrom = new CardDropdown(small, scaler);
@@ -69,9 +75,9 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: Added up from the rows built above — update it when a row is added or removed.
         public static float CardHeight =>
             2f * (RequestStudioConfig.CardPadding + RequestStudioConfig.CardBorder)
-            + TextFit.LineHeightAt(TextLimits.BaseFontSize)         // Name.
-            + 6f * TextFit.LineHeightAt(TextLimits.SmallFontSize)   // Points, two growth rows, ranks, affinities, upgrades from.
-            + 4f * RequestStudioConfig.SmallGap                    // Gap, gap, double gap.
+            + TextFit.LineHeightAt(TextLimits.BaseFontSize) // Name.
+            + 9f * TextFit.LineHeightAt(TextLimits.SmallFontSize) // Points, two growth rows, ranks, affinities, 3 type rows, upgrades.
+            + 4f * RequestStudioConfig.SmallGap // Gap, gap, double gap.
             + 2f * (DataStudioConfig.SpriteGap + CardPictureBox.OuterSize(DataStudioConfig.IconBox).y); // Icon, class sheet.
 
         public static Vector2 CardSize => new(CardWidth, CardHeight);
@@ -85,9 +91,24 @@ namespace WanderersGuild.EditorTools.Studio
         public CardDropdown MaxRank { get; }
         public CardDropdown Affinity { get; }
         public CardDropdown SecondAffinity { get; }
+        public CardTypeChoice ArmorTypes { get; }
+        public CardTypeChoice WeaponTypes { get; }
+        public CardTypeChoice OffhandTypes { get; }
         public CardDropdown UpgradesFrom { get; }
         public CardPictureBox Icon { get; }
         public CardPictureBox ClassSheet { get; }
+
+        // The three type rows, armor first.
+        public IReadOnlyList<CardTypeChoice> TypeRows => new[] { ArmorTypes, WeaponTypes, OffhandTypes };
+
+        // NOTE: The list gets what's left of the line after the word, its space and the arrow's space.
+        private static CardTypeChoice TypeRow(string word, EquipmentSlot slot, VisualElement card, CardScaler scaler)
+        {
+            var small = TextLimits.SmallFontSize;
+            CardTypeChoice choice = new(EquipmentTypeRules.OfSlot(slot), DataStudioConfig.ClassCardChars - word.Length - 2, small, scaler);
+            card.Add(CardStyle.Line(scaler, Word(word, false, true, scaler), choice.Field));
+            return choice;
+        }
 
         // A fixed word on the card with a character of space before and/or after it.
         private static Label Word(string text, bool before, bool after, CardScaler scaler)

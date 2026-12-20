@@ -379,6 +379,25 @@ namespace WanderersGuild
         Offhand = 1,
         Armor = 2
     }
+    
+    // What an item is: decides its slot and which classes may use it.
+    // NOTE: Saves in assets - append new values, never reorder.
+    public enum EquipmentType
+    {
+        Robes = 0,
+        LightArmor = 1,
+        MediumArmor = 2,
+        HeavyArmor = 3,
+        Sword = 4,
+        Axe = 5,
+        Hammer = 6,
+        Staff = 7,
+        Mace = 8,
+        Bow = 9, // NOTE: Always two-handed.
+        Dagger = 10, // NOTE: Never two-handed.
+        Shield = 11,
+        Talisman = 12
+    }
     #endregion
     
     #region Avatars

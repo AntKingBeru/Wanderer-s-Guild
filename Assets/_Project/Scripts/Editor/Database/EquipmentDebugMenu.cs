@@ -1,7 +1,6 @@
 // Play-Mode debug menu for equipment: open the armory, restock or shop now, log stock and everyone's gear.
 using UnityEditor;
 using UnityEngine;
-using WanderersGuild;
 
 namespace WanderersGuild.EditorTools.Database
 {
@@ -14,7 +13,7 @@ namespace WanderersGuild.EditorTools.Database
         private static void OpenArmory()
         {
             var host = Object.FindAnyObjectByType<GamePanelHost>();
-            if (host == null || host.IsBusy || host.HasOpenPanel)
+            if (!host || host.IsBusy || host.HasOpenPanel)
             {
                 Debug.LogWarning("[Equipment] No idle GamePanelHost in the scene (close any open panel first).");
                 return;
@@ -49,7 +48,7 @@ namespace WanderersGuild.EditorTools.Database
         {
             var armory = ArmoryManager.Instance;
             foreach (var item in armory.OnSale)
-                Debug.Log($"{item.DisplayName} ({item.Id}): {armory.Stock.Units(item)}/{item.MaxStock}, {item.Price}g");
+                Debug.Log($"{item.DisplayName} ({item.Id}): {armory.Stock.Units(item)}/{armory.Stock.Capacity}, {item.Price}g");
             Debug.Log($"[Equipment] Tier {armory.StockTier}; full restock would cost {armory.FullRestockCost}g.");
         }
 

@@ -545,7 +545,7 @@ namespace WanderersGuild
         public ClassData Class => classData;
         public int Level => Mathf.Max(1, level);
         public string Name => name;
-        public bool IsValid => species != null && classData != null;
+        public bool IsValid => species && classData;
     }
     
     // The four adventurer stats. Sheet format "Str,Agi,Int,Vit" (whole numbers).
@@ -738,7 +738,8 @@ namespace WanderersGuild
     public readonly struct ClassRecord
     {
         public ClassRecord(string id, string displayName, Sprite icon, Texture2D classSheet, int growthPoints, StatBlock growth,
-            GuildRank minRank, GuildRank maxRank, QuestCategory[] affinities, string upgradesFromId)
+            GuildRank minRank, GuildRank maxRank, QuestCategory[] affinities, EquipmentType[] usableTypes,
+            string upgradesFromId)
         {
             Id = id;
             DisplayName = displayName;
@@ -749,6 +750,7 @@ namespace WanderersGuild
             MinRank = minRank;
             MaxRank = maxRank;
             Affinities = affinities;
+            UsableTypes = usableTypes;
             UpgradesFromId = upgradesFromId;
         }
 
@@ -761,6 +763,7 @@ namespace WanderersGuild
         public GuildRank MinRank { get; }
         public GuildRank MaxRank { get; }
         public QuestCategory[] Affinities { get; }
+        public EquipmentType[] UsableTypes { get; }
         public string UpgradesFromId { get; }
     }
 
@@ -995,36 +998,32 @@ namespace WanderersGuild
         public bool Affordable { get; }
     }
     
-    // One validated row of the equipment sheet, handed to EquipmentData.ApplyImport by the importer
-    public readonly struct EquipmentImportRow
+    // An item as the Data Studio saves it (EquipmentData.ApplyRecord).
+    public readonly struct EquipmentRecord
     {
-        public EquipmentImportRow(string id, string displayName, string description, EquipmentSlot slot, string[] classIds,
-            StatBlock stats, int price, int armoryLevel, GuildRank unlockRank, bool twoHanded, int stock)
+        public EquipmentRecord(string id, string displayName, Sprite icon, EquipmentType type, bool twoHanded, StatBlock stats,
+            int price, int armoryLevel, GuildRank rank)
         {
             Id = id;
             DisplayName = displayName;
-            Description = description;
-            Slot = slot;
-            ClassIds = classIds;
+            Icon = icon;
+            Type = type;
+            TwoHanded = twoHanded;
             Stats = stats;
             Price = price;
             ArmoryLevel = armoryLevel;
-            UnlockRank = unlockRank;
-            TwoHanded = twoHanded;
-            Stock = stock;
+            Rank = rank;
         }
 
         public string Id { get; }
         public string DisplayName { get; }
-        public string Description { get; }
-        public EquipmentSlot Slot { get; }
-        public string[] ClassIds { get; }
+        public Sprite Icon { get; }
+        public EquipmentType Type { get; }
+        public bool TwoHanded { get; }
         public StatBlock Stats { get; }
         public int Price { get; }
         public int ArmoryLevel { get; }
-        public GuildRank UnlockRank { get; }
-        public bool TwoHanded { get; }
-        public int Stock { get; }
+        public GuildRank Rank { get; }
     }
     
     [Serializable]

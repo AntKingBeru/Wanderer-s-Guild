@@ -1838,7 +1838,7 @@ namespace WanderersGuild
     [Serializable]
     public class EquipmentSettings
     {
-        [Tooltip("The imported EquipmentDatabase (Database › Load builds it).")]
+        [Tooltip("EquipmentDatabase (the Data Studio's Equipment tab writes it).")]
         [SerializeField] private EquipmentDatabase database;
 
         [Tooltip("In-game hour when idle adventurers shop at the armory (once a day).")]
@@ -1855,6 +1855,18 @@ namespace WanderersGuild
 
         [Tooltip("Reputation when the armory couldn't restock anything that was missing.")]
         [SerializeField] private int restockFailReputation = -1;
+        
+        [Header("Stat budget")]
+        [Tooltip("Most stat points one item may give in all, by its rank F → National (no stat below 0).")]
+        [SerializeField] private int[] statBudgetByRank = { 3, 5, 8, 12, 16, 21, 27, 34 };
+        
+        [Tooltip("A two-handed item's budget is its rank's budget × this (rounded half up) — it takes both hands.")]
+        [SerializeField, Range(1f, 3f)] private float twoHandedBudgetMultiplier = 1.5f;
+
+        [Header("Stock")]
+        [Tooltip("Units of each item on sale the armory restocks to at dawn. NOTE: A stand-in until the build system decides the " +
+                 "armory's capacity.")]
+        [SerializeField, Min(1)] private int unitsPerItem = 3;
 
         public EquipmentDatabase Database => database;
         public int ShoppingHour => shoppingHour;
@@ -1862,6 +1874,18 @@ namespace WanderersGuild
         public float SellBackFraction => sellBackFraction;
         public float WholesaleFraction => wholesaleFraction;
         public int RestockFailReputation => restockFailReputation;
+        
+        // The rank's stat budget (the last entry covers any rank past the list; an empty list gives 0), × the two-handed multiplier
+        // for two-handed items. NOTE: Rounded half up — Mathf.RoundToInt would round 4.5 down to 4.
+        public int StatBudget(GuildRank rank, bool twoHanded)
+        {
+            var budget = statBudgetByRank is { Length: > 0 }
+                ? Mathf.Max(0, statBudgetByRank[Mathf.Clamp((int)rank, 0, statBudgetByRank.Length - 1)])
+                : 0;
+            return twoHanded ? (int)Math.Round(budget * twoHandedBudgetMultiplier, MidpointRounding.AwayFromZero) : budget;
+        }
+
+        public int UnitsPerItem => Mathf.Max(1, unitsPerItem);
     }
     #endregion
     
