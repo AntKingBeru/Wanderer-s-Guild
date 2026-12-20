@@ -1180,6 +1180,105 @@ namespace WanderersGuild
     }
     #endregion
     
+    #region Build
+    // One module edge — a wall slot one wall model long: its start vertex (module coordinates) and the way it runs.
+    public readonly struct ModuleEdge : IEquatable<ModuleEdge>
+    {
+        public ModuleEdge(Vector2Int vertex, EdgeAxis axis)
+        {
+            Vertex = vertex;
+            Axis = axis;
+        }
+
+        public Vector2Int Vertex { get; }
+        public EdgeAxis Axis { get; }
+
+        // The vertex at the other end.
+        public Vector2Int End => Vertex + (Axis == EdgeAxis.X ? Vector2Int.right : Vector2Int.up);
+
+        public bool Equals(ModuleEdge other) => Vertex == other.Vertex && Axis == other.Axis;
+        public override bool Equals(object obj) => obj is ModuleEdge other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(Vertex.x, Vertex.y, (int)Axis);
+        public static bool operator ==(ModuleEdge a, ModuleEdge b) => a.Equals(b);
+        public static bool operator !=(ModuleEdge a, ModuleEdge b) => !a.Equals(b);
+        public override string ToString() => $"{Axis}@{Vertex}";
+    }
+
+    // A part a layout change adds: what and where.
+    public readonly struct RoomPartAddition
+    {
+        public RoomPartAddition(RoomPartData data, ModuleEdge edge)
+        {
+            Data = data;
+            Edge = edge;
+        }
+
+        public RoomPartData Data { get; }
+        public ModuleEdge Edge { get; }
+    }
+
+    // Whether a build action may happen, what it costs (negative = gold back) and, if not, why.
+    public readonly struct BuildCheck
+    {
+        private BuildCheck(bool allowed, long netCost, string reason)
+        {
+            Allowed = allowed;
+            NetCost = netCost;
+            Reason = reason;
+        }
+
+        public bool Allowed { get; }
+
+        // Gold the guild pays for it; negative when it gets gold back (removals).
+        public long NetCost { get; }
+        public string Reason { get; }
+
+        public static BuildCheck Ok(long netCost) => new(true, netCost, string.Empty);
+        public static BuildCheck No(string reason, long netCost = 0) => new(false, netCost, reason ?? string.Empty);
+    }
+
+    // What a room change validator sees: the rooms before and after a planned change, and the change itself.
+    public readonly struct RoomChange
+    {
+        public RoomChange(RoomMap before, RoomMap after, LayoutChange change)
+        {
+            Before = before;
+            After = after;
+            Change = change;
+        }
+
+        public RoomMap Before { get; }
+        public RoomMap After { get; }
+        public LayoutChange Change { get; }
+    }
+
+    // Everything a room part asset holds, written in one go (the Build Studio; the build self-test).
+    public readonly struct RoomPartRecord
+    {
+        public RoomPartRecord(string id, string displayName, Sprite icon, long cost, GameObject prefab,
+            int openingStart, int openingLength, bool isGuildEntrance)
+        {
+            Id = id;
+            DisplayName = displayName;
+            Icon = icon;
+            Cost = cost;
+            Prefab = prefab;
+            OpeningStart = openingStart;
+            OpeningLength = openingLength;
+            IsGuildEntrance = isGuildEntrance;
+        }
+
+        public string Id { get; }
+        public string DisplayName { get; }
+        public Sprite Icon { get; }
+        public long Cost { get; }
+        public GameObject Prefab { get; }
+        public int OpeningStart { get; }
+        public int OpeningLength { get; }
+        public bool IsGuildEntrance { get; }
+    }
+    #endregion
+    
     #region Avatars
     // One catalog entry: which sheet a species + class combination uses. Empty species or class = any.
     [Serializable]

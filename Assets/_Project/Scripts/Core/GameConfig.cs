@@ -56,6 +56,7 @@ namespace WanderersGuild
         [SerializeField] private InteractionSettings interaction = new();
         [SerializeField] private FacilitySettings facilities = new();
         [SerializeField] private BuildModeSettings buildMode = new();
+        [SerializeField] private BuildSettings build = new();
         [SerializeField] private EquipmentSettings equipment = new();
         [SerializeField] private TavernSettings tavern = new();
         [SerializeField] private AlchemySettings alchemy = new();
@@ -121,6 +122,7 @@ namespace WanderersGuild
         public InteractionSettings Interaction => interaction;
         public FacilitySettings Facilities => facilities;
         public BuildModeSettings BuildMode => buildMode;
+        public BuildSettings Build => build;
         public EquipmentSettings Equipment => equipment;
         public TavernSettings Tavern => tavern;
         public AlchemySettings Alchemy => alchemy;
@@ -1847,6 +1849,37 @@ namespace WanderersGuild
         public float RotationSnapPenalty => rotationSnapPenalty;
         public float FloorHeight => floorHeight;
         public Vector2 CursorLabelOffset => cursorLabelOffset;
+    }
+    #endregion
+    
+    #region Build
+    [Serializable]
+    public class BuildSettings
+    {
+        [Tooltip("Hand-made room part assets until the Build Studio exists (walls, doors, the guild door).")]
+        [SerializeField] private RoomPartDatabase roomParts;
+
+        [Tooltip("Id of the plain wall that fills the guild door's old place when the guild door is moved.")]
+        [SerializeField] private string plainWallId = "part_wall";
+
+        [Tooltip("Cells the guild may build on (x, y = min corner). Width and height should be multiples of Module Cells.")]
+        [SerializeField] private RectInt area = new(-60, -60, 120, 120);
+
+        [Tooltip("Cells along one wall model — walls, doors and the guild door are all this long. Must match the models.")]
+        [SerializeField, Min(1)] private int moduleCells = 4;
+
+        [Tooltip("Share of what was paid for a room part that comes back when it's removed or replaced.")]
+        [SerializeField, Range(0f, 1f)] private float roomPartRefund = 1f;
+
+        [Tooltip("Share of what was paid for a work station, furniture, decoration or light that comes back when it's removed.")]
+        [SerializeField, Range(0f, 1f)] private float itemRefund = 0.5f;
+
+        public RoomPartDatabase RoomParts => roomParts;
+        public string PlainWallId => plainWallId;
+        public RectInt Area => area;
+        public int ModuleCells => Mathf.Max(1, moduleCells);
+        public float RoomPartRefund => roomPartRefund;
+        public float ItemRefund => itemRefund;
     }
     #endregion
     

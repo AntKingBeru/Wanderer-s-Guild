@@ -354,6 +354,24 @@ namespace WanderersGuild
     }
     #endregion
     
+    #region Build
+    // Which way a module edge runs from its vertex: X = along +x, Z = along +z (grid y = world z).
+    public enum EdgeAxis
+    {
+        X = 0,
+        Z = 1
+    }
+
+    // What a room can do: Unusable (no door, or not reachable from the guild door), Hallway (reachable, no work station),
+    // Active (reachable, has a work station).
+    public enum RoomState
+    {
+        Unusable = 0,
+        Hallway = 1,
+        Active = 2
+    }
+    #endregion
+    
     #region Facilities
     // Where a placed room is. NOTE: Values are saved.
     public enum FacilityState
