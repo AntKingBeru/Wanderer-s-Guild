@@ -1254,10 +1254,11 @@ namespace WanderersGuild
         [SerializeField] private GuildRank higherRankFrom = GuildRank.B;
 
         [Header("Sign-up")]
-        [Tooltip("Gold per member an adventurer expects, per level.")]
-        [SerializeField, Min(1f)] private float expectedGoldPerLevel = 10f;
-        [Tooltip("Affinity for the category makes an offer look this much bigger (1.25 = accepts 20% less).")]
-        [SerializeField, Min(1f)] private float affinityAcceptFactor = 1.25f;
+        [Tooltip("Gold per member an adventurer expects from a quest, by their rank F → National.")]
+        [SerializeField] private int[] expectedGoldByRank = { 12, 20, 35, 59, 100, 170, 289, 491 };
+        [Tooltip("Affinity for the quest's category makes an offer look bigger: class / species (they add up).")]
+        [SerializeField, Range(0f, 1f)] private float classAffinityAppeal = 0.15f;
+        [SerializeField, Range(0f, 1f)] private float speciesAffinityAppeal = 0.10f;
 
         [Header("Categories")]
         [Tooltip("Per category: the stat that counts most and least in party power, and its base days. The same stat twice = " +
@@ -1276,11 +1277,20 @@ namespace WanderersGuild
         [Tooltip("The shortest a trip can be (in-game hours).")]
         [SerializeField, Range(1, 72)] private int minTripHours = 12;
 
-        [Header("Resolution")]
-        [Tooltip("Difficulty per recommended member, by request rank F → National.")]
-        [SerializeField] private float[] difficultyPerMemberByRank = { 4.5f, 8.5f, 15f, 26f, 38f, 54f, 72f, 95f };
-        [Tooltip("A member with affinity for the category counts this much more (0.2 = +20%). Replaced by a chance bonus in 1d.")]
-        [SerializeField, Min(0f)] private float affinityPowerBonus = 0.2f;
+        [Header("Difficulty")]
+        [Tooltip("Par level per quest rank F → National: an adventurer of this level wearing a typical set of the rank's gear has " +
+                 "Chance At Even against one member's share. F is low so a new guild's first adventurers can succeed.")]
+        [SerializeField] private int[] parLevelByRank = { 3, 32, 47, 62, 75, 85, 94, 99 };
+        [Tooltip("Stat points an adventurer gains per level on average (species boost + class growth, 3 + 3).")]
+        [SerializeField, Min(1f)] private float pointsPerLevel = 6f;
+        [Tooltip("A typical set of gear, in items at the rank's stat budget (weapon and armor, plus an off-hand or the extra of a " +
+                 "two-handed weapon).")]
+        [SerializeField, Range(0f, 4f)] private float typicalGearItems = 2.75f;
+
+        [Header("Affinity")]
+        [Tooltip("Success chance per member with affinity for the quest's category — species / class. The party gets the average.")]
+        [SerializeField, Range(0f, 0.5f)] private float speciesAffinityChance = 0.05f;
+        [SerializeField, Range(0f, 0.5f)] private float classAffinityChance = 0.075f;
         [Tooltip("Success chance when party power equals difficulty, and how much it moves per 1.0 of power ÷ difficulty.")]
         [SerializeField, Range(0f, 1f)] private float chanceAtEven = 0.7f;
         [SerializeField, Min(0f)] private float chancePerRatio = 0.7f;
@@ -1302,25 +1312,32 @@ namespace WanderersGuild
         public int MaxRewardShare => Mathf.Max(minRewardShare, maxRewardShare);
         public int RewardShareStep => rewardShareStep;
         public int DefaultRewardShare => SnapShare(defaultRewardShare);
-        public float ExpectedGoldPerLevel => expectedGoldPerLevel;
-        public float AffinityAcceptFactor => affinityAcceptFactor;
         public float PreferredWeight => preferredWeight;
         public float NotPreferredWeight => notPreferredWeight;
         public float TripBaseShare => tripBaseShare;
         public float TripChanceShare => tripChanceShare;
         public float TripVariation => tripVariation;
         public long MinTripMinutes => (long)minTripHours * GameCalendar.MinutesPerHour;
-        public float AffinityPowerBonus => affinityPowerBonus;
         public float ChanceAtEven => chanceAtEven;
         public float ChancePerRatio => chancePerRatio;
         public float MinChance => Mathf.Min(minChance, maxChance);
         public float MaxChance => Mathf.Max(minChance, maxChance);
         public int SuccessReputation => successReputation;
         public int FailureReputation => failureReputation;
+        public float ClassAffinityAppeal => classAffinityAppeal;
+        public float SpeciesAffinityAppeal => speciesAffinityAppeal;
+        public float PointsPerLevel => pointsPerLevel;
+        public float TypicalGearItems => typicalGearItems;
+        public float SpeciesAffinityChance => speciesAffinityChance;
+        public float ClassAffinityChance => classAffinityChance;
 
         // Open board slots at this guild rank: base + per rank above F, at most BoardSlots.
         public int OpenSlots(GuildRank guildRank) =>
             Mathf.Clamp(baseOpenSlots + (int)guildRank * slotsPerRank, 1, Mathf.Max(1, boardSlots));
+        
+        // The rank's par level (at least 1) and expected gold per member (at least 1, so appeal never divides by 0).
+        public int ParLevel(GuildRank rank) => Mathf.Max(1, ByIndex(parLevelByRank, (int)rank, 1));
+        public float ExpectedGold(GuildRank rank) => Mathf.Max(1, ByIndex(expectedGoldByRank, (int)rank, 12));
 
         public bool TryGetUnlockRank(int slotIndex, out GuildRank rank)
         {
@@ -1357,8 +1374,7 @@ namespace WanderersGuild
             var limits = questRank >= higherRankFrom ? higherRankPartySize : lowerRankPartySize;
             return new Vector2Int(Mathf.Max(1, limits.x), Mathf.Max(Mathf.Max(1, limits.x), limits.y));
         }
-
-        public float DifficultyPerMember(GuildRank rank) => ByIndex(difficultyPerMemberByRank, (int)rank, 10f);
+        
         public long Experience(GuildRank rank) => ByIndex(experienceByRank, (int)rank, 150L);
         public long RankPoints(GuildRank rank) => ByIndex(rankPointsByRank, (int)rank, 10L);
 

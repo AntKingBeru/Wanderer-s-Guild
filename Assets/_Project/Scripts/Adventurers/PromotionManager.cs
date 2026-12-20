@@ -50,7 +50,7 @@ namespace WanderersGuild
         public float ExamChance(Adventurer adventurer)
         {
             var target = adventurer.Rank < GuildRank.National ? adventurer.Rank + 1 : GuildRank.National;
-            return PromotionRules.PromotionExamChance(adventurer, target, GameConfig.Instance.Quests, _settings);
+            return PromotionRules.PromotionExamChance(adventurer, target, GameConfig.Instance, _settings);
         }
 
         // Days the exam for this target rank takes.
@@ -144,7 +144,7 @@ namespace WanderersGuild
         {
             var target = adventurer.Rank < GuildRank.National ? adventurer.Rank + 1 : GuildRank.National;
             var passed = adventurer.Rank < GuildRank.National &&
-                         Random.value < PromotionRules.PromotionExamChance(adventurer, target, GameConfig.Instance.Quests, _settings);
+                         Random.value < PromotionRules.PromotionExamChance(adventurer, target, GameConfig.Instance, _settings);
 
             if (passed)
             {
