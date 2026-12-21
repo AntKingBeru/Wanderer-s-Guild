@@ -4,6 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using WanderersGuild.EditorTools.Database;
 using UnityEditor;
+using UnityEngine;
 
 namespace WanderersGuild.EditorTools.Studio
 {
@@ -26,12 +27,12 @@ namespace WanderersGuild.EditorTools.Studio
             _equipment.Clear();
             _ids.Clear();
 
-            var folder = RequestStudioConfig.RequestsFolder;
+            var folder = EquipmentStudioConfig.EquipmentFolder;
             if (!AssetDatabase.IsValidFolder(folder))
                 return;
 
             foreach (var guid in AssetDatabase.FindAssets($"t:{nameof(EquipmentData)}", new[] { folder }))
-            {
+            {   
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (Path.GetDirectoryName(path)?.Replace('\\', '/') != folder)
                     continue;
@@ -48,13 +49,13 @@ namespace WanderersGuild.EditorTools.Studio
         }
 
         // Creates or updates {folder}/{id}.asset in place (an existing asset keeps its GUID), then rebuilds the database.
-        public EquipmentData Save(in EquipmentImportRow row)
+        public EquipmentData Save(in EquipmentRecord row)
         {
             var folder = EquipmentStudioConfig.EquipmentFolder;
             ImportAssets.EnsureFolder(folder);
 
             var asset = ImportAssets.LoadOrCreate<EquipmentData>($"{folder}/{row.Id}.asset");
-            asset.ApplyImport(row);
+            asset.ApplyRecord(row);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
 
@@ -89,14 +90,12 @@ namespace WanderersGuild.EditorTools.Studio
 
         private static int Compare(EquipmentData a, EquipmentData b)
         {
-            // [TODO] - think about compare
-            return 0;
-            // var byRank = a..CompareTo(b.RecommendedRank);
-            // if (byRank != 0)
-            //     return byRank;
-            //
-            // var byName = string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase);
-            // return byName != 0 ? byName : string.CompareOrdinal(a.name, b.name);
+            var byRank = a.DisplayName.CompareTo(b.DisplayName);
+            if (byRank != 0)
+                return byRank;
+            
+            var byName = string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase);
+            return byName != 0 ? byName : string.CompareOrdinal(a.DisplayName, b.DisplayName);
         }
     }
 }

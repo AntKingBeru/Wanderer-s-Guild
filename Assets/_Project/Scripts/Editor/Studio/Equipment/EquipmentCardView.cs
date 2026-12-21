@@ -5,19 +5,22 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using WanderersGuild;
 
 namespace WanderersGuild.EditorTools.Studio
 {
     public sealed class EquipmentCardView
     {
         private static readonly GuildRank[] Ranks = (GuildRank[])Enum.GetValues(typeof(GuildRank));
-        private static readonly EquipmentSlot[] EquipmentSlots = (EquipmentSlot[])Enum.GetValues(typeof(EquipmentSlot));
+        private static readonly EquipmentType[] Types = (EquipmentType[])Enum.GetValues(typeof(EquipmentType));
         
         private readonly CardScaler _scaler = new();
         private readonly EquipmentCardLayout _layout;
         private readonly Action _onChanged;
         private readonly List<EditableTint> _tints = new();
         private EquipmentDraft _draft;
+        private EquipmentSettings settings = new();
+        private int totalBudget = 0;
 
         public VisualElement Root => _layout.Root;
 
@@ -26,9 +29,31 @@ namespace WanderersGuild.EditorTools.Studio
             _onChanged = onChanged;
             _layout = new EquipmentCardLayout(_scaler);
 
-            _layout.UnlockRank.SetChoices(Labels(Ranks, RankLabel));
-            _layout.Slot.SetChoices(Labels(EquipmentSlots, EquipmentSlotLabel));
+            _layout.Rank.SetChoices(Labels(Ranks, RankLabel));
+            _layout.Type.SetChoices(Labels(Types, TypeLabel));
+
+            totalBudget = settings.StatBudget(GuildRank.F, false);
             
+            _layout.Stats.Changed += growth =>
+            {
+                if (_draft == null)
+                {
+                    Edit(draft => draft.Stats = growth);
+                    return;
+                }
+                
+                // Calculating used budget and checking if I am exceeding budget.
+                // If we exceed the budget, the change won't happen
+                if(growth.Total > totalBudget)
+                {
+                    _layout.Stats.SetValue(_draft.Stats);
+                }
+                else
+                {
+                    Edit(draft => draft.Stats = growth);
+                    _layout.UsedBudget.SetValue(_draft.Stats.Total);
+                }
+            };
             GuardTexts(onRefused);
             ListenToPickers();
             AddTints();
@@ -51,18 +76,15 @@ namespace WanderersGuild.EditorTools.Studio
                 return;
 
             SetText(_layout.Name, _draft.DisplayName);
-            _layout.UnlockRank.SetValue(RankLabel(_draft.UnlockRank));
+            _layout.Rank.SetValue(RankLabel(_draft.Rank));
             _layout.Price.SetValue(_draft.Price);
-            _layout.Slot.SetValue(EquipmentSlotLabel(_draft.Slot));
-            // [TODO] - fix this
-            // _layout.TwoHanded.SetValue(_draft.TwoHanded);
+            _layout.Type.SetValue(TypeLabel(_draft.Type));
             
             RefreshTints();
         }
 
         private void GuardTexts(Action<string> onRefused)
         {
-            // [TODO] Change to 16 chars
             var title = TextLimits.EquipmentName;
             TextLimitGuard.Attach(_layout.Name, CleanName, text => text.Length, title.CharsPerLine,
                 text => Edit(draft => draft.DisplayName = text),
@@ -71,11 +93,48 @@ namespace WanderersGuild.EditorTools.Studio
 
         private void ListenToPickers()
         {
-            _layout.UnlockRank.Field.RegisterValueChangedCallback(_ => PickUnlockRank(_layout.UnlockRank.Field.index));
+            _layout.Rank.Field.RegisterValueChangedCallback(_ =>
+            {
+                PickUnlockRank(_layout.Rank.Field.index);
+                UpdateTotalBudget();
+                _layout.UsedBudget.SetValue(_draft.Stats.Total);
+            });
+            _layout.Type.Field.RegisterValueChangedCallback(_ =>
+            {
+                PickType(_layout.Type.Field.index);
+                if (EquipmentTypeRules.IsTwoHanded(_draft.Type, false)) // For must be two handed, like bow
+                {
+                    ShowTwoHanded(true);
+                    // Always true here no matter what
+                    _layout.TwoHanded.SetEnabled(false); // Cannot be changed
+                    _layout.TwoHanded.SetValueWithoutNotify(true);
+                    _draft.TwoHanded = true;
+                    UpdateTotalBudget(); // affected by twoHanded or not
+                } 
+                else if (EquipmentTypeRules.CanBeTwoHanded(_draft.Type))
+                {
+                    ShowTwoHanded(true);
+                    _layout.TwoHanded.SetEnabled(true);
+                }
+                else
+                {
+                    ShowTwoHanded(false);
+                    // Always false here no matter what
+                    _layout.TwoHanded.SetEnabled(false); // Cannot be changed
+                    _layout.TwoHanded.SetValueWithoutNotify(false);
+                    _draft.TwoHanded = false;
+                    UpdateTotalBudget(); // affected by twoHanded or not
+                }
+            });
             _layout.Price.Field.RegisterValueChangedCallback(evt =>
             {
-                // [TODO] - Add some clamp and validators
                 _draft.Price = evt.newValue;
+            });
+
+            _layout.TwoHanded.RegisterValueChangedCallback(evt =>
+            {
+                _draft.TwoHanded = evt.newValue;
+                UpdateTotalBudget();
             });
         }
 
@@ -86,7 +145,16 @@ namespace WanderersGuild.EditorTools.Studio
             if (_draft == null || index < 0 || index >= Ranks.Length)
                 return;
 
-            _draft.UnlockRank = Ranks[index];
+            _draft.Rank = Ranks[index];
+            Changed();
+        }
+        
+        private void PickType(int index)
+        {
+            if (_draft == null || index < 0 || index >= Types.Length)
+                return;
+
+            _draft.Type = Types[index];
             Changed();
         }
 
@@ -117,9 +185,9 @@ namespace WanderersGuild.EditorTools.Studio
             var clear = Color.clear;
             var fill = EquipmentStudioConfig.DropdownFill;
             _tints.Add(new EditableTint(_layout.Name, _layout.NameInput, clear, () => string.IsNullOrEmpty(_layout.Name.value)));
-            _tints.Add(new EditableTint(_layout.UnlockRank.Field, _layout.UnlockRank.Input, fill));
+            _tints.Add(new EditableTint(_layout.Rank.Field, _layout.Rank.Input, fill));
             _tints.Add(new EditableTint(_layout.Price.Field, _layout.Price.Input, fill));
-            _tints.Add(new EditableTint(_layout.Slot.Field, _layout.Slot.Input, fill));
+            _tints.Add(new EditableTint(_layout.Type.Field, _layout.Type.Input, fill));
             foreach (var number in _layout.Stats.Numbers)
                 _tints.Add(new EditableTint(number.Field, number.Input, fill));
         }
@@ -138,7 +206,8 @@ namespace WanderersGuild.EditorTools.Studio
             text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\t', ' ');
 
         private static string RankLabel(GuildRank rank) => $"Rank {rank}";
-        private static string EquipmentSlotLabel(EquipmentSlot slot) => $"{slot}";
+        
+        private static string TypeLabel(EquipmentType type) => $"{type}";
 
         private static List<string> Labels<T>(T[] values, Func<T, string> label)
         {
@@ -151,6 +220,26 @@ namespace WanderersGuild.EditorTools.Studio
         {
             if (field.value != value)
                 field.SetValueWithoutNotify(value);
+        }
+
+        private void UpdateTotalBudget()
+        {
+            totalBudget = settings.StatBudget(_draft.Rank, _draft.TwoHanded);
+            _layout.MaxBudget.SetValue(totalBudget);
+        }
+
+        private void ShowTwoHanded(bool shouldShow)
+        {
+            if (shouldShow)
+            {
+                _layout.TwoHanded.style.display = DisplayStyle.Flex;
+                _layout.TwoHandedLabel.style.display = DisplayStyle.Flex;
+            }
+            else
+            {
+                _layout.TwoHanded.style.display = DisplayStyle.None;
+                _layout.TwoHandedLabel.style.display = DisplayStyle.None;
+            }
         }
     }
 }

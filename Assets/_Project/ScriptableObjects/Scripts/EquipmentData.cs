@@ -11,12 +11,6 @@ namespace WanderersGuild
         [SerializeField] private string id;
         [SerializeField] private string displayName;
         [SerializeField] private Sprite icon;
-<<<<<<< HEAD
-        [SerializeField] private EquipmentSlot slot;
-        [Tooltip("Class ids that may use it. Empty = any class.")]
-        [SerializeField] private string[] classIds = Array.Empty<string>();
-=======
-
         [Header("Type")]
         [Tooltip("What the item is: decides its slot (armor, weapon, off-hand) and which classes can use it (Class Studio).")]
         [SerializeField] private EquipmentType type;
@@ -29,7 +23,6 @@ namespace WanderersGuild
                  "(GameConfig › Equipment › Stat Budget By Rank).")]
         [SerializeField, FormerlySerializedAs("unlockRank")] private GuildRank rank = GuildRank.F;
         [Tooltip("Stat bonus — no negatives, at most the rank's budget in all.")]
->>>>>>> Lidor/Systems/Build/BuildSystemOverhaul
         [SerializeField] private StatBlock stats;
 
         [Header("Armory")]

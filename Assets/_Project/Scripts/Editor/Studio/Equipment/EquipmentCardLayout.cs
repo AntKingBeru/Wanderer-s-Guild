@@ -13,8 +13,7 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: Separator of stats
         private const string Separator = "|";
         private const int StatDigits = 3;
-
-        // [TODO] - Build layout
+        
         public EquipmentCardLayout(CardScaler scaler)
         {
             var small = TextLimits.SmallFontSize;
@@ -24,7 +23,15 @@ namespace WanderersGuild.EditorTools.Studio
             var card = CardStyle.Card(scaler, CardWidth);
             content.Add(card);
 
-            // [TODO] 16 characters long
+            MaxBudget = new CardNumber(small, 3, scaler);
+            UsedBudget = new CardNumber(small, 3, scaler);
+            List<VisualElement> budgetRow = new();
+            budgetRow.Add(UsedBudget.Field);
+            budgetRow.Add(Label("/", false, small, scaler, true));
+            budgetRow.Add(MaxBudget.Field);
+            card.Add(CardStyle.Line(scaler, budgetRow.ToArray()));
+            
+            
             Name = new TextField();
             NameInput = CardFieldStyle.TextInput(Name, TextLimits.EquipmentName, scaler);
             card.Add(CardStyle.Line(scaler, Name));
@@ -37,17 +44,29 @@ namespace WanderersGuild.EditorTools.Studio
             
             card.Add(CardStyle.Gap(EquipmentStudioConfig.MediumGap, scaler));
             
-            // Slot
-            Slot = new CardDropdown(small, scaler);
-            List<VisualElement> slotRow = new();
-            slotRow.Add(Label("Slot", false, small, scaler, true));
-            slotRow.Add(SeparatorLabel(Separator, small, scaler));
-            slotRow.Add(CardStyle.Line(scaler, Slot.Field));
-            card.Add(CardStyle.Line(scaler, slotRow.ToArray()));
+            Type = new CardDropdown(small, scaler);
+            List<VisualElement> typeRow = new();
+            typeRow.Add(Label("Type", false, small, scaler, true));
+            typeRow.Add(SeparatorLabel(Separator, small, scaler));
+            typeRow.Add(CardStyle.Line(scaler, Type.Field));
+            card.Add(CardStyle.Line(scaler, typeRow.ToArray()));
+            
+            card.Add(CardStyle.Gap(EquipmentStudioConfig.SmallGap, scaler));
+
+            TwoHanded = new Toggle();
+            TwoHandedLabel = Label("Two Handed", false, small, scaler, true);
+            List<VisualElement> twoHandedRow = new();
+            TwoHanded.style.translate = new StyleTranslate(new Translate(-5, 6));
+            TwoHanded.SetEnabled(false);
+            twoHandedRow.Add(TwoHanded);
+            twoHandedRow.Add(TwoHandedLabel);
+            card.Add(CardStyle.Line(scaler, twoHandedRow.ToArray()));
+            
+            card.Add(CardStyle.Gap(EquipmentStudioConfig.SmallGap, scaler));
             
             // Unlock rank
-            UnlockRank = new CardDropdown(small, scaler);
-            card.Add(CardStyle.Line(scaler, UnlockRank.Field));
+            Rank = new CardDropdown(small, scaler);
+            card.Add(CardStyle.Line(scaler, Rank.Field));
             
             card.Add(CardStyle.Gap(EquipmentStudioConfig.SmallGap, scaler));
             
@@ -85,15 +104,18 @@ namespace WanderersGuild.EditorTools.Studio
 
         public VisualElement Root { get; }
         public TextField Name { get; }
-        // public TextField Description { get; }
-        public CardDropdown UnlockRank { get; }
-        public CardNumber Price { get; }
-        public CardDropdown Slot { get; }
-        public CardStatGrid Stats { get; }
-        // public CardNumber ArmoryLevel { get; }
-        // [TODO] - Switch to checkbox
-        public CardNumber TwoHanded { get; }
         public CardPictureBox Icon { get; }
+        public CardDropdown Type { get; }
+        public Toggle TwoHanded { get; }
+        public CardStatGrid Stats { get; }
+        public CardNumber Price { get; }
+        public CardDropdown Rank { get; }
+        public Label TwoHandedLabel { get; }
+        public CardNumber MaxBudget { get; }
+        
+        public CardNumber UsedBudget { get; }
+        
+        
 
         // The text fields' input boxes, which show the edit tints (dropdowns and the number expose their own).
         public VisualElement NameInput { get; }

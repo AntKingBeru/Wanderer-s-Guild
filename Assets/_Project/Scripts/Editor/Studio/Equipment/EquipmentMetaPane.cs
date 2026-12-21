@@ -10,9 +10,7 @@ namespace WanderersGuild.EditorTools.Studio
         private const float Spacing = 4f;
 
         private readonly TextField _id;
-        private readonly IntegerField _duration;
         private readonly Label _nameUsage;
-        private readonly Label _descriptionUsage;
         private readonly HelpBox _configNote;
         private readonly HelpBox _playModeNote;
         private readonly HelpBox _problems;
@@ -47,31 +45,15 @@ namespace WanderersGuild.EditorTools.Studio
                 }
             };
             _id.RegisterValueChangedCallback(evt => Edit(draft => draft.Id = evt.newValue, onEdited));
-
-            _duration = new IntegerField("Duration (days)")
-            {
-                isDelayed = true,
-                tooltip = "In-game days from when the request arrives until it runs out (−2 reputation). It keeps running after " +
-                          "the request is posted as a quest.",
-                style = { width = 210 }
-            };
             
-            Root.Add(Row(_id, _duration));
+            Root.Add(Row(_id));
 
             _nameUsage = new Label();
-            _descriptionUsage = new Label
-            {
-                style =
-                {
-                    marginLeft = 12
-                }
-            };
-            var usage = Row(_nameUsage, _descriptionUsage);
+            
+            var usage = Row(_nameUsage);
             usage.style.marginTop = Spacing;
             Root.Add(usage);
-
-            _configNote = new HelpBox("No GameConfig prefab found — party sizes use the default limits (1–5, or 1–7 from rank B).",
-                                      HelpBoxMessageType.Info);
+            
             _playModeNote = new HelpBox("Saving and deleting are off in Play Mode.", HelpBoxMessageType.Info);
             _problems = new HelpBox(string.Empty, HelpBoxMessageType.Warning);
             _status = new Label
@@ -114,10 +96,8 @@ namespace WanderersGuild.EditorTools.Studio
             _id.SetEnabled(draft.IsNew);
             _id.textEdition.placeholder = draft.IsNew && string.IsNullOrEmpty(draft.Id) ? $"Auto: {savedId}" : string.Empty;
 
-            ShowUsage(_nameUsage, TextLimits.RequestTitle, draft.DisplayName.Trim());
-            ShowUsage(_descriptionUsage, TextLimits.RequestObjective, draft.Description);
-
-            Display(_configNote, !hasConfig);
+            ShowUsage(_nameUsage, TextLimits.EquipmentName, draft.DisplayName.Trim());
+            
             Display(_playModeNote, !canWrite);
             _problems.text = string.Join("\n", problems);
             Display(_problems, problems.Count > 0);

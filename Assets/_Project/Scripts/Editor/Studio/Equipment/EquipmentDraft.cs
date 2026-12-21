@@ -11,30 +11,24 @@ namespace WanderersGuild.EditorTools.Studio
         [SerializeField] private string id = string.Empty;
         [SerializeField] private bool isNew = true;
         [SerializeField] private string displayName = string.Empty;
-        [SerializeField] private string description = string.Empty;
         [SerializeField] private Sprite icon;
-        [SerializeField] private EquipmentSlot slot;
-        [SerializeField] private string[] classIds = Array.Empty<string>();
+        [SerializeField] private EquipmentType type;
+        [SerializeField] private bool twoHanded = false;
         [SerializeField] private StatBlock stats;
         [SerializeField, Min(0)] private int price;
         [SerializeField, Min(0)] private int armoryLevel = 1;
-        [SerializeField] private GuildRank unlockRank = GuildRank.F;
-        [SerializeField] private bool twoHanded = false;
-        [SerializeField, Min(0)] private int stock = 3;
+        [SerializeField] private GuildRank rank = GuildRank.F;
         
         public string Id { get => id; set => id = value ?? string.Empty; }
         public bool IsNew => isNew;
         public string DisplayName { get => displayName; set => displayName = value ?? string.Empty; }
-        public string Description { get => description; set => description = value ?? string.Empty; }
         public Sprite Icon { get => icon; set => icon = value; }
-        public EquipmentSlot Slot { get => slot; set => slot = value; }
-        // [TODO] - what is classIds?
+        public EquipmentType Type { get => type; set => type = value; }
+        public bool TwoHanded { get => twoHanded; set => twoHanded = value; }
         public StatBlock Stats { get => stats; set => stats = value; }
         public int Price { get => price; set => price = value; }
         public int ArmoryLevel { get => armoryLevel; set => armoryLevel = value; }
-        public GuildRank UnlockRank { get => unlockRank; set => unlockRank = value; }
-        public bool TwoHanded { get => twoHanded; set => twoHanded = value; }
-        public int Stock { get => stock; set => stock = value; }
+        public GuildRank Rank { get => rank; set => rank = value; }
         
         public static EquipmentDraft CreateNew() => new();
         
@@ -43,32 +37,26 @@ namespace WanderersGuild.EditorTools.Studio
             id = data.name,
             isNew = false,
             displayName = data.DisplayName ?? string.Empty,
-            description = data.Description ?? string.Empty,
             icon = data.Icon,
-            slot = data.Slot,
-            // [TODO]
-            // classIds = data.ClassIds,
+            type = data.Type,
+            twoHanded = data.TwoHanded,
             stats = data.Stats,
             price = data.Price,
             armoryLevel = data.ArmoryLevel,
-            unlockRank = data.UnlockRank,
-            twoHanded = data.TwoHanded,
-            stock = data.MaxStock
+            Rank = data.Rank,
         };
 
         public EquipmentDraft Clone() => (EquipmentDraft)MemberwiseClone();
         
         public void MarkUnsaved() => isNew = true;
-
-        // [TODO] - Check with lidor wtf? why not just check the id, this is what the id is for
+        
         public bool IsSameAs(EquipmentDraft other) =>
-            other != null && isNew == other.isNew && id == other.id && displayName == other.displayName &&
-            description == other.description && slot == other.slot && stats.Equals(other.stats) &&
-            price == other.price && armoryLevel == other.armoryLevel && unlockRank == other.unlockRank &&
-            twoHanded == other.twoHanded && stock == other.stock;
+            other != null && isNew == other.isNew && id == other.id && displayName == other.displayName && stats.Equals(other.stats) &&
+            price == other.price && armoryLevel == other.armoryLevel && rank == other.Rank &&
+            twoHanded == other.twoHanded;
 
-        public EquipmentImportRow ToRow(string savedId) =>
-            new(savedId, displayName.Trim(), description.TrimEnd(), slot, classIds, stats, price, armoryLevel, unlockRank, twoHanded, stock);
+        public EquipmentRecord ToRow(string savedId) =>
+            new(savedId, displayName.Trim(), icon, type, twoHanded, stats, price, armoryLevel, rank);
 
     }
 }

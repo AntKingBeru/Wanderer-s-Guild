@@ -21,7 +21,6 @@ namespace WanderersGuild.EditorTools.Studio
         
         [NonSerialized] private EquipmentRepository _repository;
         [NonSerialized] private StudioListPane<EquipmentData> _list;
-        // [TODO] - Change to Equipment card view
         [NonSerialized] private EquipmentCardView _card;
         [NonSerialized] private EquipmentMetaPane _meta;
         [NonSerialized] private PreviewZoomControl _zoom;
@@ -42,9 +41,8 @@ namespace WanderersGuild.EditorTools.Studio
             _repository = new EquipmentRepository();
             _repository.Reload();
             
-            // [TODO] - Change list to be correct
-            _list = new StudioListPane<EquipmentData>("equipment", data => RankFormatter.BadgeLabel(data.UnlockRank),
-                data => data.DisplayName, SearchTextOf, data => data.Description, OnPicked,
+            _list = new StudioListPane<EquipmentData>("equipment", data => RankFormatter.BadgeLabel(data.Rank),
+                data => data.DisplayName, SearchTextOf, data => data.DisplayName, OnPicked,
                 OnNew, DeleteAssets, "Matches ID, name, description, category, origin and rank.");
             _card = new EquipmentCardView(OnDraftEdited, status => _meta.SetStatus(status));
             _meta = new EquipmentMetaPane(OnDraftEdited, () => TrySave(), Revert, DeleteOpen);
@@ -125,7 +123,6 @@ namespace WanderersGuild.EditorTools.Studio
         // Zoom (Fit / slider) on the left; the font the card is drawn with on the right.
         private Toolbar BuildToolbar()
         {
-            // [TODO] - fix this
             Toolbar toolbar = new();
             _zoom = new PreviewZoomControl(_card.Root, new Vector2(EquipmentCardLayout.CardWidth, EquipmentCardLayout.CardHeight),
                 fitZoom, zoom, value => _card.SetZoom(value), (fit, manual) =>
@@ -214,8 +211,7 @@ namespace WanderersGuild.EditorTools.Studio
             ShowDraft();
             _meta.SetStatus("Changes reverted.");
         }
-
-        // [TODO] - Check about this
+        
         // What the list's search matches besides the ID (as the old equipment search did).
         private static string SearchTextOf(EquipmentData data) =>
             $"{data.DisplayName}";
