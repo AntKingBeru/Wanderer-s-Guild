@@ -285,10 +285,15 @@ namespace WanderersGuild
         // The success chance with the current (or would-be) members and any potions taken.
         public float SuccessChance(Quest quest) => SuccessChanceWith(quest, quest.PotionChanceBonus);
 
-        // The chance with a given potion bonus (the Applications preview).
-        public float SuccessChanceWith(Quest quest, float potionBonus) =>
-            QuestCalculator.SuccessChance(QuestCalculator.PartyPower(MembersOf(quest), QuestCalculator.ProfileFor(quest.Request, _settings), _settings),
-                                          QuestCalculator.Difficulty(quest.Request, _settings), _settings, potionBonus);
+        // The chance with a given potion bonus (the Applications preview). NOTE: The party's affinity bonus joins the potions as a
+        // flat bonus.
+        public float SuccessChanceWith(Quest quest, float potionBonus)
+        {
+            var members = MembersOf(quest);
+            var bonus = potionBonus + QuestAffinity.ChanceBonus(members, quest.Request.Category, _settings);
+            var power = QuestCalculator.PartyPower(members, QuestCalculator.ProfileFor(quest.Request, _settings), _settings);
+            return QuestCalculator.SuccessChance(power, QuestCalculator.Difficulty(quest.Request, GameConfig.Instance), _settings, bonus);
+        }
 
         // Debug and testing: run the sign-up pass now / resolve every quest in progress now.
         public void RunSignUpsNow() => RunSignUps(Now);
@@ -381,7 +386,7 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestUpdated.Invoke(quest);
         }
 
-                // NOTE: The outcome was rolled at departure; a scripted outcome replaces it. OnQuestOutcome fires after the payout and
+        // NOTE: The outcome was rolled at departure; a scripted outcome replaces it. OnQuestOutcome fires after the payout and
         // before the members are released, so injuries/deaths (InjuryManager) apply and stick. A quest whose members are all gone
         // (dropped on load) counts as a failed attempt without the reputation penalty.
         private void Resolve(Quest quest, bool? forcedSuccess = null)
@@ -395,7 +400,7 @@ namespace WanderersGuild
 
             var profile = QuestCalculator.ProfileFor(quest.Request, _settings);
             var power = QuestCalculator.PartyPower(members, profile, _settings);
-            var difficulty = QuestCalculator.Difficulty(quest.Request, _settings);
+            var difficulty = QuestCalculator.Difficulty(quest.Request, GameConfig.Instance);
             var success = forcedSuccess ?? quest.WillSucceed;
 
             if (success)

@@ -31,7 +31,7 @@ namespace WanderersGuild
                 foreach (var room in FacilityManager.Instance.Rooms)
                 {
                     var effect = room.Data.Effect<ArmoryEffect>();
-                    if (effect != null)
+                    if (effect)
                         tier = Mathf.Max(tier, effect.TierAt(room.Level));
                 }
                 return tier;
@@ -51,11 +51,12 @@ namespace WanderersGuild
         protected override void OnSingletonAwake()
         {
             _settings = GameConfig.Instance.Equipment;
-            if (_settings.Database != null)
+            _stock.Capacity = _settings.UnitsPerItem;
+            if (_settings.Database)
                 _items = _settings.Database.Items;
 
             var data = SaveGameService.HasInstance ? SaveGameService.Instance.LoadedData : null;
-            if (data != null && _settings.Database != null)
+            if (data != null && _settings.Database)
                 _stock.Restore(data.ArmoryStock, _settings.Database.BuildLookup());
         }
 
@@ -163,7 +164,7 @@ namespace WanderersGuild
                 {
                     var budget = (int)(adventurer.Wealth * _settings.SpendFraction);
                     var item = EquipmentRules.BestUpgrade(adventurer, slot, _available, budget, quests);
-                    if (item == null || !adventurer.TrySpendWealth(item.Price))
+                    if (!item || !adventurer.TrySpendWealth(item.Price))
                         continue;
                     if (!_stock.TryTake(item))
                     {
@@ -193,7 +194,7 @@ namespace WanderersGuild
             GameEventsRelay.OnArmoryStockChanged.Invoke();
         }
 
-        // NOTE: On sale = sold in the armory at all (not starter-only), armory tier reached, and the guild's rank reached.
+        // NOTE: On sale = sold in the armory at all (not starter-only), armory tier reached, and the guild has reached the item's rank.
         private void RefreshOnSale()
         {
             _onSale.Clear();
@@ -204,7 +205,7 @@ namespace WanderersGuild
             var rank = GuildManager.HasInstance ? GuildManager.Instance.Rank.Rank : GuildRank.F;
             foreach (var item in _items)
             {
-                if (item != null && item.IsSoldInArmory && item.ArmoryLevel <= tier && item.UnlockRank <= rank)
+                if (item && item.IsSoldInArmory && item.ArmoryLevel <= tier && item.Rank <= rank)
                     _onSale.Add(item);
             }
         }

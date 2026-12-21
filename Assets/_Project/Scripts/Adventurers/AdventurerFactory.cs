@@ -89,13 +89,13 @@ namespace WanderersGuild
             _eligible.Clear();
             foreach (var classData in _baseClasses)
             {
-                if (classData != null && classData.MinRank <= guildRank)
+                if (classData && classData.MinRank <= guildRank)
                     _eligible.Add(classData);
             }
 
             foreach (var classData in _allClasses)
             {
-                if (classData == null || !_predecessorOf.ContainsKey(classData.Id))
+                if (!classData || !_predecessorOf.ContainsKey(classData.Id))
                     continue;
                 if (classData.MinRank <= guildRank && _isUnlocked != null && _isUnlocked(classData.Id))
                     _eligible.Add(classData);
@@ -108,7 +108,7 @@ namespace WanderersGuild
             var wealthRange = _settings.WealthPerLevel;
             var wealth = Random.Range(wealthRange.x, wealthRange.y + 1) * level;
             var experience = _settings.Experience.ThresholdFor(level);
-            var gear = StarterGear.For(classData, _equipment.Values).ToArray();
+            var gear = StarterGear.For(classData, rank, _equipment.Values);
 
             return new Adventurer(id, name, species, classData, experience, rank, wealth, AdventurerStatus.Idle,
                                   nowMinutes, growth, _settings, equipment: gear);

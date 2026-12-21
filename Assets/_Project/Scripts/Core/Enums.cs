@@ -354,6 +354,24 @@ namespace WanderersGuild
     }
     #endregion
     
+    #region Build
+    // Which way a module edge runs from its vertex: X = along +x, Z = along +z (grid y = world z).
+    public enum EdgeAxis
+    {
+        X = 0,
+        Z = 1
+    }
+
+    // What a room can do: Unusable (no door, or not reachable from the guild door), Hallway (reachable, no work station),
+    // Active (reachable, has a work station).
+    public enum RoomState
+    {
+        Unusable = 0,
+        Hallway = 1,
+        Active = 2
+    }
+    #endregion
+    
     #region Facilities
     // Where a placed room is. NOTE: Values are saved.
     public enum FacilityState
@@ -378,6 +396,25 @@ namespace WanderersGuild
         Weapon = 0,
         Offhand = 1,
         Armor = 2
+    }
+    
+    // What an item is: decides its slot and which classes may use it.
+    // NOTE: Saves in assets - append new values, never reorder.
+    public enum EquipmentType
+    {
+        Robes = 0,
+        LightArmor = 1,
+        MediumArmor = 2,
+        HeavyArmor = 3,
+        Sword = 4,
+        Axe = 5,
+        Hammer = 6,
+        Staff = 7,
+        Mace = 8,
+        Bow = 9, // NOTE: Always two-handed.
+        Dagger = 10, // NOTE: Never two-handed.
+        Shield = 11,
+        Talisman = 12
     }
     #endregion
     

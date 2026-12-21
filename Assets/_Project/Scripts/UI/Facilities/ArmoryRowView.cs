@@ -39,13 +39,13 @@ namespace WanderersGuild
             Hide();
         }
 
-        public void Show(EquipmentData item, int units, bool isSelected)
+        public void Show(EquipmentData item, int units, int capacity, bool isSelected)
         {
             Item = item;
             _icon.Set(item.Icon, item.DisplayName);
             _name.Text = item.DisplayName;
             _info.Text = ArmoryFormatter.RowInfo(item);
-            _units.Text = ArmoryFormatter.Units(units, item.MaxStock);
+            _units.Text = ArmoryFormatter.Units(units, capacity);
 
             Button.EnableInClassList(SelectedClass, isSelected);
             Button.EnableInClassList(SoldOutClass, units == 0);

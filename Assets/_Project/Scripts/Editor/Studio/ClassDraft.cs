@@ -1,6 +1,8 @@
-// The class being edited in the Data Studio: name, icon, class sheet, points per level and their spread, rank range, affinities
-// and the class it upgrades from; the record it saves as, and a comparison for unsaved changes.
+// The class being edited in the Data Studio: name, icon, class sheet, points per level and their spread, rank range, affinities,
+// usable item types and the class it upgrades from; the record it saves as, and a comparison for unsaved changes.
 using System;
+using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild.EditorTools.Studio
@@ -21,6 +23,7 @@ namespace WanderersGuild.EditorTools.Studio
         [SerializeField] private QuestCategory affinity = DataStudioConfig.DefaultAffinity;
         [SerializeField] private bool hasSecondAffinity;
         [SerializeField] private QuestCategory secondAffinity;
+        [SerializeField] private EquipmentType[] usableTypes = Array.Empty<EquipmentType>();
         [SerializeField] private string upgradesFromId = string.Empty;
 
         public string Id { get => id; set => id = value ?? string.Empty; }
@@ -41,6 +44,13 @@ namespace WanderersGuild.EditorTools.Studio
         public QuestCategory Affinity { get => affinity; set => affinity = value; }
         public bool HasSecondAffinity => hasSecondAffinity;
         public QuestCategory SecondAffinity => secondAffinity;
+
+        // NOTE: Always replaced, never edited in place — kept distinct and in enum order, so comparing two drafts is a sequence check.
+        public IReadOnlyList<EquipmentType> UsableTypes
+        {
+            get => usableTypes ?? Array.Empty<EquipmentType>();
+            set => usableTypes = Normalize(value);
+        }
 
         // ID of the class it upgrades from (empty = a base class).
         public string UpgradesFromId { get => upgradesFromId; set => upgradesFromId = value ?? string.Empty; }
@@ -74,6 +84,7 @@ namespace WanderersGuild.EditorTools.Studio
                 growth = data.Growth,
                 minRank = data.MinRank,
                 maxRank = data.MaxRank,
+                usableTypes = Normalize(data.UsableTypes),
                 upgradesFromId = data.UpgradesFromId
             };
 
@@ -85,7 +96,13 @@ namespace WanderersGuild.EditorTools.Studio
             return draft;
         }
 
-        public ClassDraft Clone() => (ClassDraft)MemberwiseClone();
+        // NOTE: The type array is copied — MemberwiseClone would share it with the saved state.
+        public ClassDraft Clone()
+        {
+            var copy = (ClassDraft)MemberwiseClone();
+            copy.usableTypes = (EquipmentType[])UsableTypes.ToArray().Clone();
+            return copy;
+        }
 
         public void MarkUnsaved() => isNew = true;
 
@@ -94,10 +111,13 @@ namespace WanderersGuild.EditorTools.Studio
             classSheet == other.classSheet && growthPoints == other.growthPoints && growth.Equals(other.growth) &&
             minRank == other.minRank && maxRank == other.maxRank && affinity == other.affinity &&
             hasSecondAffinity == other.hasSecondAffinity && secondAffinity == other.secondAffinity &&
-            upgradesFromId == other.upgradesFromId;
+            UsableTypes.SequenceEqual(other.UsableTypes) && upgradesFromId == other.upgradesFromId;
 
         public ClassRecord ToRecord(string savedId) =>
             new(savedId, displayName.Trim(), icon, classSheet, growthPoints, growth, minRank, maxRank,
-                hasSecondAffinity ? new[] { affinity, secondAffinity } : new[] { affinity }, upgradesFromId);
+                hasSecondAffinity ? new[] { affinity, secondAffinity } : new[] { affinity }, UsableTypes.ToArray(), upgradesFromId);
+
+        private static EquipmentType[] Normalize(IEnumerable<EquipmentType> types) =>
+            types?.Distinct().OrderBy(type => type).ToArray() ?? Array.Empty<EquipmentType>();
     }
 }

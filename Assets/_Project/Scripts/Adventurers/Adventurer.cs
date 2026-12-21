@@ -33,15 +33,9 @@ namespace WanderersGuild
             ReturningUntilMinutes = System.Math.Max(0L, returningUntilMinutes);
             TrialClassId = trialClassId ?? string.Empty;
             TrialReturnsAtMinutes = System.Math.Max(0L, trialReturnsAtMinutes);
-
-            // NOTE: Each item goes into its own slot; nulls (unknown ids) leave the slot empty.
-            if (equipment == null)
-                return;
-            foreach (var item in equipment)
-            {
-                if (item != null)
-                    Equipment.Set(item.Slot, item);
-            }
+            
+            // NOTE: Gear is listed by slot index (StarterGear, saves); Load keeps the hands rule.
+            Equipment.Load(equipment);
         }
 
         // Unique per guild (saved).
