@@ -1,5 +1,5 @@
 // Works out a layout's rooms: flood fills modules between room parts, marks the outside from the area's border, then
-// finds each room's doors and which rooms the guild door reaches.
+// finds each room's doors and which rooms are reachable (from the guild door, or the home rooms before it exists).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,7 +11,8 @@ namespace WanderersGuild
         private static readonly Vector2Int[] Steps = { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down };
 
         // NOTE: Neither room ids nor states are given here — use RoomMapBuilder, which runs RoomIdMatcher and RoomStates next.
-        public static RoomMap Detect(BuildingLayout layout, BuildGrid grid)
+        // 'homeModules': the starting layout's room anchors (null = none — nothing is reachable until the guild door exists).
+        public static RoomMap Detect(BuildingLayout layout, BuildGrid grid, IReadOnlyList<Vector2Int> homeModules = null)
         {
             if (grid.ModuleCount == 0)
                 return RoomMap.Empty(grid);
@@ -38,7 +39,8 @@ namespace WanderersGuild
                 rooms.Add(new Room(rooms.Count, modules, CellBounds(grid, modules), grid.ModuleCells));
             }
 
-            var map = new RoomMap(grid, owners, rooms);
+            var map = new RoomMap(grid, owners, rooms) { HasGuildDoor = layout.GuildDoor != null };
+            MarkHomes(map, homeModules);
             LinkDoors(layout, map, out var links);
             MarkReachable(map, links);
             return map;
@@ -145,14 +147,31 @@ namespace WanderersGuild
             }
         }
 
+        // NOTE: A home module that's no longer inside a room (walls moved) just marks nothing.
+        private static void MarkHomes(RoomMap map, IReadOnlyList<Vector2Int> homeModules)
+        {
+            if (homeModules == null)
+                return;
+            map.HomeModules = homeModules;
+            foreach (var module in homeModules)
+            {
+                var room = map.RoomOfModule(module);
+                if (room != null)
+                    room.IsHome = true;
+            }
+        }
+
+        // NOTE: Once the guild door exists, reaching starts there only (adventurers walk in through it — a starting room
+        // left unlinked to it becomes unusable). Before that, it starts from every home room.
         private static void MarkReachable(RoomMap map, List<int>[] links)
         {
-            if (map.GuildDoorRoom == null)
-                return;
-
             var queue = new Queue<int>();
-            map.GuildDoorRoom.IsReachable = true;
-            queue.Enqueue(map.GuildDoorRoom.Index);
+            foreach (var room in map.Rooms)
+                if (map.HasGuildDoor ? room == map.GuildDoorRoom : room.IsHome)
+                {
+                    room.IsReachable = true;
+                    queue.Enqueue(room.Index);
+                }
 
             while (queue.Count > 0)
                 foreach (var next in links[queue.Dequeue()])

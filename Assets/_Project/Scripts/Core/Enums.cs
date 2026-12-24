@@ -370,6 +370,15 @@ namespace WanderersGuild
         Hallway = 1,
         Active = 2
     }
+    
+    // How walls between the camera and a room get out of the way: Lower = cut down to a stub, Fade = dithered see-through
+    // Off = always full height
+    public enum WallCutawayMode
+    {
+        Lower = 0,
+        Fade = 1,
+        Off = 3
+    }
     #endregion
     
     #region Facilities

@@ -1,4 +1,5 @@
 // The rooms worked out from one layout: which room (or the outside) every module belongs to.
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,6 +28,13 @@ namespace WanderersGuild
 
         // The room the guild door opens into from the outside; null without a guild door that does.
         public Room GuildDoorRoom { get; internal set; }
+        
+        // Whether the layout has a guild door at all (once it does, rooms are reached from it only).
+        public bool HasGuildDoor { get; internal set; }
+
+        // NOTE: One module per starting room (from the Starting Layout, then the save); the rooms holding them are home rooms,
+        // reachable before the guild door exists. Carried to every rebuild.
+        public IReadOnlyList<Vector2Int> HomeModules { get; internal set; } = Array.Empty<Vector2Int>();
 
         public static RoomMap Empty(BuildGrid grid)
         {

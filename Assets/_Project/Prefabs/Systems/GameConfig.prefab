@@ -783,13 +783,27 @@ MonoBehaviour:
     roomParts: {fileID: 11400000, guid: 7d18c422fc0d43a489ba23e8a4c05b29, type: 2}
     plainWallId: part_wall
     area:
-      x: -60
-      y: -60
-      width: 120
-      height: 120
+      x: -62
+      y: -62
+      width: 124
+      height: 124
     moduleCells: 4
     roomPartRefund: 1
     itemRefund: 0.5
+    startingLayout: {fileID: 11400000, guid: 039acb148233cee4f8469ba1d1522469, type: 2}
+  buildViews:
+    floorPrefab: {fileID: 3480020618267004154, guid: d5ab6df1f36aa634bab84fca3a4956fd, type: 3}
+    pillarPrefab: {fileID: 7858248433220346999, guid: ab0f5e21e833ef94f9f46ca4c41dc8de, type: 3}
+    placeholderMaterial: {fileID: 0}
+    wallHeight: 4
+    wallThickness: 0.375
+    cutawayMode: 0
+    stubHeight: 0.75
+    fadeAmount: 0.75
+    facingThreshold: 0.2
+    cutHeightProperty: _CutHeight
+    fadeProperty: _Fade
+    cameraBoundsPadding: 2
   equipment:
     database: {fileID: 11400000, guid: afa07b08804c5ce4ba94a9871e835a5e, type: 2}
     shoppingHour: 9

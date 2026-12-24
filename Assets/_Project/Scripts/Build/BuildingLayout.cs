@@ -61,6 +61,9 @@ namespace WanderersGuild
             Version++;
             return true;
         }
+        
+        // NOTE: Saves pass their counter so ids of removed parts are never handed out again.
+        public void ReserveIds(int nextId) => _nextId = Mathf.Max(_nextId, nextId);
 
         public void Clear()
         {

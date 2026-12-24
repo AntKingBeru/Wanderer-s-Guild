@@ -37,7 +37,7 @@ namespace WanderersGuild
             if (data.IsGuildEntrance && oldDoor != null)
             {
                 if (!IsPlainWall(plainWall))
-                    return Fail("No plain wall is set to fill the guild door's old place (GameConfig › Building).", out reason);
+                    return Fail("No plain wall is set to fill the guild door's old place (GameConfig › Build).", out reason);
                 change.Remove(oldDoor);
                 change.Add(plainWall, oldDoor.Edge);
             }

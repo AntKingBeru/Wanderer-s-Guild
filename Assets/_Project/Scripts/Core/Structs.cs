@@ -1277,6 +1277,67 @@ namespace WanderersGuild
         public int OpeningLength { get; }
         public bool IsGuildEntrance { get; }
     }
+    
+    // A room part as stored in game.json (part by id)
+    [Serializable]
+    public struct SavedRoomPart
+    {
+        [SerializeField] private int id;
+        [SerializeField] private string partId;
+        [SerializeField] private Vector2Int vertex;
+        [SerializeField] private EdgeAxis axis;
+        [SerializeField] private long paid;
+
+        public SavedRoomPart(int id, string partId, ModuleEdge edge, long paid)
+        {
+            this.id = id;
+            this.partId = partId;
+            vertex = edge.Vertex;
+            axis = edge.Axis;
+            this.paid = paid;
+        }
+
+        public int Id => id;
+        public string PartId => partId;
+        public ModuleEdge Edge => new(vertex, axis);
+        public long Paid => paid;
+    }
+    
+    // One module of a saved room, with the room's id — on load the room holding it gets that id back.
+    [Serializable]
+    public struct SavedRoomAnchor
+    {
+        [SerializeField] private int roomId;
+        [SerializeField] private Vector2Int module;
+
+        public SavedRoomAnchor(int roomId, Vector2Int module)
+        {
+            this.roomId = roomId;
+            this.module = module;
+        }
+
+        public int RoomId => roomId;
+        public Vector2Int Module => module;
+    }
+
+    // One room part of the starting layout (captured from the design scene).
+    [Serializable]
+    public struct LayoutPieceEntry
+    {
+        [SerializeField] private RoomPartData part;
+        [SerializeField] private Vector2Int vertex;
+        [SerializeField] private EdgeAxis axis;
+
+        public LayoutPieceEntry(RoomPartData part, ModuleEdge edge)
+        {
+            this.part = part;
+            vertex = edge.Vertex;
+            axis = edge.Axis;
+        }
+
+        public RoomPartData Part => part;
+        public ModuleEdge Edge => new(vertex, axis);
+    }
     #endregion
     
     #region Avatars

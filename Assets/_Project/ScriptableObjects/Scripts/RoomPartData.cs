@@ -12,9 +12,10 @@ namespace WanderersGuild
         [SerializeField] private Sprite icon;
 
         [Header("Build")]
-        [Tooltip("Gold to place one. Removing or replacing it returns GameConfig › Building › Room Part Refund of what was paid.")]
+        [Tooltip("Gold to place one. Removing or replacing it returns GameConfig › Build › Room Part Refund of what was paid.")]
         [SerializeField] private long cost;
-        [Tooltip("The model: one module long (GameConfig › Building › Module Cells), running along +X from its pivot.")]
+        [Tooltip("The model: one module long (GameConfig › Build › Module Cells), centred on its pivot, running along local X. " +
+                 "The guild door's outside faces local +Z.")]
         [SerializeField] private GameObject prefab;
 
         [Header("Opening")]

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 033dec67298afde42912a858e0c27221, type: 3}
   m_Name: part_wall
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomPartData
-  id: 
-  displayName: 
+  id: roompart_wall
+  displayName: Wall
   icon: {fileID: 0}
   cost: 0
-  prefab: {fileID: 0}
+  prefab: {fileID: 1299332096773507635, guid: 5ad0c656752a6484e88673ff399ce89f, type: 3}
   openingStart: 0
   openingLength: 0
   isGuildEntrance: 0

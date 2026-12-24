@@ -223,6 +223,20 @@ namespace WanderersGuild
         public static readonly UnityEvent<ClassData> OnClassUnlocked = new();
         #endregion
         
+        #region Build
+        // A room part was placed (each part a change adds, after the change). Arg: the part.
+        public static readonly UnityEvent<PlacedRoomPart> OnRoomPartPlaced = new();
+
+        // A room part was removed or replaced (after the change). Arg: the part that went.
+        public static readonly UnityEvent<PlacedRoomPart> OnRoomPartRemoved = new();
+
+        // The rooms were worked out again (after every layout change and on load). Arg: the new map.
+        public static readonly UnityEvent<RoomMap> OnRoomsChanged = new();
+        
+        // The guild door was built for the first time (objectives; adventurers start coming). Arg: the guild door.
+        public static readonly UnityEvent<PlacedRoomPart> OnGuildDoorBuilt = new();
+        #endregion
+
         #region Facilities
         // A room was placed (construction started; the Guild Hall arrives already complete). Arg: the room.
         public static readonly UnityEvent<PlacedFacility> OnFacilityPlaced = new();

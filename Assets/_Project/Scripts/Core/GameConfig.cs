@@ -57,6 +57,7 @@ namespace WanderersGuild
         [SerializeField] private FacilitySettings facilities = new();
         [SerializeField] private BuildModeSettings buildMode = new();
         [SerializeField] private BuildSettings build = new();
+        [SerializeField] private BuildViewSettings buildViews = new();
         [SerializeField] private EquipmentSettings equipment = new();
         [SerializeField] private TavernSettings tavern = new();
         [SerializeField] private AlchemySettings alchemy = new();
@@ -123,6 +124,7 @@ namespace WanderersGuild
         public FacilitySettings Facilities => facilities;
         public BuildModeSettings BuildMode => buildMode;
         public BuildSettings Build => build;
+        public BuildViewSettings BuildViews => buildViews;
         public EquipmentSettings Equipment => equipment;
         public TavernSettings Tavern => tavern;
         public AlchemySettings Alchemy => alchemy;
@@ -1873,6 +1875,9 @@ namespace WanderersGuild
 
         [Tooltip("Share of what was paid for a work station, furniture, decoration or light that comes back when it's removed.")]
         [SerializeField, Range(0f, 1f)] private float itemRefund = 0.5f;
+        
+        [Tooltip("The room parts a new guild starts with (captured from the design scene with a Starting Layout Designer).")]
+        [SerializeField] private StartingLayoutData startingLayout;
 
         public RoomPartDatabase RoomParts => roomParts;
         public string PlainWallId => plainWallId;
@@ -1880,6 +1885,53 @@ namespace WanderersGuild
         public int ModuleCells => Mathf.Max(1, moduleCells);
         public float RoomPartRefund => roomPartRefund;
         public float ItemRefund => itemRefund;
+        public StartingLayoutData StartingLayout => startingLayout;
+    }
+    
+    [Serializable]
+    public class BuildViewSettings
+    {
+        [Tooltip("One floor tile per room module (4×4 cells), pivot at its centre. Empty = a generated placeholder.")]
+        [SerializeField] private GameObject floorPrefab;
+        [Tooltip("One pillar wherever walls of both axes meet (corners, T-junctions), pivot at its bottom centre. Empty = a placeholder.")]
+        [SerializeField] private GameObject pillarPrefab;
+        [Tooltip("Placeholders' material (walls, doors, floors, pillars without a prefab). Empty = Unity's default.")]
+        [SerializeField] private Material placeholderMaterial;
+        [Tooltip("Height of the wall models (placeholders use it too).")]
+        [SerializeField, Min(0.1f)] private float wallHeight = 4f;
+        [Tooltip("Thickness of the wall models (placeholders only).")]
+        [SerializeField, Min(0.05f)] private float wallThickness = 0.375f;
+
+        [Header("Cutaway")]
+        [Tooltip("How walls between the camera and a room get out of the way. Needs the room-part cutaway material (setup).")]
+        [SerializeField] private WallCutawayMode cutawayMode = WallCutawayMode.Lower;
+        [Tooltip("Lower: how much of a cut wall stays standing (world units).")]
+        [SerializeField, Min(0f)] private float stubHeight = 0.75f;
+        [Tooltip("Fade: share of a cut wall's pixels dropped (dithered).")]
+        [SerializeField, Range(0f, 1f)] private float fadeAmount = 0.75f;
+        [Tooltip("Walls nearly parallel to the view (|cos| below this) are never cut — stops flicker while rotating.")]
+        [SerializeField, Range(0f, 0.9f)] private float facingThreshold = 0.2f;
+        [Tooltip("Shader property (world height above which a wall is clipped).")]
+        [SerializeField] private string cutHeightProperty = "_CutHeight";
+        [Tooltip("Shader property (0–1 share of pixels dithered away).")]
+        [SerializeField] private string fadeProperty = "_Fade";
+
+        [Header("Camera")]
+        [Tooltip("Extra space (units) around the building for the camera's bounds.")]
+        [SerializeField, Min(0f)] private float cameraBoundsPadding = 2f;
+
+        public GameObject FloorPrefab => floorPrefab;
+        public GameObject PillarPrefab => pillarPrefab;
+        public Material PlaceholderMaterial => placeholderMaterial;
+        public float WallHeight => wallHeight;
+        public float WallThickness => wallThickness;
+        public WallCutawayMode CutawayMode => cutawayMode;
+        public float StubHeight => stubHeight;
+        public float FadeAmount => fadeAmount;
+        public float FacingThreshold => facingThreshold;
+        public string CutHeightProperty => string.IsNullOrEmpty(cutHeightProperty) ? "_CutHeight" : cutHeightProperty;
+        public string FadeProperty => string.IsNullOrEmpty(fadeProperty) ? "_Fade" : fadeProperty;
+        public float CameraBoundsPadding => cameraBoundsPadding;
     }
     #endregion
     

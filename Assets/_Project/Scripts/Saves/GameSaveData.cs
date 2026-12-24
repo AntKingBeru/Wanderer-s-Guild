@@ -33,6 +33,12 @@ namespace WanderersGuild
 
         [SerializeField] private List<SavedQuest> quests = new();
         [SerializeField] private int nextQuestId = 1;
+        
+        [SerializeField] private List<SavedRoomPart> roomParts = new();
+        [SerializeField] private int nextRoomPartId = 1;
+        [SerializeField] private List<SavedRoomAnchor> roomAnchors = new();
+        [SerializeField] private int nextRoomId = 1;
+        [SerializeField] private List<Vector2Int> homeModules = new();
 
         [SerializeField] private List<SavedFacility> facilities = new();
         [SerializeField] private int nextFacilityId = 1;
@@ -155,6 +161,38 @@ namespace WanderersGuild
             get => nextQuestId;
             set => nextQuestId = Math.Max(1, value);
         }
+        
+        // The building's room parts. Written by BuildManager.
+        public IReadOnlyList<SavedRoomPart> RoomParts => roomParts ?? (IReadOnlyList<SavedRoomPart>)Array.Empty<SavedRoomPart>();
+
+        public void SetRoomParts(IEnumerable<SavedRoomPart> items) =>
+            roomParts = items != null ? new List<SavedRoomPart>(items) : new List<SavedRoomPart>();
+
+        // Next room part id (removed parts' ids are never reused). Written by BuildManager.
+        public int NextRoomPartId
+        {
+            get => nextRoomPartId;
+            set => nextRoomPartId = Math.Max(1, value);
+        }
+
+        // One module per room with its id, so room ids survive a reload. Written by BuildManager.
+        public IReadOnlyList<SavedRoomAnchor> RoomAnchors => roomAnchors ?? (IReadOnlyList<SavedRoomAnchor>)Array.Empty<SavedRoomAnchor>();
+
+        public void SetRoomAnchors(IEnumerable<SavedRoomAnchor> items) =>
+            roomAnchors = items != null ? new List<SavedRoomAnchor>(items) : new List<SavedRoomAnchor>();
+
+        // Next room id. Written by BuildManager.
+        public int NextRoomId
+        {
+            get => nextRoomId;
+            set => nextRoomId = Math.Max(1, value);
+        }
+        
+        // One module per starting room (home rooms, usable before the guild door exists). Written by BuildManager.
+        public IReadOnlyList<Vector2Int> HomeModules => homeModules ?? (IReadOnlyList<Vector2Int>)Array.Empty<Vector2Int>();
+
+        public void SetHomeModules(IEnumerable<Vector2Int> items) =>
+            homeModules = items != null ? new List<Vector2Int>(items) : new List<Vector2Int>();
 
         // The guild's rooms. Written by FacilityManager.
         public IReadOnlyList<SavedFacility> Facilities => facilities ?? (IReadOnlyList<SavedFacility>)Array.Empty<SavedFacility>();

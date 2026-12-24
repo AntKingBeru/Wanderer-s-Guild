@@ -41,9 +41,12 @@ namespace WanderersGuild
         public IReadOnlyList<PlacedRoomPart> Doors => _doors;
         public bool HasDoor => _doors.Count > 0;
 
-        // NOTE: Reachable = the guild door opens into it, or doors lead to it from a room that is. Doors to the outside
-        // other than the guild door don't count.
+        // NOTE: Reachable = the room the guild door opens into (before there's a guild door: a home room), or a room doors
+        // lead to from one that is. Doors to the outside other than the guild door don't count.
         public bool IsReachable { get; internal set; }
+
+        // One of the starting layout's rooms — usable before the guild door exists, even without a door of its own.
+        public bool IsHome { get; internal set; }
 
         public RoomState State { get; internal set; }
 
