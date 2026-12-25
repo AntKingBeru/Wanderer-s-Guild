@@ -1,5 +1,5 @@
 // Editor check of the items (3d): placement rules, moves (carrying what stands on top) and removals, room-part changes
-// around items, Active rooms, saving, starting items, world poses and the cells they block.
+// around items, Active rooms, saving, starting items, world poses, the cells they block, and the item tools' aiming.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
@@ -144,6 +144,7 @@ namespace WanderersGuild.EditorTools.Build
                 "items come back from a save with their places and what was paid");
 
             StartingItemCases(layout, map, table, candle);
+            ToolCases(layout, grid, table, board, candle, locked);
             PoseCases(grid, table, board, candle);
 
             var blocked = new HashSet<Vector2Int>();
@@ -165,6 +166,41 @@ namespace WanderersGuild.EditorTools.Build
             var start = StartingItemsValidator.Validate(entries, layout, map, report);
             Expect(start.Count == 2 && report.Errors.Count == 1 && start.TryGet(2, out var onTable) && onTable.Placement.HostId == 1,
                 $"starting items: a table and its candle pass, a table outside is reported ({report.Errors.Count} errors)");
+        }
+        
+                // The item tools: where the pointer puts an item, which item a click finds, the menu's order and labels.
+        // NOTE: Room A's south wall runs along z −40 (cells z −40 inside, −41 outside); a camera looking south sees its inside.
+        private static void ToolCases(BuildingLayout layout, BuildGrid grid, PlaceableData table, PlaceableData board,
+            PlaceableData candle, PlaceableData locked)
+        {
+            var items = new ItemLayout();
+            var tableItem = items.Add(table, Floor(-36, -36), 10);
+            var boardItem = items.Add(board, Wall(-35, -40, 0), 20);
+            var lookSouth = new Vector2(0f, -1f);
+
+            var aim = ItemTargeter.Target(table, new Vector2(-35f, -35.5f), 0, lookSouth, layout, grid, items);
+            Expect(aim.Surface == ItemSurface.Floor && aim.Origin == V(-36, -36), $"a table centres on the pointer ({aim.Origin})");
+            aim = ItemTargeter.Target(candle, new Vector2(-35.5f, -35.5f), 0, lookSouth, layout, grid, items);
+            Expect(aim.Surface == ItemSurface.OnItem && aim.HostId == tableItem.Id && aim.Origin == V(-36, -36),
+                "a candle aimed at a table goes on its top");
+            aim = ItemTargeter.Target(board, new Vector2(-34.5f, -39.3f), 1, lookSouth, layout, grid, items);
+            Expect(aim.Surface == ItemSurface.Wall && aim.Origin == V(-35, -40) && aim.Rotation == 0,
+                $"a board near the south wall backs onto it, whatever turn was chosen ({aim.Origin}, {aim.Rotation})");
+            aim = ItemTargeter.Target(board, new Vector2(-34.5f, -40.4f), 0, lookSouth, layout, grid, items);
+            Expect(aim.Surface == ItemSurface.Wall && aim.Origin == V(-35, -40) && aim.Rotation == 0,
+                "aiming at the wall's face (the pointer lands behind it) still hangs it on the side the camera sees");
+
+            var candleItem = items.Add(candle, OnItem(-35, -36, tableItem.Id), 3);
+            Expect(ItemPicker.TryAt(items, new Vector2(-34.5f, -35.5f), out var picked) && picked == candleItem,
+                "a click finds what's on top first");
+            Expect(ItemPicker.TryAt(items, new Vector2(-35.5f, -35.5f), out picked) && picked == tableItem, "then the table");
+            Expect(ItemPicker.TryAt(items, new Vector2(-34.5f, -40.5f), out picked) && picked == boardItem,
+                "a board is found from just behind its wall");
+
+            var menu = ItemMenuCatalog.For(new[] { locked, candle, table, board }, PlaceableKind.Decoration);
+            Expect(menu.Count == 1 && menu[0] == locked && !ItemMenuCatalog.IsUnlocked(locked, GuildRank.F) &&
+                   BuildToolLabels.Item(locked, false) == "statue · Rank C" && BuildToolLabels.Item(table, true) == "table · 10g",
+                "the item menu lists one kind, with costs or the rank that unlocks each");
         }
 
         // NOTE: A grid at the origin (cell = world unit). Floor items stand at their cells' center, wall items against the

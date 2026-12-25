@@ -82,6 +82,7 @@ MonoBehaviour:
     buildMode: {fileID: 8375276412662802405, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildRotate: {fileID: 8401335848834111592, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildCancel: {fileID: -8253566798527813827, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
+    buildItems: {fileID: 91048038343162631, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildToolWall: {fileID: 2209920907740819905, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildToolDoor: {fileID: -7595840525618427234, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildToolGuildDoor: {fileID: -2688901449390795515, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}

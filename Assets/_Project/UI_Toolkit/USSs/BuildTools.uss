@@ -1,4 +1,4 @@
-/* Build tools (new build mode) in 320×180 UI pixels: tool bar along the bottom, a label beside the cursor. */
+/* Build tools (new build mode) in 320×180 UI pixels: tool bar along the bottom, item menu above it, a label beside the cursor. */
 .tools-root {
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
@@ -13,7 +13,7 @@
     color: rgb(224, 112, 96);
 }
 
-/* NOTE: 32px tall — hint line, then the four tool buttons sharing the width. */
+/* NOTE: 32px tall — hint line, then the five buttons (four tools + Items) sharing the width. */
 .tools-bar {
     position: absolute;
     left: 0;
@@ -48,4 +48,56 @@
 .tool-button--selected {
     border-color: var(--color-accent);
     background-color: var(--frame-highlight-bg);
+}
+
+/* NOTE: The item menu sits above the bar on the right — 140 × 100 UI pixels: tabs, then a scrolling list of item buttons. */
+.tools-items {
+    position: absolute;
+    right: 0;
+    bottom: 32px;
+    width: 140px;
+    height: 100px;
+    padding: 2px;
+    margin: 0;
+    flex-direction: column;
+    display: none;
+}
+.items-tabs {
+    flex-direction: row;
+    flex-shrink: 0;
+}
+.pixel-button.items-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 12px;
+    margin: 0 1px 2px 0;
+    padding: 0 1px;
+}
+.items-tab--selected {
+    border-color: var(--color-accent);
+    background-color: var(--frame-highlight-bg);
+}
+.items-list {
+    flex-grow: 1;
+}
+.pixel-button.items-entry {
+    height: 12px;
+    margin: 0 0 1px 0;
+    padding: 0 2px;
+    justify-content: center;
+    align-items: flex-start;
+}
+.pixel-button.items-entry:hover {
+    border-color: var(--frame-highlight-border);
+}
+.items-entry--selected {
+    border-color: var(--color-accent);
+    background-color: var(--frame-highlight-bg);
+}
+.items-entry--locked .outlined-text__fill,
+.items-empty .outlined-text__fill {
+    color: var(--color-text-disabled);
+}
+.items-empty {
+    margin: 2px;
 }

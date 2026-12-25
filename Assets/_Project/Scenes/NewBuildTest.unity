@@ -1740,6 +1740,7 @@ MonoBehaviour:
   worldCamera: {fileID: 1751515371}
   worldView: {fileID: 0}
   presenter: {fileID: 1002987530}
+  itemPresenter: {fileID: 1614483985}
   document: {fileID: 954595721}
 --- !u!114 &1002987532
 MonoBehaviour:

@@ -387,7 +387,9 @@ namespace WanderersGuild
         Wall = 1,
         Door = 2,
         GuildDoor = 3,
-        Remove = 4
+        Remove = 4, 
+        PlaceItem = 5,
+        MoveItem = 6
     }
     
     // Where an item type is put: on a room's floor, or hung on the room side of a wall.

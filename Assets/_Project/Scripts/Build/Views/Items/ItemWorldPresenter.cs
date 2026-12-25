@@ -1,5 +1,6 @@
 // Shows the guild's items in the world: spawns their models from ItemManager, keeps them in step with every item change
-// (Observer), and hides wall items on walls the cutaway takes down.
+// (Observer), hides wall items on walls the cutaway takes down, and hides the items the build tools ask it to.
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -13,10 +14,10 @@ namespace WanderersGuild
         [Tooltip("The camera the cutaway follows. Empty = the main camera.")]
         [SerializeField] private Camera viewCamera;
 
+        private readonly HashSet<int> _hidden = new();
         private ItemWorldView _view;
         private ItemCutaway _cutaway;
 
-        // NOTE: The tools hide the model of the item being moved through this.
         public ItemWorldView View => _view;
 
         private void Start()
@@ -48,13 +49,26 @@ namespace WanderersGuild
             GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
         }
 
-        private void LateUpdate()
+        private void LateUpdate() => Repaint();
+
+        // Hides these items' models until the next SetHidden / ClearHidden (the item picked up and what's on it, or the item
+        // the Remove tool points at). Applied at once — no frame with both the model and its ghost.
+        public void SetHidden(IEnumerable<int> itemIds)
         {
-            var view = viewCamera ? viewCamera : Camera.main;
-            if (!view)
+            _hidden.Clear();
+            foreach (var id in itemIds)
+                _hidden.Add(id);
+            _cutaway?.Invalidate();
+            Repaint();
+        }
+
+        public void ClearHidden()
+        {
+            if (_hidden.Count == 0)
                 return;
-            var build = BuildManager.Instance;
-            _cutaway.Update(view.transform.forward, build.Layout, build.Rooms, ItemManager.Instance.Items, _view);
+            _hidden.Clear();
+            _cutaway?.Invalidate();
+            Repaint();
         }
 
         // NOTE: A move raises one event per item carried along — syncing again is a no-op for models already right.
@@ -66,6 +80,17 @@ namespace WanderersGuild
         {
             _view.Sync(ItemManager.Instance.Items);
             _cutaway.Invalidate();
+        }
+
+        private void Repaint()
+        {
+            if (_view == null)
+                return;
+            var view = viewCamera ? viewCamera : Camera.main;
+            if (!view)
+                return;
+            var build = BuildManager.Instance;
+            _cutaway.Update(view.transform.forward, build.Layout, build.Rooms, ItemManager.Instance.Items, _view, _hidden);
         }
     }
 }

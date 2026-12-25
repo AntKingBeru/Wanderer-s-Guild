@@ -261,6 +261,9 @@ namespace WanderersGuild
         [Tooltip("Button — <Mouse>/rightButton (Game map). Deselects the facility being placed.")]
         [SerializeField] private InputActionReference buildCancel;
         
+        [Tooltip("Button — <Keyboard>/i (Game map). Build mode: opens / closes the item menu.")]
+        [SerializeField] private InputActionReference buildItems;
+        
         [Tooltip("Button — <Keyboard>/z (Game map). Build mode: picks the Wall tool (again: puts it down).")]
         [SerializeField] private InputActionReference buildToolWall;
 
@@ -289,6 +292,7 @@ namespace WanderersGuild
         public InputActionReference BuildMode => buildMode;
         public InputActionReference BuildRotate => buildRotate;
         public InputActionReference BuildCancel => buildCancel;
+        public InputActionReference BuildItems => buildItems;
         public InputActionReference BuildToolWall => buildToolWall;
         public InputActionReference BuildToolDoor => buildToolDoor;
         public InputActionReference BuildToolGuildDoor => buildToolGuildDoor;

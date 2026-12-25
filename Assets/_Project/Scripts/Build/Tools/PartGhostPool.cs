@@ -1,5 +1,5 @@
-// Pooled see-through copies of room parts (and a vertex marker) for build previews: each frame's ghosts are placed between
-// Begin and End; the rest of the pool hides.
+// Pooled see-through copies of room parts, items (and a vertex marker) for build previews: each frame's ghosts are placed
+// between Begin and End; the rest of the pool hides.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -47,9 +47,19 @@ namespace WanderersGuild
         public void PlacePart(RoomPartData part, ModuleEdge edge, bool faceFirstSide, Color color)
         {
             var prefab = part ? part.Prefab : null;
-            var key = prefab != null ? prefab : WallPlaceholderKey;
+            var key = prefab ? prefab : WallPlaceholderKey;
             var size = new Vector3(_space.Build.ModuleCells, _views.WallHeight, _views.WallThickness);
             Place(key, prefab, size, _space.EdgeCentre(edge), _space.EdgeRotation(edge, faceFirstSide), color);
+        }
+
+        // A ghost of an item at its pose (ItemPose). Items without a model share boxes of the same shape.
+        // NOTE: Ghosts never carry activity spots or other scripts — Strip removes them before anything wakes.
+        public void PlaceItem(PlaceableData data, ItemSurface surface, Vector3 position, Quaternion rotation, Color color)
+        {
+            var prefab = data ? data.Prefab : null;
+            ItemPlaceholderShape.Get(data, surface, out var size, out var offset);
+            var key = prefab ? prefab : (object)(size, offset);
+            Place(key, prefab, size, position, rotation, color, offset);
         }
 
         // A pillar-sized ghost on a vertex (where a wall drag would start).
@@ -80,7 +90,7 @@ namespace WanderersGuild
         }
 
         private void Place(object key, GameObject prefab, Vector3 placeholderSize, Vector3 position, Quaternion rotation,
-            Color color)
+            Color color, Vector3 placeholderOffset = default)
         {
             if (!_pool.TryGetValue(key, out var list))
                 _pool[key] = list = new List<PieceVisual>();
@@ -88,7 +98,7 @@ namespace WanderersGuild
             _used[key] = index + 1;
 
             if (index >= list.Count)
-                list.Add(Create(prefab, placeholderSize));
+                list.Add(Create(prefab, placeholderSize, placeholderOffset));
 
             var ghost = list[index];
             ghost.Root.transform.SetPositionAndRotation(position, rotation);
@@ -96,11 +106,11 @@ namespace WanderersGuild
             ghost.Root.SetActive(true);
         }
 
-        private PieceVisual Create(GameObject prefab, Vector3 placeholderSize)
+        private PieceVisual Create(GameObject prefab, Vector3 placeholderSize, Vector3 placeholderOffset)
         {
             var copy = prefab
                 ? Object.Instantiate(prefab, _sleeping)
-                : _placeholders.Create("Ghost (placeholder)", placeholderSize, _sleeping);
+                : _placeholders.Create("Ghost (placeholder)", placeholderSize, _sleeping, placeholderOffset);
             Strip(copy);
 
             copy.SetActive(false);

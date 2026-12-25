@@ -12,15 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57031bcad5e408b47b32b92961777405, type: 3}
   m_Name: furniture_placeholder
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.FurnitureData
-  id: 
-  displayName: 
+  id: fur_placeholder
+  displayName: Furniture
   icon: {fileID: 0}
   cost: 0
   unlockRank: 0
-  prefab: {fileID: 0}
+  prefab: {fileID: 919132149155446097, guid: a24e26a9e5b8b544badab2dc56011535, type: 3}
   mount: 0
   footprint: {x: 1, y: 1}
   walkable: 0
   surfaceHeight: 0
-  stations: []
-  rankUpCosts: 
+  stations:
+  - {fileID: 11400000, guid: a5a4b980df4948842b67b4eabe584d6b, type: 2}
+  rankUpCosts: 0000000000000000l

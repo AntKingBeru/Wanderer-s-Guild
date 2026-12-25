@@ -279,6 +279,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "BuildToolItems",
+                    "type": "Button",
+                    "id": "b07f5e8a-0601-4fa7-b5ba-ad7eff73f829",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -598,6 +608,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "BuildToolRemove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "77f1b1de-003d-47aa-ad61-95e48f3a0dc5",
+                    "path": "<Keyboard>/i",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolItems",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

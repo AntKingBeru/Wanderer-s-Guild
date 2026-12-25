@@ -1,4 +1,6 @@
 // Works out where the items on top of a moved item end up: the same spot on its top, turned with it.
+using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -20,6 +22,13 @@ namespace WanderersGuild
                 box = new Vector2Int(box.y, box.x);
             }
             return new ItemPlacement(ItemSurface.OnItem, newHost.min + offset, top.Placement.Rotation + turns, top.Placement.HostId);
+        }
+
+        // The items standing on a host (cleared first).
+        public static void CollectTops(ItemLayout items, int hostId, List<PlacedItem> into)
+        {
+            into.Clear();
+            into.AddRange(items.Items.Where(item => item.Placement.Surface == ItemSurface.OnItem && item.Placement.HostId == hostId));
         }
     }
 }

@@ -1,5 +1,5 @@
-// Hides wall items (and what stands on them) on walls the cutaway takes down — they'd float otherwise — and shows them
-// again once the wall stands.
+// Hides wall items (and what stands on them) on walls the cutaway takes down — they'd float otherwise — and items the
+// build tools hide (picked up, or about to be removed); shows them again once neither applies.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,7 +17,9 @@ namespace WanderersGuild
         // Repaint on the next Update whatever the view (after items or walls change).
         public void Invalidate() => _viewKey = int.MinValue;
 
-        public void Update(Vector3 cameraForward, BuildingLayout layout, RoomMap map, ItemLayout items, ItemWorldView view)
+        // hidden: ids the build tools hide right now (they stay hidden whatever the walls do).
+        public void Update(Vector3 cameraForward, BuildingLayout layout, RoomMap map, ItemLayout items, ItemWorldView view,
+            ICollection<int> hidden)
         {
             var flat = new Vector2(cameraForward.x, cameraForward.z);
             var mode = _settings.CutawayMode;
@@ -28,7 +30,8 @@ namespace WanderersGuild
 
             var cut = mode == WallCutawayMode.Off ? null : CutawayRules.CutEdges(layout, map, flat, _settings.FacingThreshold);
             foreach (var pair in view.Items.Views)
-                pair.Value.SetVisible(cut == null || !IsOnCutWall(pair.Key, items, cut, map.Grid));
+                pair.Value.SetVisible(!hidden.Contains(pair.Key.Id) &&
+                                      (cut == null || !IsOnCutWall(pair.Key, items, cut, map.Grid)));
         }
 
         // NOTE: An item on another item follows its host.

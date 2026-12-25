@@ -1,5 +1,6 @@
-// Build mode for the new build system: B toggles it, the toolbar or hotkeys pick a tool (Wall, Door, Guild Door, Remove),
-// and the current tool gets the pointer every frame. Esc cancels a drag, then backs out; right-click backs out of a tool.
+// Build mode for the new build system: B toggles it, the toolbar or hotkeys pick a tool (Wall, Door, Guild Door, Remove), the
+// item menu (I) picks an item to place, and with no tool in hand a click picks an item up to move. The current tool gets the
+// pointer every frame. Esc cancels a drag, then backs out (a held item goes back), then closes the menu, then leaves.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,6 +18,8 @@ namespace WanderersGuild
         [Tooltip("The game's world view (Game scene). Empty = read the pointer straight from the camera (the build sandbox).")]
         [SerializeField] private WorldViewPresenter worldView;
         [SerializeField] private BuildWorldPresenter presenter;
+        [Tooltip("Shows the items; the item tools hide models through it (a picked-up item, the item about to be removed).")]
+        [SerializeField] private ItemWorldPresenter itemPresenter;
         [Tooltip("The BuildTools UIDocument.")]
         [SerializeField] private UIDocument document;
 
@@ -24,8 +27,13 @@ namespace WanderersGuild
         private readonly List<ScopedActionListener> _listeners = new();
         private InputAction _point, _click;
         private BuildToolbarView _toolbar;
+        private BuildItemMenuView _itemMenu;
         private IWorldPointer _pointer;
         private PartGhostPool _ghosts;
+        private BuildToolContext _context;
+        private ItemPickUp _pickUp;
+        private PlaceItemTool _placeItem;
+        private MoveItemTool _moveItem;
         private IBuildTool _tool;
         private int _escapeFrame = -1;
 
@@ -47,6 +55,8 @@ namespace WanderersGuild
             _listeners.Add(new ScopedActionListener(bindings.BuildToolDoor, _ => Pick(BuildToolKind.Door)));
             _listeners.Add(new ScopedActionListener(bindings.BuildToolGuildDoor, _ => Pick(BuildToolKind.GuildDoor)));
             _listeners.Add(new ScopedActionListener(bindings.BuildToolRemove, _ => Pick(BuildToolKind.Remove)));
+            _listeners.Add(new ScopedActionListener(bindings.BuildItems, _ => ToggleItems()));
+            _listeners.Add(new ScopedActionListener(bindings.BuildRotate, _ => Rotate()));
             _point = Enable(bindings.Point);
             _click = Enable(bindings.WorldClick);
         }
@@ -60,13 +70,16 @@ namespace WanderersGuild
 
         private void Start()
         {
-            _toolbar = BuildToolbarView.Bind(document ? document.rootVisualElement : null, Pick);
-            if (_toolbar == null)
+            var root = document ? document.rootVisualElement : null;
+            _toolbar = BuildToolbarView.Bind(root, Pick, ToggleItems);
+            _itemMenu = BuildItemMenuView.Bind(root, PickItem);
+            if (_toolbar == null || _itemMenu == null)
             {
                 Debug.LogError("[BuildToolController] Missing elements in BuildTools.uxml (or no UIDocument).", this);
                 enabled = false;
                 return;
             }
+            _toolbar.AddBlocker(_itemMenu.Panel);
             _toolbar.Hide();
 
             var floor = Settings.FloorHeight;
@@ -89,11 +102,16 @@ namespace WanderersGuild
                 Enter();
         }
 
-        // NOTE: The tools are made on first entry — the presenter's world view only exists after its Start.
+        // NOTE: The tools are made on first entry — the presenters' world views only exist after their Start.
         public void Enter()
         {
             if (IsActive || _toolbar == null || !BuildManager.HasInstance || !presenter || presenter.View == null)
                 return;
+            if (!ItemManager.HasInstance || !itemPresenter || itemPresenter.View == null)
+            {
+                Debug.LogError("[BuildToolController] Needs an ItemManager and an Item Presenter (ItemWorldPresenter).", this);
+                return;
+            }
 
             if (_tools.Count == 0)
                 CreateTools();
@@ -109,6 +127,7 @@ namespace WanderersGuild
             if (!IsActive)
                 return;
             SetTool(BuildToolKind.None);
+            CloseItems();
             _toolbar.Hide();
             IsActive = false;
             GameEventsRelay.OnBuildModeChanged.Invoke(false);
@@ -121,36 +140,93 @@ namespace WanderersGuild
                 SetTool(tool == CurrentTool ? BuildToolKind.None : tool);
         }
 
+        // Item menu button: the item goes in hand for placing (picking the one in hand puts it down).
+        public void PickItem(PlaceableData item)
+        {
+            if (!IsActive || !item)
+                return;
+            if (CurrentTool == BuildToolKind.PlaceItem && _placeItem.Item == item)
+            {
+                SetTool(BuildToolKind.None);
+                return;
+            }
+            _placeItem.Item = item;
+            SetTool(BuildToolKind.PlaceItem);
+        }
+
+        public void ToggleItems()
+        {
+            if (!IsActive)
+                return;
+            if (_itemMenu.IsOpen)
+                CloseItems();
+            else
+            {
+                _itemMenu.Open(ItemManager.Instance.Catalog, ItemManager.Instance.GuildRank);
+                _itemMenu.SetSelected(CurrentTool == BuildToolKind.PlaceItem ? _placeItem.Item : null);
+                _toolbar.SetItemsOpen(true);
+            }
+        }
+
         private void LateUpdate()
         {
-            if (!IsActive || _tool == null || _point == null)
+            if (!IsActive || _point == null)
                 return;
 
             var screen = _point.ReadValue<Vector2>();
             var hasPoint = _pointer.TryRead(screen, _toolbar, out var floor, out var panel);
-            var cell = hasPoint ? presenter.View.Space.ToCell(floor) : default;
+            var space = presenter.View.Space;
+            var cell = hasPoint ? space.ToCell(floor) : default;
             var pressed = hasPoint && _click != null && _click.WasPressedThisFrame();
             var released = _click != null && _click.WasReleasedThisFrame();
-            _tool.Tick(new BuildToolInput(hasPoint, cell, panel, pressed, released));
+            var input = new BuildToolInput(hasPoint, cell, panel, pressed, released);
+            _context.ViewDirection = ViewDirection(space);
+
+            if (_tool == null)
+            {
+                var picked = _pickUp.Tick(input);
+                if (picked != null)
+                {
+                    _moveItem.Hold(picked);
+                    SetTool(BuildToolKind.MoveItem);
+                }
+                return;
+            }
+
+            _tool.Tick(input);
+            if (_tool == _moveItem && _moveItem.Done)
+                SetTool(BuildToolKind.None);
         }
 
-        // NOTE: Esc first cancels a drag, then backs out of the tool, then leaves build mode.
+        // NOTE: Esc first cancels a drag, then backs out of the tool (a held item goes back), then closes the item menu,
+        // then leaves build mode.
         private void OnEscape()
         {
             if (!IsActive)
                 return;
             _escapeFrame = Time.frameCount;
-            if (_tool == null)
+            if (_tool != null)
+            {
+                if (!_tool.Cancel())
+                    SetTool(BuildToolKind.None);
+            }
+            else if (_itemMenu.IsOpen)
+                CloseItems();
+            else
                 Exit();
-            else if (!_tool.Cancel())
-                SetTool(BuildToolKind.None);
         }
 
-        // Right-click: out of the tool (a drag in progress is dropped with it).
+        // Right-click: out of the tool (a drag in progress is dropped with it, a held item goes back).
         private void BackOut()
         {
             if (IsActive && _tool != null)
                 SetTool(BuildToolKind.None);
+        }
+
+        private void Rotate()
+        {
+            if (IsActive && _tool is IRotatableTool rotatable)
+                rotatable.Rotate();
         }
 
         private void SetTool(BuildToolKind kind)
@@ -160,19 +236,32 @@ namespace WanderersGuild
             _tool?.Enter();
             _toolbar.SetSelected(CurrentTool);
             _toolbar.SetHint(BuildToolLabels.Hint(CurrentTool));
+            _toolbar.HideCursor();
+            _itemMenu.SetSelected(CurrentTool == BuildToolKind.PlaceItem ? _placeItem.Item : null);
             GameEventsRelay.OnBuildToolChanged.Invoke(CurrentTool);
+        }
+
+        private void CloseItems()
+        {
+            _itemMenu.Close();
+            _toolbar.SetItemsOpen(false);
         }
 
         private void CreateTools()
         {
             var view = presenter.View;
-            _ghosts = new PartGhostPool(transform, view.Space, GameConfig.Instance.BuildViews, Settings.GhostMaterial);
-            var context = new BuildToolContext(new PlanPreview(view, _ghosts, Settings), _toolbar, Settings);
+            var views = GameConfig.Instance.BuildViews;
+            _ghosts = new PartGhostPool(transform, view.Space, views, Settings.GhostMaterial);
+            _context = new BuildToolContext(new PlanPreview(view, _ghosts, Settings),
+                new ItemPreview(_ghosts, itemPresenter, view.Space, views.WallThickness), _toolbar, Settings);
 
-            _tools[BuildToolKind.Wall] = new WallTool(context);
-            _tools[BuildToolKind.Door] = new PlacePartTool(context, BuildToolKind.Door, () => BuildManager.Instance.FindPart(Settings.DoorPartId));
-            _tools[BuildToolKind.GuildDoor] = new PlacePartTool(context, BuildToolKind.GuildDoor, FindGuildDoorPart);
-            _tools[BuildToolKind.Remove] = new RemoveTool(context);
+            _tools[BuildToolKind.Wall] = new WallTool(_context);
+            _tools[BuildToolKind.Door] = new PlacePartTool(_context, BuildToolKind.Door, () => BuildManager.Instance.FindPart(Settings.DoorPartId));
+            _tools[BuildToolKind.GuildDoor] = new PlacePartTool(_context, BuildToolKind.GuildDoor, FindGuildDoorPart);
+            _tools[BuildToolKind.Remove] = new RemoveTool(_context);
+            _tools[BuildToolKind.PlaceItem] = _placeItem = new PlaceItemTool(_context);
+            _tools[BuildToolKind.MoveItem] = _moveItem = new MoveItemTool(_context);
+            _pickUp = new ItemPickUp(_context);
         }
 
         private void RefreshButtons()
@@ -182,6 +271,16 @@ namespace WanderersGuild
             _toolbar.SetButtonText(BuildToolKind.Door, BuildToolLabels.Button("Door", manager.FindPart(Settings.DoorPartId)));
             _toolbar.SetButtonText(BuildToolKind.GuildDoor, BuildToolLabels.Button("Guild Door", FindGuildDoorPart()));
             _toolbar.SetButtonText(BuildToolKind.Remove, "Remove");
+        }
+
+        // The camera's forward in cell space (x, z), flattened — wall items go on the side of a wall it sees.
+        private Vector2 ViewDirection(BuildWorldSpace space)
+        {
+            if (!worldCamera)
+                return Vector2.zero;
+            var origin = space.ToCell(Vector3.zero);
+            var direction = space.ToCell(worldCamera.transform.forward) - origin;
+            return direction.sqrMagnitude > 1e-6f ? direction.normalized : Vector2.zero;
         }
 
         // NOTE: The guild door is whichever room part is marked Guild Entrance (one is expected).
