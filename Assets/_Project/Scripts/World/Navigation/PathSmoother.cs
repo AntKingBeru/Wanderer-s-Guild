@@ -13,7 +13,7 @@ namespace WanderersGuild
 
         // NOTE: Greedy — from each kept point, the farthest point reachable in a straight line is kept next. The last cell is
         // always kept. path excludes the start (the avatar's cell, which may be blocked).
-        public void Smooth(GuildNavGrid grid, NavClearanceMap clearance, Vector2Int start, List<Vector2Int> path)
+        public void Smooth(INavGrid grid, NavClearanceMap clearance, Vector2Int start, List<Vector2Int> path)
         {
             if (path.Count < 2)
                 return;
@@ -38,7 +38,7 @@ namespace WanderersGuild
 
         // NOTE: Samples the line between the two cell centres; every change of cell must be a legal step, and cells in
         // between may not be nearer an edge than the nearer of the two ends (a line between open cells stays in the open).
-        private static bool HasClearLine(GuildNavGrid grid, NavClearanceMap clearance, Vector2Int a, Vector2Int b)
+        private static bool HasClearLine(INavGrid grid, NavClearanceMap clearance, Vector2Int a, Vector2Int b)
         {
             var from = new Vector2(a.x + 0.5f, a.y + 0.5f);
             var to = new Vector2(b.x + 0.5f, b.y + 0.5f);
@@ -62,27 +62,14 @@ namespace WanderersGuild
             return previous == b;
         }
 
-        // NOTE: Same rules as the pathfinder: orthogonal = a grid step into a free cell; diagonal = inside one room with both
-        // side cells free.
-        private static bool CanMove(GuildNavGrid grid, NavClearanceMap clearance, Vector2Int from, Vector2Int to)
+        // NOTE: The pathfinder's own rules (NavSteps), so a smoothed line never goes where a path couldn't.
+        private static bool CanMove(INavGrid grid, NavClearanceMap clearance, Vector2Int from, Vector2Int to)
         {
-            var dx = to.x - from.x;
-            var dy = to.y - from.y;
-            if (clearance.IsBlocked(to))
-                return false;
-
-            if (Mathf.Abs(dx) + Mathf.Abs(dy) == 1)
-                return grid.CanStep(from, to);
-
-            if (Mathf.Abs(dx) != 1 || Mathf.Abs(dy) != 1)
-                return false;
-
-            var room = grid.RoomOf(from);
-            var sideA = new Vector2Int(to.x, from.y);
-            var sideB = new Vector2Int(from.x, to.y);
-            return grid.RoomOf(to) == room &&
-                   grid.RoomOf(sideA) == room && !clearance.IsBlocked(sideA) &&
-                   grid.RoomOf(sideB) == room && !clearance.IsBlocked(sideB);
+            var dx = Mathf.Abs(to.x - from.x);
+            var dy = Mathf.Abs(to.y - from.y);
+            if (dx + dy == 1)
+                return NavSteps.CanMoveStraight(grid, clearance, from, to);
+            return dx == 1 && dy == 1 && NavSteps.CanMoveDiagonal(grid, clearance, from, to);
         }
 
         // NOTE: Ring number near an edge (1 = touching); cells in the open count as "infinitely" clear.

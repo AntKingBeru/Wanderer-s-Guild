@@ -1,5 +1,6 @@
-// Per-cell extras on top of the room grid: cells blocked by furniture, and how near each free cell is to a wall, another room
+// Per-cell extras on top of the nav grid: cells blocked by furniture, and how near each free cell is to a wall, another room
 // or furniture (paths pay extra there, so avatars keep to the middle of rooms).
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -30,7 +31,7 @@ namespace WanderersGuild
             _distance.TryGetValue(cell, out var distance) && distance <= _costs.Length ? _costs[distance - 1] : 0f;
 
         // NOTE: Costs are clamped to ≥ 0 — a negative cost would make A*'s heuristic overestimate.
-        public void Rebuild(GuildNavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding,
+        public void Rebuild(INavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding,
                             IReadOnlyList<float> costs)
         {
             _blocked.Clear();
@@ -41,18 +42,18 @@ namespace WanderersGuild
             for (var i = 0; i < _costs.Length; i++)
                 _costs[i] = Mathf.Max(0f, costs[i]);
 
-            if (grid != null)
+            if (grid)
                 MarkBlocked(nav, grid, obstacles, padding);
             if (_costs.Length > 0)
                 MarkRings(nav);
         }
 
         // NOTE: Only walkable cells can be blocked; each obstacle tests the cells under its bounds by their centers.
-        private void MarkBlocked(GuildNavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding)
+        private void MarkBlocked(INavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding)
         {
             foreach (var obstacle in obstacles)
             {
-                if (obstacle == null || !obstacle.isActiveAndEnabled)
+                if (!obstacle || !obstacle.isActiveAndEnabled)
                     continue;
 
                 var rect = obstacle.FloorRect(padding);
@@ -76,7 +77,7 @@ namespace WanderersGuild
 
         // NOTE: Multi-source BFS: free cells touching an edge are ring 1, spreading inward (same room, free cells) up to the
         // number of costed rings.
-        private void MarkRings(GuildNavGrid nav)
+        private void MarkRings(INavGrid nav)
         {
             foreach (var cell in nav.Cells)
             {
@@ -95,24 +96,25 @@ namespace WanderersGuild
 
                 var room = nav.RoomOf(cell);
                 nav.Neighbours(cell, _neighbours);
-                foreach (var next in _neighbours)
+                foreach (var next in _neighbours.Where(next => nav.RoomOf(next) == room && !_blocked.Contains(next) && !_distance.ContainsKey(next)))
                 {
-                    if (nav.RoomOf(next) != room || _blocked.Contains(next) || _distance.ContainsKey(next))
-                        continue;
                     _distance[next] = distance + 1;
                     _frontier.Enqueue(next);
                 }
             }
         }
 
-        // NOTE: Any of the 8 surrounding cells off the grid, in another room (a wall between rooms) or blocked.
-        private bool TouchesEdge(GuildNavGrid nav, Vector2Int cell)
+        // NOTE: Any of the 8 surrounding cells off the grid, in another room (a wall between rooms) or blocked — or a straight
+        // neighbor a wall stands between, though it's the same room (a wall end, a partition with a gap, a wall outside).
+        private bool TouchesEdge(INavGrid nav, Vector2Int cell)
         {
             var room = nav.RoomOf(cell);
             foreach (var offset in Around)
             {
                 var next = cell + offset;
                 if (nav.RoomOf(next) != room || _blocked.Contains(next))
+                    return true;
+                if ((offset.x == 0 || offset.y == 0) && !nav.CanStep(cell, next))
                     return true;
             }
             return false;

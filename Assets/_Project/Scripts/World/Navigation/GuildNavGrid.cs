@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace WanderersGuild
 {
-    public sealed class GuildNavGrid
+    // NOTE: The old INavGrid strategy — removed with the facility system at the switch-over
+    public sealed class GuildNavGrid : INavGrid
     {
         private static readonly Vector2Int[] Directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 

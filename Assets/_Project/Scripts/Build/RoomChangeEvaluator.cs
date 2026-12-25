@@ -51,7 +51,7 @@ namespace WanderersGuild
             if (preview.GuildDoor != null && after.GuildDoorRoom == null)
                 return RoomPartPlan.Refused("The guild door must lead from a room to the outside.", baseVersion, cost, change);
 
-            var roomChange = new RoomChange(current, after, change);
+            var roomChange = new RoomChange(current, after, change, preview);
             foreach (var reason in _validators.Select(validator => validator.Check(roomChange)).Where(reason => !string.IsNullOrEmpty(reason)))
                 return RoomPartPlan.Refused(reason, baseVersion, cost, change);
 

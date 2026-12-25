@@ -1975,6 +1975,9 @@ namespace WanderersGuild
         [SerializeField] private Vector2 cursorLabelOffset = new(6f, -6f);
         [Tooltip("Remove: how close to a part the pointer must be (modules; 0.3 ≈ 1.2 cells).")]
         [SerializeField, Range(0.05f, 0.5f)] private float removePickDistance = 0.3f;
+        
+        [Tooltip("Build mode's tint over the guild door's kept-clear lane.")]
+        [SerializeField] private Color doorLaneColor = new(1f, 0.3f, 0.25f, 0.18f);
 
         public string DoorPartId => doorPartId;
         public Material GhostMaterial => ghostMaterial;
@@ -1984,6 +1987,7 @@ namespace WanderersGuild
         public float FloorHeight => floorHeight;
         public Vector2 CursorLabelOffset => cursorLabelOffset;
         public float RemovePickDistance => removePickDistance;
+        public Color DoorLaneColor => doorLaneColor;
     }
     #endregion
     

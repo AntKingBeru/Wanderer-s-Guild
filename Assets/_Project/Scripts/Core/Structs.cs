@@ -1237,19 +1237,65 @@ namespace WanderersGuild
         public static BuildCheck No(string reason, long netCost = 0) => new(false, netCost, reason ?? string.Empty);
     }
 
-    // What a room change validator sees: the rooms before and after a planned change, and the change itself.
+    // What a room change validator sees: the rooms before and after a planned change, the change itself, and the layout
+    // after it.
     public readonly struct RoomChange
     {
-        public RoomChange(RoomMap before, RoomMap after, LayoutChange change)
+        public RoomChange(RoomMap before, RoomMap after, LayoutChange change, BuildingLayout layout)
         {
             Before = before;
             After = after;
             Change = change;
+            Layout = layout;
         }
 
         public RoomMap Before { get; }
         public RoomMap After { get; }
         public LayoutChange Change { get; }
+
+        // NOTE: The layout as it would be after the change — a preview copy, never change it.
+        public BuildingLayout Layout { get; }
+    }
+
+    // The strip kept clear for the guild door: the module behind it (4 cells in) and every module from its outside straight
+    // to the edge of the grounds. Walls and doors can't cross it; items (3d) can't stand in it.
+    public readonly struct GuildDoorLane
+    {
+        public GuildDoorLane(ModuleEdge door, Vector2Int insideModule, Vector2Int outward, Vector2Int endModule,
+            RectInt cells, Vector2Int insideCell, Vector2Int arrivalCell)
+        {
+            Door = door;
+            InsideModule = insideModule;
+            Outward = outward;
+            EndModule = endModule;
+            Cells = cells;
+            InsideCell = insideCell;
+            ArrivalCell = arrivalCell;
+        }
+
+        public ModuleEdge Door { get; }
+
+        // The room's module right behind the guild door.
+        public Vector2Int InsideModule { get; }
+
+        // One module step from inside to outside (a unit vector).
+        public Vector2Int Outward { get; }
+
+        // The lane's last module, on the grounds' edge (InsideModule when the guild door stands on the edge itself).
+        public Vector2Int EndModule { get; }
+
+        // Every cell kept clear.
+        public RectInt Cells { get; }
+
+        // Just inside the guild door, midway along it.
+        public Vector2Int InsideCell { get; }
+
+        // On the grounds' edge in line with the guild door — where adventurers will appear (3f).
+        public Vector2Int ArrivalCell { get; }
+
+        public bool IsValid => Outward != Vector2Int.zero;
+
+        public bool Contains(Vector2Int cell) => IsValid && Cells.Contains(cell);
     }
 
     // Everything a room part asset holds, written in one go (the Build Studio; the build self-test).

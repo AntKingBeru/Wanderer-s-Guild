@@ -45,6 +45,7 @@ namespace WanderersGuild
                 Debug.LogWarning("[BuildManager] GameConfig › Build › Area doesn't split into whole modules; the rest is unused.", this);
 
             Evaluator = new RoomChangeEvaluator(_settings.RoomPartRefund);
+            Evaluator.AddValidator(new GuildDoorLaneRule());
             Restore(SaveGameService.HasInstance ? SaveGameService.Instance.LoadedData : null);
         }
 

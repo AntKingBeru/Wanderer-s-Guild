@@ -293,6 +293,11 @@ namespace WanderersGuild
         public static readonly UnityEvent<int> OnAdventurerCardRequested = new();
         #endregion
         
+        #region Navigation
+        // The avatars' nav grid was rebuilt after the rooms changed (avatars re-check their routes — 3f).
+        public static readonly UnityEvent OnNavigationRebuilt = new();
+        #endregion
+        
         #region Risks
         // A quest was rolled (before its members are released). Args: quest, members, success, party power ÷ difficulty.
         public static readonly UnityEvent<Quest, List<Adventurer>, bool, float> OnQuestOutcome = new();

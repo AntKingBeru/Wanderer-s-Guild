@@ -42,7 +42,7 @@ namespace WanderersGuild
         public bool HasDoor => _doors.Count > 0;
 
         // NOTE: Reachable = the room the guild door opens into (before there's a guild door: a home room), or a room doors
-        // lead to from one that is. Doors to the outside other than the guild door don't count.
+        // lead to from one that is — through other rooms or the outside (doors to the outside are routes too).
         public bool IsReachable { get; internal set; }
 
         // One of the starting layout's rooms — usable before the guild door exists, even without a door of its own.

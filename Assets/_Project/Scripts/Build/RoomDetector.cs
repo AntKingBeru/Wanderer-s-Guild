@@ -1,5 +1,6 @@
 // Works out a layout's rooms: flood fills modules between room parts, marks the outside from the area's border, then
 // finds each room's doors and which rooms are reachable (from the guild door, or the home rooms before it exists).
+using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -41,7 +42,7 @@ namespace WanderersGuild
 
             var map = new RoomMap(grid, owners, rooms) { HasGuildDoor = layout.GuildDoor != null };
             MarkHomes(map, homeModules);
-            LinkDoors(layout, map, out var links);
+            var links = LinkDoors(layout, map);
             MarkReachable(map, links);
             return map;
         }
@@ -110,11 +111,13 @@ namespace WanderersGuild
             return new RectInt(min, new Vector2Int(maxX - minX + 1, maxZ - minZ + 1) * grid.ModuleCells);
         }
 
-        // NOTE: Every door joins the walls of the rooms on its sides. Only the guild door joins a room to the outside;
-        // other doors join room to room (links). A door with the same owner on both sides joins nothing.
-        private static void LinkDoors(BuildingLayout layout, RoomMap map, out List<int>[] links)
+        // NOTE: Reaching works on a graph of the rooms (node = room index) plus the outside (node = room count). Every door —
+        // the guild door too — joins the owners on its two sides, so doors to the outside are routes like any other.
+        // A door with the same owner on both sides joins nothing.
+        private static List<int>[] LinkDoors(BuildingLayout layout, RoomMap map)
         {
-            links = new List<int>[map.Rooms.Count];
+            var outsideNode = map.Rooms.Count;
+            var links = new List<int>[outsideNode + 1];
             for (var i = 0; i < links.Length; i++)
                 links[i] = new List<int>();
 
@@ -134,17 +137,15 @@ namespace WanderersGuild
                 if (b != RoomMap.Outside)
                     map.Rooms[b].AddDoor(part);
 
-                if (part.IsGuildEntrance)
-                {
-                    if (map.GuildDoorRoom == null && (a == RoomMap.Outside || b == RoomMap.Outside))
-                        map.GuildDoorRoom = map.Rooms[a == RoomMap.Outside ? b : a];
-                }
-                else if (a != RoomMap.Outside && b != RoomMap.Outside)
-                {
-                    links[a].Add(b);
-                    links[b].Add(a);
-                }
+                if (part.IsGuildEntrance && map.GuildDoorRoom == null && (a == RoomMap.Outside || b == RoomMap.Outside))
+                    map.GuildDoorRoom = map.Rooms[a == RoomMap.Outside ? b : a];
+
+                var nodeA = a == RoomMap.Outside ? outsideNode : a;
+                var nodeB = b == RoomMap.Outside ? outsideNode : b;
+                links[nodeA].Add(nodeB);
+                links[nodeB].Add(nodeA);
             }
+            return links;
         }
 
         // NOTE: A home module that's no longer inside a room (walls moved) just marks nothing.
@@ -162,26 +163,28 @@ namespace WanderersGuild
         }
 
         // NOTE: Once the guild door exists, reaching starts there only (adventurers walk in through it — a starting room
-        // left unlinked to it becomes unusable). Before that, it starts from every home room.
+        // linked to it by no route becomes unusable). Before that, it starts from every home room. Either way it spreads
+        // through doors, the outside included.
         private static void MarkReachable(RoomMap map, List<int>[] links)
         {
+            var reached = new bool[links.Length];
             var queue = new Queue<int>();
             foreach (var room in map.Rooms)
                 if (map.HasGuildDoor ? room == map.GuildDoorRoom : room.IsHome)
                 {
-                    room.IsReachable = true;
+                    reached[room.Index] = true;
                     queue.Enqueue(room.Index);
                 }
 
             while (queue.Count > 0)
-                foreach (var next in links[queue.Dequeue()])
+                foreach (var next in links[queue.Dequeue()].Where(next => !reached[next]))
                 {
-                    var room = map.Rooms[next];
-                    if (room.IsReachable)
-                        continue;
-                    room.IsReachable = true;
+                    reached[next] = true;
                     queue.Enqueue(next);
                 }
+
+            foreach (var room in map.Rooms)
+                room.IsReachable = reached[room.Index];
         }
     }
 }

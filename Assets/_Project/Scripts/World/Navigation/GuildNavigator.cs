@@ -6,11 +6,13 @@ using UnityEngine;
 namespace WanderersGuild
 {
     // NOTE: Facade — AvatarManager and processions ask "is it free / where's a free cell / how do I get there"; the grid,
-    // clearance map, A* and smoother stay behind it.
+    // clearance map, A* and smoother stay behind it. The grid is a strategy (INavGrid): the facility grid until later, then the
+// build system's EdgeNavGrid (GuildNavigationHost).
     public sealed class GuildNavigator
     {
         private readonly Grid _unityGrid;
-        private readonly GuildNavGrid _grid = new();
+        private readonly INavGrid _grid;
+        private readonly GuildNavGrid _facilityGrid; // NOTE: Set only for the old facility grid (until 3f).
         private readonly NavClearanceMap _clearance = new();
         private readonly GridPathfinder _pathfinder = new();
         private readonly PathSmoother _smoother = new();
@@ -20,21 +22,32 @@ namespace WanderersGuild
         private readonly List<Vector2Int> _nextLayer = new();
         private readonly HashSet<Vector2Int> _visited = new();
         private int _obstacleVersion = -1;
-
-        public GuildNavigator(Grid unityGrid) => _unityGrid = unityGrid;
-
-        public GuildNavGrid Grid => _grid;
+        
+        public INavGrid Grid => _grid;
         public NavClearanceMap Clearance => _clearance;
         public int CellCount => _grid.CellCount;
-
         private static NavigationSettings Settings => GameConfig.Instance.Navigation;
 
-        // Rooms changed: rebuild the grid and the furniture/clearance on top of it.
+        // The old facility grid (AvatarManager, until 3f).
+        public GuildNavigator(Grid unityGrid) : this(unityGrid, new GuildNavGrid()) { }
+
+        // Any nav grid; its owner rebuilds it, then calls Refresh.
+        public GuildNavigator(Grid unityGrid, INavGrid grid)
+        {
+            _unityGrid = unityGrid;
+            _grid = grid;
+            _facilityGrid = grid as GuildNavGrid;
+        }
+        
+        // Rooms changed (old facility grid): rebuild the grid and the furniture/clearance on top of it.
         public void Rebuild(IReadOnlyList<PlacedFacility> rooms)
         {
-            _grid.Rebuild(rooms);
+            _facilityGrid?.Rebuild(rooms);
             RebuildObstacles();
         }
+
+        // The grid was rebuilt by its owner (the edge nav grid): redo the furniture blocks and clearance on top of it.
+        public void Refresh() => RebuildObstacles();
 
         // NOTE: Call every frame — furniture appears/disappears a frame after its room's event (deferred Destroy, prefab
         // swaps), so blocks follow the obstacle registry's version. True if it rebuilt.
