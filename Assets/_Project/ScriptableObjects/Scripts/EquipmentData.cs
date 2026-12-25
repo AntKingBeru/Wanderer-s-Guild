@@ -1,7 +1,7 @@
-// One item (imported from the Equipment sheet): slot, classes, stat bonus, price, armory level (0 = starter only), unlock rank, stock.
-using System;
-using System.Collections.Generic;
+// One item (Data Studio › Equipment): name, icon, type (decides its slot and which classes use it), two-handed variant, stat bonus
+// (within its rank's budget), price, armory level (0 = starter only) and rank.
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace WanderersGuild
 {
@@ -10,57 +10,67 @@ namespace WanderersGuild
     {
         [SerializeField] private string id;
         [SerializeField] private string displayName;
-        [SerializeField, TextArea] private string description;
-        [Tooltip("Not set by the importer — assign by hand; reloads keep it.")]
         [SerializeField] private Sprite icon;
+        [Header("Type")]
+        [Tooltip("What the item is: decides its slot (armor, weapon, off-hand) and which classes can use it (Class Studio).")]
+        [SerializeField] private EquipmentType type;
+        [Tooltip("The two-handed variant — Sword, Axe, Hammer, Staff and Mace only. Bows are always two-handed and daggers never, " +
+                 "whatever this says.")]
+        [SerializeField] private bool twoHanded;
 
-        [SerializeField] private EquipmentSlot slot;
-        [Tooltip("Class ids that may use it. Empty = any class.")]
-        [SerializeField] private string[] classIds = Array.Empty<string>();
+        [Header("Power")]
+        [Tooltip("The item's rank: the guild must reach it before the armory sells the item, and it sets the stat budget " +
+                 "(GameConfig › Equipment › Stat Budget By Rank).")]
+        [SerializeField, FormerlySerializedAs("unlockRank")] private GuildRank rank = GuildRank.F;
+        [Tooltip("Stat bonus — no negatives, at most the rank's budget in all.")]
         [SerializeField] private StatBlock stats;
+
+        [Header("Armory")]
         [SerializeField, Min(0)] private int price;
+        // NOTE: Obsolete — removed with the build system overhaul. Until then 0 still marks starter-only gear.
         [Tooltip("Armory stock tier needed to sell it. 0 = never sold (starting gear only).")]
         [SerializeField, Min(0)] private int armoryLevel = 1;
-        [SerializeField] private GuildRank unlockRank = GuildRank.F;
-        [Tooltip("Weapons only: holding it leaves no hand for an offhand.")]
-        [SerializeField] private bool twoHanded;
-        [Tooltip("Units the armory restocks it to each dawn.")]
-        [SerializeField, Min(0)] private int stock = 3;
 
         public string Id => id;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? id : displayName;
-        public string Description => description;
         public Sprite Icon => icon;
-        public EquipmentSlot Slot => slot;
-        public IReadOnlyList<string> ClassIds => classIds ?? Array.Empty<string>();
+        public EquipmentType Type => type;
+
+        // The slot the type belongs in (one-handed weapons may also go in the off-hand — Fits).
+        public EquipmentSlot Slot => EquipmentTypeRules.SlotOf(type);
+
+        // NOTE: Through the type rules — a Bow is always two-handed, a Dagger or an armor never.
+        public bool TwoHanded => EquipmentTypeRules.IsTwoHanded(type, twoHanded);
+        public bool FitsOffhand => EquipmentTypeRules.FitsOffhand(type, TwoHanded);
+
+        public GuildRank Rank => rank;
         public StatBlock Stats => stats;
         public int Price => price;
         public int ArmoryLevel => armoryLevel;
-        public GuildRank UnlockRank => unlockRank;
-        public bool TwoHanded => twoHanded && slot == EquipmentSlot.Weapon;
-        public int MaxStock => stock;
 
-        // False for starter-only gear (ARMORY_LEVEL 0).
+        // False for starter-only gear (armory level 0).
         public bool IsSoldInArmory => armoryLevel >= 1;
 
-        public bool CanBeUsedBy(ClassData classData) =>
-            classIds == null || classIds.Length == 0 || Array.IndexOf(classIds, classData.Id) >= 0;
+        // Whether the item's type lets it go in this slot (the hands rule is AdventurerEquipment.CanHold).
+        public bool Fits(EquipmentSlot slot) => EquipmentTypeRules.Fits(type, TwoHanded, slot);
+
+        // Classes pick the types they use (Class Studio).
+        public bool CanBeUsedBy(ClassData classData) => classData && classData.CanUse(type);
 
 #if UNITY_EDITOR
-        // Editor-only: the sheet importer fills or updates this asset in place. NOTE: The icon is untouched.
-        public void ApplyImport(in EquipmentImportRow row)
+        // Editor-only: the Data Studio writes a saved item in place. NOTE: The two-handed flag is stored as the type rules read it,
+        // and no stat is stored below 0 (the studio's validator checks the budget — EquipmentStatRules).
+        public void ApplyRecord(in EquipmentRecord record)
         {
-            id = row.Id;
-            displayName = row.DisplayName;
-            description = row.Description;
-            slot = row.Slot;
-            classIds = row.ClassIds ?? Array.Empty<string>();
-            stats = row.Stats;
-            price = row.Price;
-            armoryLevel = row.ArmoryLevel;
-            unlockRank = row.UnlockRank;
-            twoHanded = row.TwoHanded;
-            stock = row.Stock;
+            id = record.Id;
+            displayName = record.DisplayName;
+            icon = record.Icon;
+            type = record.Type;
+            twoHanded = EquipmentTypeRules.IsTwoHanded(record.Type, record.TwoHanded);
+            stats = record.Stats.AtLeast(0);
+            price = Mathf.Max(0, record.Price);
+            armoryLevel = Mathf.Max(0, record.ArmoryLevel);
+            rank = record.Rank;
         }
 #endif
     }

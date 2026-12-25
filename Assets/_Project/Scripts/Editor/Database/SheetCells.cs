@@ -39,23 +39,6 @@ namespace WanderersGuild.EditorTools.Database
         // By name, ignoring case (e.g. "National", "gathering"). Unknown names throw instead of silently defaulting.
         public static T EnumValue<T>(CsvRow row, string column) where T : struct, Enum => ParseEnum<T>(Text(row, column), column);
 
-        // "STR,AGI,VIT,INT,FAI,CHA" — six whole numbers (spaces allowed). The old four-number "Str,Agi,Int,Vit" still reads
-        // (Faith and Charm 0) until the Equipment sheet gets the new columns.
-        public static StatBlock Stats(CsvRow row, string column)
-        {
-            var text = Text(row, column);
-            var parts = text.Split(',');
-
-            return parts.Length switch
-            {
-                6 => new StatBlock(Part(0), Part(1), Part(2), Part(3), Part(4), Part(5)),
-                4 => new StatBlock(Part(0), Part(1), Part(3), Part(2), 0, 0), // NOTE: Legacy order Str, Agi, Int, Vit.
-                _ => throw new FormatException($"{column} needs 6 numbers (STR,AGI,VIT,INT,FAI,CHA), got '{text}'")
-            };
-
-            int Part(int index) => ParseWholeNumber(parts[index], column);
-        }
-
         // "6x4" (or "6X4", "6×4") — width × depth, both at least 1.
         public static Vector2Int Size(CsvRow row, string column)
         {

@@ -52,8 +52,8 @@ namespace WanderersGuild
 
         // Pass chance: the solo exam formula against their CURRENT rank (upgrading doesn't raise the rank — they're proving the
         // rank they hold, at their class's cap).
-        public static float TrialChance(Adventurer adventurer, QuestSettings quests) =>
-            PromotionRules.ExamChance(adventurer, adventurer.Rank, quests);
+        public static float TrialChance(Adventurer adventurer, GameConfig config) =>
+            PromotionRules.ExamChance(adventurer, adventurer.Rank, config);
 
         private static GuildRank NextRank(GuildRank rank) => rank >= GuildRank.National ? GuildRank.National : rank + 1;
     }

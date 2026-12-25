@@ -39,15 +39,15 @@ namespace WanderersGuild
             return guildGold < fee ? PromotionCheck.Blocked(target, fee, $"Exam fee {fee:N0}g: not enough gold") : PromotionCheck.Eligible(target, fee);
         }
 
-        // Solo pass chance for a class trial: the full difficulty of one member of the given rank.
+        // Solo pass chance for a class trial: the full difficulty of one member of the given rank (QuestDifficulty).
         // NOTE: Rolled when they return; supper never touches someone away, so the buff they left with is the one that counts.
-        public static float ExamChance(Adventurer adventurer, GuildRank against, QuestSettings quests) =>
-            SoloChance(adventurer, quests.DifficultyPerMember(against), quests);
+        public static float ExamChance(Adventurer adventurer, GuildRank against, GameConfig config) =>
+            SoloChance(adventurer, QuestDifficulty.PerMember(against, config), config.Quests);
 
         // Solo pass chance for a promotion exam: the target rank's per-member difficulty × the exam scale (easier than a quest).
-        public static float PromotionExamChance(Adventurer adventurer, GuildRank target, QuestSettings quests, PromotionSettings settings) =>
-            SoloChance(adventurer, quests.DifficultyPerMember(target) * settings.ExamDifficultyScale, quests);
-
+        public static float PromotionExamChance(Adventurer adventurer, GuildRank target, GameConfig config, PromotionSettings settings) =>
+            SoloChance(adventurer, QuestDifficulty.PerMember(target, config) * settings.ExamDifficultyScale, config.Quests);
+        
         // NOTE: All six stats weighted evenly, × (1 + Well fed) — the quest formula for one member.
         private static float SoloChance(Adventurer adventurer, float difficulty, QuestSettings quests)
         {

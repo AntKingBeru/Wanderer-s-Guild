@@ -142,7 +142,7 @@ namespace WanderersGuild
                 return;
             }
 
-            var passed = Random.value < AdvancementRules.TrialChance(adventurer, GameConfig.Instance.Quests);
+            var passed = Random.value < AdvancementRules.TrialChance(adventurer, GameConfig.Instance);
             if (!passed)
             {
                 adventurer.EndTrial();

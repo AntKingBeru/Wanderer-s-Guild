@@ -623,50 +623,42 @@ MonoBehaviour:
     lowerRankPartySize: {x: 1, y: 5}
     higherRankPartySize: {x: 1, y: 7}
     higherRankFrom: 4
-    expectedGoldPerLevel: 1
-    affinityAcceptFactor: 1.25
+    expectedGoldByRank: 0c00000014000000230000003b00000064000000aa00000021010000eb010000i
+    classAffinityAppeal: 0.15
+    speciesAffinityAppeal: 0.1
     categoryProfiles:
     - category: 0
       preferred: 0
       notPreferred: 5
-      baseDays: 2
     - category: 4
       preferred: 1
       notPreferred: 4
-      baseDays: 3
     - category: 2
       preferred: 2
       notPreferred: 3
-      baseDays: 3
     - category: 2
       preferred: 3
       notPreferred: 2
-      baseDays: 2
     - category: 0
       preferred: 4
       notPreferred: 1
-      baseDays: 1
     - category: 1
       preferred: 5
       notPreferred: 0
-      baseDays: 2
     - category: 3
       preferred: 0
       notPreferred: 5
-      baseDays: 4
     preferredWeight: 1.5
     notPreferredWeight: 0.5
-    ranksPerExtraDay: 2
-    difficultyPerMemberByRank:
-    - 4.5
-    - 8.5
-    - 15
-    - 26
-    - 38
-    - 54
-    - 72
-    - 95
-    affinityPowerBonus: 0.2
+    tripBaseShare: 0.15
+    tripChanceShare: 0.35
+    tripVariation: 0.1
+    minTripHours: 12
+    parLevelByRank: 03000000200000002f0000003e0000004b000000550000005e00000063000000i
+    pointsPerLevel: 6
+    typicalGearItems: 2.75
+    speciesAffinityChance: 0.05
+    classAffinityChance: 0.075
     chanceAtEven: 0.7
     chancePerRatio: 0.7
     minChance: 0.05
@@ -710,14 +702,18 @@ MonoBehaviour:
     - 0.9
     maxArrivalLevelByReputation: 0100000002000000030000000500000008000000i
     wealthPerLevel: {x: 20, y: 60}
+    baseStat: 5
+    levelCapByRank: 19000000280000003700000046000000500000005a0000006300000063000000i
     experience:
-      thresholds: 0000000000000000c800000000000000f401000000000000e8030000000000000807000000000000b80b000000000000f811000000000000c819000000000000f023000000000000d430000000000000l
+      firstLevelXp: 100
+      growth: 1.055
+      maxLevel: 99
   promotion:
     progressRequired: 5
     aboveRankProgress: 2
     sameRankProgress: 1
     oneBelowProgress: 0.5
-    minLevelByRank: 010000000300000006000000030000000600000003000000060000000a000000i
+    examLevelShare: 0.1
     feeByRank: 000000000000000032000000000000006400000000000000c800000000000000900100000000000020030000000000004006000000000000800c000000000000l
     examDaysByRank: 0100000001000000020000000200000003000000030000000400000005000000i
     examDifficultyScale: 0.85
@@ -783,6 +779,17 @@ MonoBehaviour:
     rotationSnapPenalty: 0.5
     floorHeight: 0
     cursorLabelOffset: {x: 6, y: -6}
+  build:
+    roomParts: {fileID: 11400000, guid: 7d18c422fc0d43a489ba23e8a4c05b29, type: 2}
+    plainWallId: part_wall
+    area:
+      x: -60
+      y: -60
+      width: 120
+      height: 120
+    moduleCells: 4
+    roomPartRefund: 1
+    itemRefund: 0.5
   equipment:
     database: {fileID: 11400000, guid: afa07b08804c5ce4ba94a9871e835a5e, type: 2}
     shoppingHour: 9
@@ -790,6 +797,9 @@ MonoBehaviour:
     sellBackFraction: 0.25
     wholesaleFraction: 0.5
     restockFailReputation: -1
+    statBudgetByRank: 0300000005000000080000000c00000010000000150000001b00000022000000i
+    twoHandedBudgetMultiplier: 1.5
+    unitsPerItem: 3
   tavern:
     supperHour: 19
   alchemy:

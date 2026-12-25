@@ -40,14 +40,17 @@ namespace WanderersGuild.EditorTools.Studio
             SheetFrames.Warn(draft.ClassSheet, "class sheet", AvatarFrame.Size, warnings);
             if (draft.IsNew)
                 return warnings;
+            
+            if (draft.UsableTypes.All(type => EquipmentTypeRules.SlotOf(type) != EquipmentSlot.Weapon))
+                warnings.Add("Uses no weapon type yet — its adventurers start without a weapon and never buy one.");
+            if (draft.UsableTypes.All(type => EquipmentTypeRules.SlotOf(type) != EquipmentSlot.Armor))
+                warnings.Add("Uses no armor type yet — its adventurers start without armor and never buy any.");
 
-            foreach (var other in Dependents(draft.Id, classes).Where(other => other.MinRank != draft.MaxRank))
-            {
-                warnings.Add(other.MaxRank > draft.MaxRank
+            warnings.AddRange(Dependents(draft.Id, classes)
+                .Where(other => other.MinRank != draft.MaxRank)
+                .Select(other => other.MaxRank > draft.MaxRank
                     ? $"Saving moves {other.DisplayName} (it upgrades from this class) to start at rank {draft.MaxRank}."
-                    : $"{other.DisplayName} upgrades from this class but tops out at rank {other.MaxRank} — it can't start at " +
-                      $"{draft.MaxRank}; fix its ranks after saving.");
-            }
+                    : $"{other.DisplayName} upgrades from this class but tops out at rank {other.MaxRank} — it can't start at " + $"{draft.MaxRank}; fix its ranks after saving."));
             return warnings;
         }
 

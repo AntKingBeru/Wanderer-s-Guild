@@ -1,51 +1,36 @@
-// A class's starting gear, from the equipment itself: per slot, the starter-only item (Armory level 0) the class can use.
-using System;
-using System.Linq;
+// A class's starting gear, from the equipment itself: per slot, the cheapest starter-only item (armory level 0) of a type the class
+// can use and of the adventurer's rank or lower — returned by slot index, ready for AdventurerEquipment.Load.
 using System.Collections.Generic;
 
 namespace WanderersGuild
 {
-    // NOTE: An item that lists the class by id beats one open to every class; then the cheaper; then the lower id. A two-handed
-    // starter weapon leaves the offhand empty.
+    // NOTE: Only items whose own slot it is (no off-hand weapons to start with); cheaper first, then the lower id. A two-handed
+    // starter weapon leaves the off-hand empty.
     public static class StarterGear
     {
-        private static readonly EquipmentSlot[] Slots = { EquipmentSlot.Weapon, EquipmentSlot.Offhand, EquipmentSlot.Armor };
-
-        public static List<EquipmentData> For(ClassData classData, IEnumerable<EquipmentData> items)
+        public static EquipmentData[] For(ClassData classData, GuildRank rank, IEnumerable<EquipmentData> items)
         {
-            List<EquipmentData> gear = new();
-            if (classData == null || items == null)
+            var gear = new EquipmentData[AdventurerEquipment.SlotCount];
+            if (!classData || items == null)
                 return gear;
 
-            List<EquipmentData> all = new(items);
-            foreach (var slot in Slots)
+            foreach (var item in items)
             {
-                EquipmentData best = null;
-                foreach (var item in all.Where(item => item != null && !item.IsSoldInArmory && item.Slot == slot && item.CanBeUsedBy(classData))
-                             .Where(item => best == null || IsBetter(item, best, classData)))
-                {
-                    best = item;
-                }
+                if (!item || item.IsSoldInArmory || !item.CanBeUsedBy(classData) || !EquipmentRules.RankAllows(rank, item))
+                    continue;
 
-                if (best != null)
-                    gear.Add(best);
+                var index = (int)item.Slot;
+                if (!gear[index] || IsBetter(item, gear[index]))
+                    gear[index] = item;
             }
 
-            if (gear.Exists(item => item.TwoHanded))
-                gear.RemoveAll(item => item.Slot == EquipmentSlot.Offhand);
+            var weapon = gear[(int)EquipmentSlot.Weapon];
+            if (weapon && weapon.TwoHanded)
+                gear[(int)EquipmentSlot.Offhand] = null;
             return gear;
         }
 
-        private static bool IsBetter(EquipmentData item, EquipmentData best, ClassData classData)
-        {
-            var listed = Lists(item, classData);
-            if (listed != Lists(best, classData))
-                return listed;
-            if (item.Price != best.Price)
-                return item.Price < best.Price;
-            return string.CompareOrdinal(item.Id, best.Id) < 0;
-        }
-
-        private static bool Lists(EquipmentData item, ClassData classData) => item.ClassIds.Any(id => string.Equals(id, classData.Id, StringComparison.Ordinal));
+        private static bool IsBetter(EquipmentData item, EquipmentData best) =>
+            item.Price != best.Price ? item.Price < best.Price : string.CompareOrdinal(item.Id, best.Id) < 0;
     }
 }

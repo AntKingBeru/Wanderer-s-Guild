@@ -67,7 +67,7 @@ namespace WanderersGuild
             AddPanelManipulator(new MenuNavigation(_navigationOrder, () => IsInteractable, null));
 
             var classes = GameConfig.Instance.Adventurers.ClassDatabase;
-            if (classes != null)
+            if (classes)
                 _classes = classes.BuildLookup();
 
             GameEventsRelay.OnArmoryStockChanged.AddListener(RefreshIfOpen);
@@ -95,7 +95,7 @@ namespace WanderersGuild
 
         private void Select(EquipmentData item)
         {
-            if (!IsInteractable || item == null)
+            if (!IsInteractable || !item)
                 return;
 
             _selectedId = item.Id;
@@ -134,16 +134,16 @@ namespace WanderersGuild
                 if (i < _sorted.Count)
                 {
                     if (stock != null)
-                        _rows[i].Show(_sorted[i], stock.Units(_sorted[i]), _sorted[i].Id == _selectedId);
+                        _rows[i].Show(_sorted[i], stock.Units(_sorted[i]), stock.Capacity, _sorted[i].Id == _selectedId);
                 }
                 else _rows[i].Hide();
             }
             _listEmpty.style.display = _sorted.Count == 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
-            if (selected != null)
+            if (selected)
             {
                 if (stock != null)
-                    _details.Show(selected, stock.Units(selected), _classes);
+                    _details.Show(selected, stock.Units(selected), stock.Capacity, _classes);
             }
             else _details.ShowEmpty(EmptyMessage);
 
@@ -163,8 +163,8 @@ namespace WanderersGuild
         {
             if (a.Slot != b.Slot)
                 return a.Slot.CompareTo(b.Slot);
-            if (a.ArmoryLevel != b.ArmoryLevel)
-                return a.ArmoryLevel.CompareTo(b.ArmoryLevel);
+            if (a.Rank != b.Rank)
+                return a.Rank.CompareTo(b.Rank);
             return a.Price != b.Price ? a.Price.CompareTo(b.Price) : string.CompareOrdinal(a.Id, b.Id);
         }
 

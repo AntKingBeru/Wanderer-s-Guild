@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e39f348d5382d44bae4aeaefd50250e, type: 3}
+  m_Name: RoomPartDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomPartDatabase
+  parts:
+  - {fileID: 11400000, guid: ba7352717acf2c34b81b067496bc7b92, type: 2}
+  - {fileID: 11400000, guid: 44298f66047faf94582716a3732f133c, type: 2}
+  - {fileID: 11400000, guid: b75eb649735f35c4599f5f8953cfd56c, type: 2}

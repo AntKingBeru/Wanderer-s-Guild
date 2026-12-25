@@ -1,6 +1,7 @@
 // Display strings for the armory screen: title, row info, units, item details (slot, users, stats) and the restocking footer.
-using System.Collections.Generic;
 using System.Text;
+using System.Linq;
+using System.Collections.Generic;
 
 namespace WanderersGuild
 {
@@ -13,23 +14,27 @@ namespace WanderersGuild
 
         public static string Units(int units, int max) => $"{units}/{max}";
 
-        // "Weapon · Two-handed" / "Armor".
-        public static string Slot(EquipmentData item) => item.TwoHanded ? $"{item.Slot} · Two-handed" : item.Slot.ToString();
+        // "Sword · Two-handed", "Dagger · Either hand", "Shield · Off-hand", "Light Armor".
+        public static string Slot(EquipmentData item)
+        {
+            var type = EquipmentTypeLabels.Full(item.Type);
+            if (item.TwoHanded)
+                return $"{type} · Two-handed";
 
-        // "For: Fighter, Archer" or "For: anyone".
+            return item.Slot switch
+            {
+                EquipmentSlot.Weapon => item.FitsOffhand ? $"{type} · Either hand" : type,
+                EquipmentSlot.Offhand => $"{type} · Off-hand",
+                _ => type
+            };
+        }
+
+        // "For: Archer, Fighter" — every class that uses the item's type — or "For: no class yet".
         public static string Users(EquipmentData item, IReadOnlyDictionary<string, ClassData> classes)
         {
-            if (item.ClassIds.Count == 0)
-                return "For: anyone";
-
-            StringBuilder text = new("For: ");
-            for (var i = 0; i < item.ClassIds.Count; i++)
-            {
-                if (i > 0)
-                    text.Append(", ");
-                text.Append(classes.TryGetValue(item.ClassIds[i], out var c) ? c.DisplayName : item.ClassIds[i]);
-            }
-            return text.ToString();
+            var users = classes.Values.Where(item.CanBeUsedBy).Select(data => data.DisplayName)
+                .OrderBy(name => name, System.StringComparer.OrdinalIgnoreCase).ToList();
+            return users.Count == 0 ? "For: no class yet" : $"For: {string.Join(", ", users)}";
         }
 
         // "STR +2  VIT +1" (non-zero bonuses only), or "No stat bonus".

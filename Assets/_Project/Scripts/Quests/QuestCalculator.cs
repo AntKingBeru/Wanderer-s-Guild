@@ -26,45 +26,40 @@ namespace WanderersGuild
 
         public static bool Qualifies(Adventurer adventurer, Quest quest) => adventurer.Rank >= quest.Terms.MinRank;
 
-        // Offered gold per member ÷ the adventurer's expectation (affinity makes the offer look bigger). ≥ 1 = willing.
+        // Offered gold per member ÷ what the adventurer's rank expects (affinity makes the offer look bigger). ≥ 1 = willing.
         public static float Appeal(Adventurer adventurer, Quest quest, QuestSettings settings) =>
             Appeal(adventurer, quest, settings, quest.GoldPerMember);
 
         // The same appeal test at a given gold per member (e.g. after a potion share cut).
         public static float Appeal(Adventurer adventurer, Quest quest, QuestSettings settings, int goldPerMember)
         {
-            var expectation = Mathf.Max(1f, settings.ExpectedGoldPerLevel * adventurer.Level);
-            var offered = goldPerMember * (adventurer.Class.HasAffinity(quest.Request.Category) ? settings.AffinityAcceptFactor : 1f);
-            return offered / expectation;
+            var offered = goldPerMember * QuestAffinity.AppealFactor(adventurer, quest.Request.Category, settings);
+            return offered / settings.ExpectedGold(adventurer.Rank);
         }
 
-        // The stats a request's quest leans on and its base days. NOTE: Every category reads GameConfig › Quests › Category
-        // Profiles for now; Dungeon requests bring their own stats in Session 1b (only this method changes).
+        // The stats a request's quest leans on. NOTE: Every category reads GameConfig › Quests › Category Profiles for now; Dungeon
+        // requests bring their own stats later (only this method changes).
         public static CategoryProfile ProfileFor(RequestData request, QuestSettings settings) => settings.Profile(request.Category);
 
-        // Per-member difficulty of the request's rank × its recommended party size.
-        public static float Difficulty(RequestData request, QuestSettings settings) =>
-            settings.DifficultyPerMember(request.RecommendedRank) * request.RecommendedPartySize;
+        // One member's difficulty for the request's rank (QuestDifficulty) × its recommended party size.
+        public static float Difficulty(RequestData request, GameConfig config) =>
+            QuestDifficulty.PerMember(request.RecommendedRank, config) * request.RecommendedPartySize;
 
         // How well a stat block fits the profile (weighted average; also used to value gear).
         public static float StatScore(StatBlock stats, CategoryProfile profile, QuestSettings settings) =>
             StatScoring.Weighted(stats, profile.Preferred, profile.NotPreferred, settings.PreferredWeight, settings.NotPreferredWeight);
 
-        // NOTE: Weighted stats (incl. gear) × affinity bonus × (1 + Well fed + teamwork + morale). The bonuses add, then
-        // multiply once. (The affinity becomes a chance bonus in 1d.)
-        public static float MemberPower(Adventurer adventurer, CategoryProfile profile, QuestSettings settings)
-        {
-            var power = StatScore(adventurer.Stats, profile, settings);
-            if (adventurer.Class.HasAffinity(profile.Category))
-                power *= 1f + settings.AffinityPowerBonus;
-            return power * (1f + adventurer.WellFedBonus + adventurer.TeamworkBonus + adventurer.MoraleBonus);
-        }
+        // NOTE: Weighted stats (incl. gear) × (1 + Well fed + teamwork + morale) — the bonuses add, then multiply once. Affinity is a
+        // chance bonus (QuestAffinity), not power.
+        public static float MemberPower(Adventurer adventurer, CategoryProfile profile, QuestSettings settings) =>
+            StatScore(adventurer.Stats, profile, settings) *
+            (1f + adventurer.WellFedBonus + adventurer.TeamworkBonus + adventurer.MoraleBonus);
 
         public static float PartyPower(IEnumerable<Adventurer> members, CategoryProfile profile, QuestSettings settings) =>
             members.Sum(member => MemberPower(member, profile, settings));
 
-        // chanceAtEven at power = difficulty, moving chancePerRatio per 1.0 of power ÷ difficulty; plus a flat bonus
-        // (potions) added before clamping.
+        // chanceAtEven at power = difficulty, moving chancePerRatio per 1.0 of power ÷ difficulty; plus a flat bonus (potions +
+        // affinity) added before clamping.
         public static float SuccessChance(float partyPower, float difficulty, QuestSettings settings, float flatBonus = 0f)
         {
             if (difficulty <= 0f)

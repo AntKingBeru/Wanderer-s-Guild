@@ -1,6 +1,5 @@
 // Re-equips an adventurer for a new class: unusable items come off (their sell-back value is returned), then the new class's
-// starter gear fills empty slots (two-handed rules respected).
-using System.Linq;
+// starter gear fills empty slots where it fits (two-handed weapons and off-hand items never share the hands).
 using System.Collections.Generic;
 
 namespace WanderersGuild
@@ -11,42 +10,28 @@ namespace WanderersGuild
 
         /// <returns>Total sell-back value of the removed items (the caller pays it).</returns>
         public static int Apply(Adventurer adventurer, ClassData newClass, IReadOnlyDictionary<string, EquipmentData> items,
-                                float sellBackFraction)
+            float sellBackFraction)
         {
             var refund = 0;
             foreach (var slot in Slots)
             {
                 var item = adventurer.Equipment[slot];
-                if (item == null || item.CanBeUsedBy(newClass))
+                if (!item || item.CanBeUsedBy(newClass))
                     continue;
 
                 refund += (int)(item.Price * sellBackFraction);
                 adventurer.Equipment.Set(slot, null);
             }
 
-            foreach (var item in StarterGear.For(newClass, items.Values)
-                         .Where(item => adventurer.Equipment[item.Slot] == null && Fits(adventurer, item)))
+            // NOTE: Weapon first, so a starter off-hand sees whether the kept weapon is two-handed.
+            var starter = StarterGear.For(newClass, adventurer.Rank, items.Values);
+            foreach (var slot in Slots)
             {
-                adventurer.Equipment.Set(item.Slot, item);
+                var item = starter[(int)slot];
+                if (item && !adventurer.Equipment[slot] && adventurer.Equipment.CanHold(slot, item))
+                    adventurer.Equipment.Set(slot, item);
             }
             return refund;
-        }
-
-        // NOTE: A two-handed weapon needs an empty offhand; an offhand can't go next to a two-handed weapon.
-        private static bool Fits(Adventurer adventurer, EquipmentData item)
-        {
-            switch (item.Slot)
-            {
-                case EquipmentSlot.Weapon when item.TwoHanded:
-                    return adventurer.Equipment[EquipmentSlot.Offhand] == null;
-                case EquipmentSlot.Offhand:
-                {
-                    var weapon = adventurer.Equipment[EquipmentSlot.Weapon];
-                    return weapon == null || !weapon.TwoHanded;
-                }
-                default:
-                    return true;
-            }
         }
     }
 }

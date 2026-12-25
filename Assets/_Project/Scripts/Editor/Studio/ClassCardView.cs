@@ -61,6 +61,9 @@ namespace WanderersGuild.EditorTools.Studio
                 _layout.ClassSheet.SetItem(sheet);
                 Edit(draft => draft.ClassSheet = sheet);
             };
+            
+            foreach (var row in _layout.TypeRows)
+                row.Changed += () => Edit(draft => draft.UsableTypes = _layout.TypeRows.SelectMany(choice => choice.Selected).ToArray());
 
             _layout.MinRank.Field.RegisterValueChangedCallback(_ => PickMinRank(_layout.MinRank.Field.index));
             _layout.MaxRank.Field.RegisterValueChangedCallback(_ => PickMaxRank(_layout.MaxRank.Field.index));
@@ -92,6 +95,8 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.Stats.SetValue(draft.Growth);
             _layout.Icon.SetItem(draft.Icon);
             _layout.ClassSheet.SetItem(draft.ClassSheet);
+            foreach (var row in _layout.TypeRows)
+                row.SetValue(draft.UsableTypes);
             ShowRanks();
             ShowAffinities();
             ShowUpgrades();
@@ -317,6 +322,8 @@ namespace WanderersGuild.EditorTools.Studio
                 _tints.Add(new EditableTint(number.Field, number.Input, fill));
             foreach (var dropdown in new[] { _layout.MinRank, _layout.MaxRank, _layout.Affinity, _layout.SecondAffinity, _layout.UpgradesFrom })
                 _tints.Add(new EditableTint(dropdown.Field, dropdown.Input, fill));
+            foreach (var row in _layout.TypeRows)
+                _tints.Add(new EditableTint(row.Field, row.Input, fill));
             _tints.Add(new EditableTint(_layout.Icon.Root, _layout.Icon.Root, fill));
             _tints.Add(new EditableTint(_layout.ClassSheet.Root, _layout.ClassSheet.Root, fill));
         }

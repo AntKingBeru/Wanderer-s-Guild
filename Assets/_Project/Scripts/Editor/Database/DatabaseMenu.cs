@@ -1,5 +1,5 @@
-// Editor menu for the remaining data sheets: Database › Load imports Facilities and Equipment; Database › Clean deletes them.
-// Requests, classes and species are authored only in their studios.
+// Editor menu for the remaining data sheet: Database › Load imports Facilities; Database › Clean deletes them. Requests, classes,
+// species and equipment are authored only in the Data Studio.
 using System;
 using System.Threading.Tasks;
 using Editor;
@@ -15,10 +15,8 @@ namespace WanderersGuild.EditorTools.Database
 
         private static bool _isLoading;
 
-        // NOTE: Equipment checks class ids against the class assets (authored in the Class Studio).
         [MenuItem(LoadPath)]
-        private static void Load() =>
-            Run("Load", new FacilitySheetImporter().ImportAsync, new EquipmentSheetImporter().ImportAsync);
+        private static void Load() => Run("Load", new FacilitySheetImporter().ImportAsync);
 
         // NOTE: Imports run one after another; the refresh and the text check run once at the end.
         private static async void Run(string label, params Func<Task<bool>>[] imports)
@@ -51,20 +49,18 @@ namespace WanderersGuild.EditorTools.Database
         [MenuItem(CleanPath, true)]
         private static bool CanRun() => !_isLoading && !EditorApplication.isPlayingOrWillChangePlaymode;
 
-        // NOTE: Requests, classes and species are kept — delete them in their studios. Deleting changes GUIDs, so GameConfig ›
-        // Facilities / Equipment › Database and hand-assigned prefabs/icons/effects must be redone after a Clean.
+        // NOTE: Only the imported facilities go — everything else is deleted in its studio. Deleting changes GUIDs, so GameConfig ›
+        // Facilities › Database and hand-assigned prefabs/icons/effects must be redone after a Clean.
         [MenuItem(CleanPath)]
         private static void Clean()
         {
             if (!EditorUtility.DisplayDialog("Clean database",
-                    "Delete the imported facilities and equipment (and their databases)?\n\n" +
-                    "Requests, classes and species are kept. References in GameConfig — and prefabs/icons/effects assigned on " +
-                    "the assets — will need redoing.",
+                    "Delete the imported facilities (and their database)?\n\nRequests, classes, species and equipment are kept. " +
+                    "References in GameConfig — and prefabs/icons/effects assigned on the assets — will need redoing.",
                     "Delete", "Cancel"))
                 return;
 
             new FacilitySheetImporter().DeleteGenerated();
-            new EquipmentSheetImporter().DeleteGenerated();
             AssetDatabase.Refresh();
         }
     }

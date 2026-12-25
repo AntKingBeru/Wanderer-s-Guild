@@ -1,5 +1,5 @@
 // One adventurer class (Data Studio › Classes): name, icon, class sheet (drawn over the species' sheet), points per level and
-// their spread, rank range, quest affinities, and the class it upgrades from.
+// their spread, rank range, quest affinities, usable item types, and the class it upgrades from.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -38,6 +38,11 @@ namespace WanderersGuild
         [Header("Quests")]
         [Tooltip("One or two quest categories the class is good at (success bonus).")]
         [SerializeField] private QuestCategory[] categoryAffinities = Array.Empty<QuestCategory>();
+        
+        [Header("Equipment")]
+        [Tooltip("The item types the class can use: armor, weapons (in the main hand, and in the off-hand when one-handed) and " +
+                 "off-hand items. One type covers its two-handed variant.")]
+        [SerializeField] private EquipmentType[] usableTypes = Array.Empty<EquipmentType>();
 
         [Header("Upgrades")]
         [Tooltip("Id of the class this one upgrades from. Empty = a base class adventurers can arrive as.")]
@@ -63,11 +68,15 @@ namespace WanderersGuild
         public GuildRank MinRank => minRank;
         public GuildRank MaxRank => maxRank;
         public IReadOnlyList<QuestCategory> CategoryAffinities => categoryAffinities ?? Array.Empty<QuestCategory>();
+        public IReadOnlyList<EquipmentType> UsableTypes => usableTypes ?? Array.Empty<EquipmentType>();
         public string UpgradesFromId => upgradesFromId ?? string.Empty;
         public bool IsBaseClass => string.IsNullOrEmpty(upgradesFromId);
 
         public bool HasAffinity(QuestCategory category) =>
             Array.IndexOf(categoryAffinities ?? Array.Empty<QuestCategory>(), category) >= 0;
+        
+        public bool CanUse(EquipmentType type) =>
+            Array.IndexOf(usableTypes ?? Array.Empty<EquipmentType>(), type) >= 0;
 
 #if UNITY_EDITOR
         // Editor-only: the Data Studio writes a saved class in place.
@@ -82,6 +91,7 @@ namespace WanderersGuild
             minRank = record.MinRank;
             maxRank = record.MaxRank;
             categoryAffinities = record.Affinities ?? Array.Empty<QuestCategory>();
+            usableTypes = record.UsableTypes ?? Array.Empty<EquipmentType>();
             upgradesFromId = record.UpgradesFromId ?? string.Empty;
         }
 
