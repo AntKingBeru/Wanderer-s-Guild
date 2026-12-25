@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9768bb1df7524f4885565a69740bfaf, type: 3}
+  m_Name: decoration_placeholder
+  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.DecorationData
+  id: 
+  displayName: 
+  icon: {fileID: 0}
+  cost: 0
+  unlockRank: 0
+  prefab: {fileID: 0}
+  mount: 0
+  footprint: {x: 1, y: 1}
+  walkable: 0
+  surfaceHeight: 0
+  canGoOnItems: 0

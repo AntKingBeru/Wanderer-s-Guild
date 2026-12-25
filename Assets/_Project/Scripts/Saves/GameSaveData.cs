@@ -39,6 +39,8 @@ namespace WanderersGuild
         [SerializeField] private List<SavedRoomAnchor> roomAnchors = new();
         [SerializeField] private int nextRoomId = 1;
         [SerializeField] private List<Vector2Int> homeModules = new();
+        [SerializeField] private List<SavedItem> items = new();
+        [SerializeField] private int nextItemId = 1;
 
         [SerializeField] private List<SavedFacility> facilities = new();
         [SerializeField] private int nextFacilityId = 1;
@@ -114,7 +116,7 @@ namespace WanderersGuild
         // Open requests on the board. Written by RequestManager.
         public IReadOnlyList<SavedRequest> Requests => requests ?? (IReadOnlyList<SavedRequest>)Array.Empty<SavedRequest>();
 
-        public void SetRequests(IEnumerable<SavedRequest> items) => requests = items != null ? new List<SavedRequest>(items) : new List<SavedRequest>();
+        public void SetRequests(IEnumerable<SavedRequest> saveItems) => requests = saveItems != null ? new List<SavedRequest>(saveItems) : new List<SavedRequest>();
 
         // Next request instance id (keeps ids unique across saves). Written by RequestManager.
         public int NextRequestId
@@ -133,8 +135,8 @@ namespace WanderersGuild
         // The roster. Written by AdventurerManager.
         public IReadOnlyList<SavedAdventurer> Adventurers => adventurers ?? (IReadOnlyList<SavedAdventurer>)Array.Empty<SavedAdventurer>();
 
-        public void SetAdventurers(IEnumerable<SavedAdventurer> items) =>
-            adventurers = items != null ? new List<SavedAdventurer>(items) : new List<SavedAdventurer>();
+        public void SetAdventurers(IEnumerable<SavedAdventurer> saveItems) =>
+            adventurers = saveItems != null ? new List<SavedAdventurer>(saveItems) : new List<SavedAdventurer>();
 
         // Next adventurer id — shared with applicants (keeps ids unique across saves). Written by AdventurerManager.
         public int NextAdventurerId
@@ -153,7 +155,7 @@ namespace WanderersGuild
         // Posted quests (waiting, ready or in progress). Written by QuestManager.
         public IReadOnlyList<SavedQuest> Quests => quests ?? (IReadOnlyList<SavedQuest>)Array.Empty<SavedQuest>();
 
-        public void SetQuests(IEnumerable<SavedQuest> items) => quests = items != null ? new List<SavedQuest>(items) : new List<SavedQuest>();
+        public void SetQuests(IEnumerable<SavedQuest> saveItems) => quests = saveItems != null ? new List<SavedQuest>(saveItems) : new List<SavedQuest>();
 
         // Next quest id (keeps ids unique across saves). Written by QuestManager.
         public int NextQuestId
@@ -165,8 +167,8 @@ namespace WanderersGuild
         // The building's room parts. Written by BuildManager.
         public IReadOnlyList<SavedRoomPart> RoomParts => roomParts ?? (IReadOnlyList<SavedRoomPart>)Array.Empty<SavedRoomPart>();
 
-        public void SetRoomParts(IEnumerable<SavedRoomPart> items) =>
-            roomParts = items != null ? new List<SavedRoomPart>(items) : new List<SavedRoomPart>();
+        public void SetRoomParts(IEnumerable<SavedRoomPart> saveItems) =>
+            roomParts = saveItems != null ? new List<SavedRoomPart>(saveItems) : new List<SavedRoomPart>();
 
         // Next room part id (removed parts' ids are never reused). Written by BuildManager.
         public int NextRoomPartId
@@ -178,8 +180,8 @@ namespace WanderersGuild
         // One module per room with its id, so room ids survive a reload. Written by BuildManager.
         public IReadOnlyList<SavedRoomAnchor> RoomAnchors => roomAnchors ?? (IReadOnlyList<SavedRoomAnchor>)Array.Empty<SavedRoomAnchor>();
 
-        public void SetRoomAnchors(IEnumerable<SavedRoomAnchor> items) =>
-            roomAnchors = items != null ? new List<SavedRoomAnchor>(items) : new List<SavedRoomAnchor>();
+        public void SetRoomAnchors(IEnumerable<SavedRoomAnchor> saveItems) =>
+            roomAnchors = saveItems != null ? new List<SavedRoomAnchor>(saveItems) : new List<SavedRoomAnchor>();
 
         // Next room id. Written by BuildManager.
         public int NextRoomId
@@ -191,14 +193,27 @@ namespace WanderersGuild
         // One module per starting room (home rooms, usable before the guild door exists). Written by BuildManager.
         public IReadOnlyList<Vector2Int> HomeModules => homeModules ?? (IReadOnlyList<Vector2Int>)Array.Empty<Vector2Int>();
 
-        public void SetHomeModules(IEnumerable<Vector2Int> items) =>
-            homeModules = items != null ? new List<Vector2Int>(items) : new List<Vector2Int>();
+        public void SetHomeModules(IEnumerable<Vector2Int> saveItems) =>
+            homeModules = saveItems != null ? new List<Vector2Int>(saveItems) : new List<Vector2Int>();
+        
+        // The guild's items (room stations, furniture, decorations, lights). Written by ItemManager.
+        public IReadOnlyList<SavedItem> Items => items ?? (IReadOnlyList<SavedItem>)Array.Empty<SavedItem>();
+
+        public void SetItems(IEnumerable<SavedItem> list) =>
+            items = list != null ? new List<SavedItem>(list) : new List<SavedItem>();
+
+        // Next item id (removed items' ids are never reused). Written by ItemManager.
+        public int NextItemId
+        {
+            get => nextItemId;
+            set => nextItemId = Math.Max(1, value);
+        }
 
         // The guild's rooms. Written by FacilityManager.
         public IReadOnlyList<SavedFacility> Facilities => facilities ?? (IReadOnlyList<SavedFacility>)Array.Empty<SavedFacility>();
 
-        public void SetFacilities(IEnumerable<SavedFacility> items) =>
-            facilities = items != null ? new List<SavedFacility>(items) : new List<SavedFacility>();
+        public void SetFacilities(IEnumerable<SavedFacility> saveItems) =>
+            facilities = saveItems != null ? new List<SavedFacility>(saveItems) : new List<SavedFacility>();
 
         // Next room id (keeps ids unique across saves). Written by FacilityManager.
         public int NextFacilityId
@@ -217,22 +232,22 @@ namespace WanderersGuild
         // Applicants waiting at the Guild Master's Office. Written by RecruitmentManager.
         public IReadOnlyList<SavedApplicant> Applicants => applicants ?? (IReadOnlyList<SavedApplicant>)Array.Empty<SavedApplicant>();
 
-        public void SetApplicants(IEnumerable<SavedApplicant> items) =>
-            applicants = items != null ? new List<SavedApplicant>(items) : new List<SavedApplicant>();
+        public void SetApplicants(IEnumerable<SavedApplicant> saveItems) =>
+            applicants = saveItems != null ? new List<SavedApplicant>(saveItems) : new List<SavedApplicant>();
         
         // Units in the armory per item. Written by ArmoryManager.
         public IReadOnlyList<SavedStockItem> ArmoryStock => armoryStock ?? (IReadOnlyList<SavedStockItem>)Array.Empty<SavedStockItem>();
         
-        public void SetArmoryStock(IEnumerable<SavedStockItem> items) =>
-            armoryStock = items != null ? new List<SavedStockItem>(items) : new List<SavedStockItem>();
+        public void SetArmoryStock(IEnumerable<SavedStockItem> saveItems) =>
+            armoryStock = saveItems != null ? new List<SavedStockItem>(saveItems) : new List<SavedStockItem>();
         
         // Permanent parties and the groups bonding toward one. Written by PartyManager.
         public IReadOnlyList<SavedParty> Parties => parties ?? (IReadOnlyList<SavedParty>)Array.Empty<SavedParty>();
         public IReadOnlyList<SavedLineup> PartyLineups => partyLineups ?? (IReadOnlyList<SavedLineup>)Array.Empty<SavedLineup>();
         
-        public void SetParties(IEnumerable<SavedParty> items, IEnumerable<SavedLineup> lineups)
+        public void SetParties(IEnumerable<SavedParty> saveItems, IEnumerable<SavedLineup> lineups)
         {
-            parties = items != null ? new List<SavedParty>(items) : new List<SavedParty>();
+            parties = saveItems != null ? new List<SavedParty>(saveItems) : new List<SavedParty>();
             partyLineups = lineups != null ? new List<SavedLineup>(lineups) : new List<SavedLineup>();
         }
 
@@ -247,17 +262,17 @@ namespace WanderersGuild
         public IReadOnlyList<SavedLodging> Lodgings => lodgings ?? (IReadOnlyList<SavedLodging>)Array.Empty<SavedLodging>();
         public IReadOnlyList<int> StarterRoomIds => starterRoomIds ?? Array.Empty<int>();
         
-        public void SetLodging(IEnumerable<SavedLodging> items, IEnumerable<int> starterRooms)
+        public void SetLodging(IEnumerable<SavedLodging> saveItems, IEnumerable<int> starterRooms)
         {
-            lodgings = items != null ? new List<SavedLodging>(items) : new List<SavedLodging>();
+            lodgings = saveItems != null ? new List<SavedLodging>(saveItems) : new List<SavedLodging>();
             starterRoomIds = starterRooms != null ? new List<int>(starterRooms).ToArray() : Array.Empty<int>();
         }
         
         // Potions in the alchemist's stock. Written by AlchemyManager.
         public IReadOnlyList<SavedPotionStock> PotionStock => potionStock ?? (IReadOnlyList<SavedPotionStock>)Array.Empty<SavedPotionStock>();
 
-        public void SetPotionStock(IEnumerable<SavedPotionStock> items) =>
-            potionStock = items != null ? new List<SavedPotionStock>(items) : new List<SavedPotionStock>();
+        public void SetPotionStock(IEnumerable<SavedPotionStock> saveItems) =>
+            potionStock = saveItems != null ? new List<SavedPotionStock>(saveItems) : new List<SavedPotionStock>();
         
         // Advanced classes someone has advanced into (they may now arrive). Written by AdvancementManager.
         public IReadOnlyList<string> UnlockedClassIds => unlockedClassIds ?? Array.Empty<string>();
@@ -283,14 +298,14 @@ namespace WanderersGuild
         // starts fresh on load).
         public IReadOnlyList<SavedMood> Moods => moods ?? (IReadOnlyList<SavedMood>)Array.Empty<SavedMood>();
 
-        public void SetMoods(IEnumerable<SavedMood> items) =>
-            moods = items != null ? new List<SavedMood>(items) : new List<SavedMood>();
+        public void SetMoods(IEnumerable<SavedMood> saveItems) =>
+            moods = saveItems != null ? new List<SavedMood>(saveItems) : new List<SavedMood>();
         
         // The office log book, oldest first. Written by GuildLog. NOTE: Older saves have none (an empty log).
         public IReadOnlyList<LogEntry> LogEntries => logEntries ?? (IReadOnlyList<LogEntry>)Array.Empty<LogEntry>();
 
-        public void SetLogEntries(IEnumerable<LogEntry> items) =>
-            logEntries = items != null ? new List<LogEntry>(items) : new List<LogEntry>();
+        public void SetLogEntries(IEnumerable<LogEntry> saveItems) =>
+            logEntries = saveItems != null ? new List<LogEntry>(saveItems) : new List<LogEntry>();
 
         public bool IsValid =>
             version is >= MinimumCompatibleVersion and <= CurrentVersion &&

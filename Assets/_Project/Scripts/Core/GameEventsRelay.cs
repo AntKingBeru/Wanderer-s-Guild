@@ -238,6 +238,15 @@ namespace WanderersGuild
         
         // The build tool in hand changed (None when backing out or leaving build mode). Arg: the new tool.
         public static readonly UnityEvent<BuildToolKind> OnBuildToolChanged = new();
+        
+        // An item (room station, furniture, decoration, light) was placed. Arg: the item.
+        public static readonly UnityEvent<PlacedItem> OnItemPlaced = new();
+
+        // An item was moved (same id, new place). Arg: the item as it stands now.
+        public static readonly UnityEvent<PlacedItem> OnItemMoved = new();
+
+        // An item was removed. Arg: the item that went.
+        public static readonly UnityEvent<PlacedItem> OnItemRemoved = new();
         #endregion
 
         #region Facilities

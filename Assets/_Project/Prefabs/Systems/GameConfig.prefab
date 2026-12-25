@@ -785,6 +785,7 @@ MonoBehaviour:
     cursorLabelOffset: {x: 6, y: -6}
   build:
     roomParts: {fileID: 11400000, guid: 7d18c422fc0d43a489ba23e8a4c05b29, type: 2}
+    placeables: {fileID: 11400000, guid: 2455972d7af792f4ea7061064cb58160, type: 2}
     plainWallId: roompart_wall
     area:
       x: -62
@@ -817,6 +818,7 @@ MonoBehaviour:
     floorHeight: 0
     cursorLabelOffset: {x: 6, y: -6}
     removePickDistance: 0.3
+    doorLaneColor: {r: 1, g: 0.3, b: 0.25, a: 0.18}
   equipment:
     database: {fileID: 11400000, guid: afa07b08804c5ce4ba94a9871e835a5e, type: 2}
     shoppingHour: 9

@@ -1410,6 +1410,116 @@ namespace WanderersGuild
         public bool Pressed { get; }
         public bool Released { get; }
     }
+    
+        // Where a placed item stands: its surface, the min-corner cell of the cells it covers (after turning), how many quarter
+    // turns clockwise it's turned, and — on another item — that item's id.
+    [Serializable]
+    public struct ItemPlacement
+    {
+        [SerializeField] private ItemSurface surface;
+        [SerializeField] private Vector2Int origin;
+        [SerializeField] private int rotation;
+        [SerializeField] private int hostId;
+
+        public ItemPlacement(ItemSurface surface, Vector2Int origin, int rotation, int hostId = 0)
+        {
+            this.surface = surface;
+            this.origin = origin;
+            this.rotation = ((rotation % 4) + 4) % 4;
+            this.hostId = surface == ItemSurface.OnItem ? hostId : 0;
+        }
+
+        public ItemSurface Surface => surface;
+        public Vector2Int Origin => origin;
+
+        // 0–3 quarter turns clockwise (seen from above). The item's back (its wall side) faces −z at 0, −x at 1, +z at 2, +x at 3.
+        public int Rotation => ((rotation % 4) + 4) % 4;
+
+        // The item it stands on (OnItem only; 0 otherwise).
+        public int HostId => hostId;
+
+        public ItemPlacement MovedTo(Vector2Int newOrigin) => new(surface, newOrigin, rotation, hostId);
+    }
+
+    // One item change asked for: place a new item, or move / remove a placed one (by id).
+    public readonly struct ItemRequest
+    {
+        private ItemRequest(ItemChangeKind kind, PlaceableData data, int itemId, ItemPlacement placement)
+        {
+            Kind = kind;
+            Data = data;
+            ItemId = itemId;
+            Placement = placement;
+        }
+
+        public ItemChangeKind Kind { get; }
+
+        // The item type (Place only).
+        public PlaceableData Data { get; }
+
+        // The placed item (Move / Remove only).
+        public int ItemId { get; }
+
+        // Where it goes (Place / Move only).
+        public ItemPlacement Placement { get; }
+
+        public static ItemRequest Place(PlaceableData data, ItemPlacement placement) => new(ItemChangeKind.Place, data, 0, placement);
+        public static ItemRequest Move(int itemId, ItemPlacement placement) => new(ItemChangeKind.Move, null, itemId, placement);
+        public static ItemRequest Remove(int itemId) => new(ItemChangeKind.Remove, null, itemId, default);
+    }
+
+    // An item as stored in game.json (type by id).
+    [Serializable]
+    public struct SavedItem
+    {
+        [SerializeField] private int id;
+        [SerializeField] private string itemId;
+        [SerializeField] private ItemPlacement placement;
+        [SerializeField] private long paid;
+
+        public SavedItem(int id, string itemId, ItemPlacement placement, long paid)
+        {
+            this.id = id;
+            this.itemId = itemId;
+            this.placement = placement;
+            this.paid = paid;
+        }
+
+        public int Id => id;
+        public string ItemId => itemId;
+        public ItemPlacement Placement => placement;
+        public long Paid => paid;
+    }
+
+    // Everything an item asset's shared fields hold, written in one go (the Build Studio; the item self-test).
+    public readonly struct PlaceableRecord
+    {
+        public PlaceableRecord(string id, string displayName, Sprite icon, long cost, GuildRank unlockRank, GameObject prefab,
+            PlaceableMount mount, Vector2Int footprint, bool walkable, float surfaceHeight)
+        {
+            Id = id;
+            DisplayName = displayName;
+            Icon = icon;
+            Cost = cost;
+            UnlockRank = unlockRank;
+            Prefab = prefab;
+            Mount = mount;
+            Footprint = footprint;
+            Walkable = walkable;
+            SurfaceHeight = surfaceHeight;
+        }
+
+        public string Id { get; }
+        public string DisplayName { get; }
+        public Sprite Icon { get; }
+        public long Cost { get; }
+        public GuildRank UnlockRank { get; }
+        public GameObject Prefab { get; }
+        public PlaceableMount Mount { get; }
+        public Vector2Int Footprint { get; }
+        public bool Walkable { get; }
+        public float SurfaceHeight { get; }
+    }
     #endregion
     
     #region Avatars

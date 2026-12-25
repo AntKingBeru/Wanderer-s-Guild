@@ -362,8 +362,8 @@ namespace WanderersGuild
         Z = 1
     }
 
-    // What a room can do: Unusable (no door, or not reachable from the guild door), Hallway (reachable, no work station),
-    // Active (reachable, has a work station).
+    // What a room can do: Unusable (no door, or not reachable from the guild door), Hallway (reachable, no room station),
+    // Active (reachable, has a room station).
     public enum RoomState
     {
         Unusable = 0,
@@ -388,6 +388,38 @@ namespace WanderersGuild
         Door = 2,
         GuildDoor = 3,
         Remove = 4
+    }
+    
+    // Where an item type is put: on a room's floor, or hung on the room side of a wall.
+    public enum PlaceableMount
+    {
+        Floor = 0,
+        Wall = 1
+    }
+
+    // Where one placed item actually stands — a decoration or light may also go on top of another item. NOTE: Saved.
+    public enum ItemSurface
+    {
+        Floor = 0,
+        Wall = 1,
+        OnItem = 2
+    }
+
+    // The Build Studio tab an item type belongs to.
+    public enum PlaceableKind
+    {
+        RoomStation = 0,
+        Furniture = 1,
+        Decoration = 2,
+        Light = 3
+    }
+
+    // What an item change does.
+    public enum ItemChangeKind
+    {
+        Place = 0,
+        Move = 1,
+        Remove = 2
     }
     #endregion
     

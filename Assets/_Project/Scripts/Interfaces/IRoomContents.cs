@@ -3,7 +3,7 @@ namespace WanderersGuild
 {
     public interface IRoomContents
     {
-        // Whether a work station stands in the room (by its cells — room ids may be brand new in a preview).
+        // Whether a room station stands in the room (by its cells — room ids may be brand new in a preview).
         bool HasStationIn(Room room);
     }
 }
