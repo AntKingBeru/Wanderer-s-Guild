@@ -19,7 +19,8 @@ namespace WanderersGuild
         [SerializeField] private long cost;
         [Tooltip("The guild rank that unlocks it.")]
         [SerializeField] private GuildRank unlockRank = GuildRank.F;
-        [Tooltip("The model: pivot at the centre of its cells on the floor; its back (wall side) faces local −Z.")]
+        [Tooltip("The model, its back (wall side) facing local −Z. Pivot: floor items at the centre of their cells on the " +
+                 "floor; wall items at the middle of their back, on the floor, against the wall's face.")]
         [SerializeField] private GameObject prefab;
 
         [Header("Placement")]

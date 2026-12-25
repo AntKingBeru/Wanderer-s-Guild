@@ -1,5 +1,5 @@
-// Finds the room parts placed under the designer's pieces root (instances of the room part assets' prefabs), works out
-// the edge each stands on, and snaps them onto the grid — all together when the whole layout is off the same way.
+// Finds the room parts and items placed under the designer's pieces root (instances of their assets' prefabs), works out
+// the edge each part stands on, and snaps parts onto the grid — all together (items too) when the whole layout is off.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
@@ -13,24 +13,33 @@ namespace WanderersGuild.EditorTools.Build
         private const float SnapAngle = 10f;
         private const float SameOffset = 0.01f;
 
-        public static List<ScannedPiece> Scan(Transform root, BuildWorldSpace space, IReadOnlyList<RoomPartData> parts)
+        // The room parts found; item instances go into foundItems (LayoutItemLocator works out where they stand).
+        public static List<ScannedPiece> Scan(Transform root, BuildWorldSpace space, IReadOnlyList<RoomPartData> parts,
+            IReadOnlyList<PlaceableData> items, List<ScannedItem> foundItems)
         {
             var byPrefab = new Dictionary<GameObject, RoomPartData>();
             foreach (var part in parts)
                 if (part && part.Prefab)
                     byPrefab.TryAdd(part.Prefab, part);
 
+            var itemsByPrefab = new Dictionary<GameObject, PlaceableData>();
+            foreach (var item in items)
+                if (item && item.Prefab)
+                    itemsByPrefab.TryAdd(item.Prefab, item);
+
             var found = new List<ScannedPiece>();
+            foundItems.Clear();
             if (root)
                 for (var i = 0; i < root.childCount; i++)
-                    Walk(root.GetChild(i), byPrefab, space, found);
+                    Walk(root.GetChild(i), byPrefab, itemsByPrefab, space, found, foundItems);
             return found;
         }
 
         // Moves the pieces onto the grid (undoable) and says what it did. When every placed piece is off by the same amount,
         // they all move together by it (the layout keeps its shape); otherwise each piece near an edge snaps on its own.
-        // NOTE: The pieces move, never the pieces root — the root stays where it is (normally the origin).
-        public static string Snap(List<ScannedPiece> pieces, BuildWorldSpace space)
+        // NOTE: The pieces move, never the pieces root — the root stays where it is (normally the origin). Items go along
+        // with a whole-layout move, so they keep their places in the rooms (they snap afterward, on their own).
+        public static string Snap(List<ScannedPiece> pieces, List<ScannedItem> items, BuildWorldSpace space)
         {
             if (TryCommonOffset(pieces, out var offset))
             {
@@ -39,6 +48,11 @@ namespace WanderersGuild.EditorTools.Build
                 {
                     Undo.RecordObject(piece.Target.transform, "Snap Layout Pieces");
                     piece.Target.transform.position += shift;
+                }
+                foreach (var item in items)
+                {
+                    Undo.RecordObject(item.Target.transform, "Snap Layout Pieces");
+                    item.Target.transform.position += shift;
                 }
                 return $"Moved the whole layout by ({offset.x:0.##}, {offset.y:0.##}) cells. Press Snap again if any piece is " +
                        "still turned, then Validate.";
@@ -83,19 +97,27 @@ namespace WanderersGuild.EditorTools.Build
             return any && offset.magnitude > SameOffset;
         }
 
-        // Prefab instance roots are pieces (their insides aren't walked); other objects with renderers aren't allowed;
-        // plain group objects are walked into.
-        private static void Walk(Transform node, Dictionary<GameObject, RoomPartData> byPrefab, BuildWorldSpace space,
-            List<ScannedPiece> found)
+        // Prefab instance roots are pieces or items (their insides aren't walked); other objects with renderers aren't
+        // allowed; plain group objects are walked into.
+        private static void Walk(Transform node, Dictionary<GameObject, RoomPartData> byPrefab,
+            Dictionary<GameObject, PlaceableData> itemsByPrefab, BuildWorldSpace space, List<ScannedPiece> found,
+            List<ScannedItem> foundItems)
         {
             var target = node.gameObject;
             if (PrefabUtility.IsOutermostPrefabInstanceRoot(target))
             {
                 var source = PrefabUtility.GetCorrespondingObjectFromSource(target);
-                byPrefab.TryGetValue(source ? source : target, out var part);
+                var key = source ? source : target;
+                if (itemsByPrefab.TryGetValue(key, out var item))
+                {
+                    foundItems.Add(new ScannedItem(target, item));
+                    return;
+                }
+
+                byPrefab.TryGetValue(key, out var part);
                 var piece = new ScannedPiece(target, part);
                 if (!part)
-                    piece.Problem = $"'{target.name}' isn't a room part of the build system.";
+                    piece.Problem = $"'{target.name}' isn't a room part or item of the build system.";
                 else
                     Locate(piece, space);
                 found.Add(piece);
@@ -104,12 +126,12 @@ namespace WanderersGuild.EditorTools.Build
 
             if (target.TryGetComponent<Renderer>(out _))
             {
-                found.Add(new ScannedPiece(target, null) { Problem = $"'{target.name}' isn't a room part of the build system." });
+                found.Add(new ScannedPiece(target, null) { Problem = $"'{target.name}' isn't a room part or item of the build system." });
                 return;
             }
 
             for (var i = 0; i < node.childCount; i++)
-                Walk(node.GetChild(i), byPrefab, space, found);
+                Walk(node.GetChild(i), byPrefab, itemsByPrefab, space, found, foundItems);
         }
 
         private static void Locate(ScannedPiece piece, BuildWorldSpace space)

@@ -1,4 +1,5 @@
-// The result of checking a starting layout: errors (it can't be used), warnings, and the layout, rooms and home rooms it makes.
+// The result of checking a starting layout: errors (it can't be used), warnings, and the layout, rooms, home rooms and
+// items it makes.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,6 +20,9 @@ namespace WanderersGuild
 
         // One module per enclosed room — the home rooms a capture writes.
         public Vector2Int[] HomeModules { get; set; } = System.Array.Empty<Vector2Int>();
+
+        // The starting items that passed the item rules (StartingItemsValidator).
+        public ItemLayout Items { get; set; } = new();
 
         public void Error(string message) => _errors.Add(message);
         public void Warning(string message) => _warnings.Add(message);

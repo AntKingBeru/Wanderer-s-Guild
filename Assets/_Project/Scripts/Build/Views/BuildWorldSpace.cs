@@ -23,6 +23,9 @@ namespace WanderersGuild
 
         // World point of a cell corner given in (possibly fractional) cell coordinates.
         public Vector3 CellPoint(Vector2 cell) => _origin + _cellX * cell.x + _cellZ * cell.y;
+        
+        // A cell-space direction (x, y) as a world direction (normalized) — the grid's own axes.
+        public Vector3 CellDirection(Vector2 direction) => (_cellX * direction.x + _cellZ * direction.y).normalized;
 
         public Vector3 VertexPosition(Vector2Int vertex) => CellPoint(Build.VertexCorner(vertex));
 

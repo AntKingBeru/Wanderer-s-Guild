@@ -1,5 +1,6 @@
 // Turns an item request (place, move, remove) into a checked plan: unlock rank, gold, the fit rules, extra validators,
-// and the item layout it would produce.
+// and the item layout it would produce (a moved item takes what stands on it along).
+using System.Linq;
 using System.Collections.Generic;
 
 namespace WanderersGuild
@@ -18,6 +19,7 @@ namespace WanderersGuild
             var items = site.Items;
             var preview = items.Clone();
             PlacedItem item;
+            List<PlacedItem> carried = null;
             long cost;
 
             switch (request.Kind)
@@ -37,13 +39,12 @@ namespace WanderersGuild
                 case ItemChangeKind.Move:
                     if (!items.TryGet(request.ItemId, out var moving))
                         return Refused(request, site, NotHere);
-                    if (items.HasItemsOn(moving.Id))
-                        return Refused(request, site, HoldsItems);
                     var moveProblem = ItemChecker.Problem(site, moving.Data, request.Placement, moving.Id);
                     if (moveProblem != null)
                         return Refused(request, site, moveProblem);
                     cost = 0;
                     item = preview.Move(moving.Id, request.Placement);
+                    carried = Carry(items, preview, moving, item);
                     break;
 
                 default:
@@ -67,7 +68,20 @@ namespace WanderersGuild
             // NOTE: Last, so a spot that's wrong anyway says why rather than "not enough gold".
             return cost > gold ?
                 Refused(request, site, NotEnoughGold, cost) :
-                new ItemPlan(request, BuildCheck.Ok(cost), items.Version, site.Layout.Version, preview, item);
+                new ItemPlan(request, BuildCheck.Ok(cost), items.Version, site.Layout.Version, preview, item, carried);
+        }
+
+        // NOTE: Items on top keep their spot on the host (turned with it), so they fit wherever it fits — not checked again.
+        private static List<PlacedItem> Carry(ItemLayout before, ItemLayout preview, PlacedItem from, PlacedItem to)
+        {
+            var tops = before.Items.Where(top => top.Placement.Surface == ItemSurface.OnItem && top.Placement.HostId == from.Id).ToList();
+
+            for (var i = 0; i < tops.Count; i++)
+            {
+                var placement = ItemCarry.Follow(tops[i], from.Rect, from.Placement.Rotation, to.Rect, to.Placement.Rotation);
+                tops[i] = preview.Move(tops[i].Id, placement);
+            }
+            return tops;
         }
 
         private static ItemPlan Refused(in ItemRequest request, ItemSiteContext site, string reason, long cost = 0) =>

@@ -1385,6 +1385,23 @@ namespace WanderersGuild
         public ModuleEdge Edge => new(vertex, axis);
     }
     
+    // One item of the starting layout (captured from the design scene). HostId (OnItem) = the host's 1-based place in the list.
+    [Serializable]
+    public struct LayoutItemEntry
+    {
+        [SerializeField] private PlaceableData item;
+        [SerializeField] private ItemPlacement placement;
+
+        public LayoutItemEntry(PlaceableData item, ItemPlacement placement)
+        {
+            this.item = item;
+            this.placement = placement;
+        }
+
+        public PlaceableData Item => item;
+        public ItemPlacement Placement => placement;
+    }
+    
     // One frame of pointer input for a build tool: where the pointer is (cell and UI-panel position) and the click edges.
     public readonly struct BuildToolInput
     {

@@ -1,4 +1,5 @@
-// Writes the items into a save and reads them back (types by id; unknown types are dropped with a warning).
+// Writes the items into a save and reads them back (types by id; unknown types are dropped with a warning), and lays down
+// the starting layout's items.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -31,6 +32,32 @@ namespace WanderersGuild
                     Debug.LogWarning($"[Build] Saved item #{entry.Id} shares its id with another item; dropped.");
             }
             items.ReserveIds(nextId);
+            return items;
+        }
+
+        // NOTE: Starting items are free (paid 0) and take ids 1, 2, 3… in list order — their HostIds were captured that way.
+        public static ItemLayout FromStartingLayout(StartingLayoutData asset)
+        {
+            var items = new ItemLayout();
+            if (!asset)
+                return items;
+
+            var entries = asset.Items;
+            for (var i = 0; i < entries.Count; i++)
+            {
+                if (!entries[i].Item)
+                {
+                    Debug.LogWarning($"[Build] Starting item {i + 1} has no item type; skipped (anything on it is dropped).", asset);
+                    continue;
+                }
+                var placement = entries[i].Placement;
+                if (placement.Surface == ItemSurface.OnItem && !items.TryGet(placement.HostId, out _))
+                {
+                    Debug.LogWarning($"[Build] Starting item {i + 1} stands on a missing item; skipped.", asset);
+                    continue;
+                }
+                items.Add(entries[i].Item, placement, 0, i + 1);
+            }
             return items;
         }
     }

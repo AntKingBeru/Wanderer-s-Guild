@@ -486,7 +486,8 @@ namespace WanderersGuild
         Table = 1,
         Counter = 2,
         Bed = 3,
-        Waiting = 4
+        Waiting = 4,
+        Work = 5 // Where a worker stands or sits to work
     }
 
     // What the schedule wants an avatar doing right now. None = not planned yet (fresh avatar, after a change).

@@ -1,5 +1,6 @@
 // Keeps the avatars' navigation in step with the building: rebuilds the edge nav grid and the guild door's lane whenever the
-// rooms change (Observer), and the furniture blocks whenever furniture comes or goes.
+// rooms change (Observer), and the blocked cells whenever items or furniture come, go or move.
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -12,6 +13,7 @@ namespace WanderersGuild
         [SerializeField] private Grid grid;
 
         private readonly EdgeNavGrid _navGrid = new();
+        private readonly HashSet<Vector2Int> _itemBlocks = new();
 
         public GuildNavigator Navigator { get; private set; }
         public EdgeNavGrid NavGrid => _navGrid;
@@ -30,8 +32,21 @@ namespace WanderersGuild
             Navigator = new GuildNavigator(grid, _navGrid);
         }
 
-        private void OnEnable() => GameEventsRelay.OnRoomsChanged.AddListener(OnRoomsChanged);
-        private void OnDisable() => GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
+        private void OnEnable()
+        {
+            GameEventsRelay.OnRoomsChanged.AddListener(OnRoomsChanged);
+            GameEventsRelay.OnItemPlaced.AddListener(OnItemChanged);
+            GameEventsRelay.OnItemMoved.AddListener(OnItemChanged);
+            GameEventsRelay.OnItemRemoved.AddListener(OnItemChanged);
+        }
+
+        private void OnDisable()
+        {
+            GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
+            GameEventsRelay.OnItemPlaced.RemoveListener(OnItemChanged);
+            GameEventsRelay.OnItemMoved.RemoveListener(OnItemChanged);
+            GameEventsRelay.OnItemRemoved.RemoveListener(OnItemChanged);
+        }
 
         // NOTE: Only when the first OnRoomsChanged was missed (the host was enabled late).
         private void Start()
@@ -67,11 +82,26 @@ namespace WanderersGuild
 
             var layout = BuildManager.Instance.Layout;
             _navGrid.Rebuild(layout, map);
+            CollectItemBlocks();
             Navigator.Refresh();
             HasDoorLane = GuildDoorLanes.TryFind(layout, map, out var lane);
             DoorLane = lane;
             Version++;
             GameEventsRelay.OnNavigationRebuilt.Invoke();
+        }
+
+        // NOTE: Items only change blocked cells — the walkable grid stays as it is.
+        private void OnItemChanged(PlacedItem _)
+        {
+            CollectItemBlocks();
+            Navigator.Refresh();
+            Version++;
+        }
+
+        private void CollectItemBlocks()
+        {
+            ItemNavBlocks.Collect(ItemManager.HasInstance ? ItemManager.Instance.Items : null, _itemBlocks);
+            Navigator.SetBlockedCells(_itemBlocks);
         }
     }
 }

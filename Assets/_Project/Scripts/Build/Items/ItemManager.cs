@@ -6,7 +6,7 @@ using UnityEngine;
 namespace WanderersGuild
 {
     // NOTE: Scene-scoped — untick "Persist Across Scenes". Order −29: right after BuildManager (−30), whose evaluator it
-    // hooks into (ItemsFitRule; ItemRoomContents for Active rooms). Logic only — the views come in 3d-2.
+    // hooks into (ItemsFitRule; ItemRoomContents for Active rooms). Logic only — ItemWorldPresenter shows the items.
     [DefaultExecutionOrder(-29)]
     public class ItemManager : Singleton<ItemManager>, ISaveContributor
     {
@@ -36,10 +36,13 @@ namespace WanderersGuild
                 return;
             }
 
-            // NOTE: Starting-layout items arrive with the designer's capture (3d-2); until then a new guild has none.
+            // NOTE: Same rule as BuildManager: a save with room parts keeps its own items (maybe none); a new guild — or a save
+            // from before the build system — gets the starting layout's items for free.
             var data = SaveGameService.HasInstance ? SaveGameService.Instance.LoadedData : null;
             if (data != null && data.Items.Count > 0)
                 Items = ItemPersistence.FromSave(data.Items, data.NextItemId, Find);
+            else if (data == null || data.RoomParts.Count == 0)
+                Items = ItemPersistence.FromStartingLayout(settings.StartingLayout);
 
             var build = BuildManager.Instance;
             build.Evaluator.AddValidator(new ItemsFitRule(() => Items));
@@ -113,6 +116,8 @@ namespace WanderersGuild
                     break;
                 case ItemChangeKind.Move:
                     GameEventsRelay.OnItemMoved.Invoke(plan.Item);
+                    foreach (var carried in plan.Carried)
+                        GameEventsRelay.OnItemMoved.Invoke(carried);
                     break;
                 default:
                     GameEventsRelay.OnItemRemoved.Invoke(plan.Item);

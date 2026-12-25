@@ -1,5 +1,5 @@
-// Editor check of 3d-1: item placement (surfaces, rooms, walls, doorways, the guild door's lane, clashes, cut-off floors,
-// items on items), moves and removals, room-part changes around items, Active rooms and saving.
+// Editor check of the items (3d): placement rules, moves (carrying what stands on top) and removals, room-part changes
+// around items, Active rooms, saving, starting items, world poses and the cells they block.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
@@ -91,7 +91,12 @@ namespace WanderersGuild.EditorTools.Build
             ExpectRefused(Plan(layout, map, items, ItemRequest.Place(candle, OnItem(-36, -40, boardId))), ItemChecker.HostCantHold, "a candle on a board");
             ExpectRefused(Plan(layout, map, items, ItemRequest.Place(candle, OnItem(-34, -36, tableId))), ItemChecker.OffHost, "a candle beside the table's top");
             ExpectRefused(Plan(layout, map, items, ItemRequest.Remove(tableId)), ItemPlanner.HoldsItems, "removing a table with a candle on it");
-            ExpectRefused(Plan(layout, map, items, ItemRequest.Move(tableId, Floor(-36, -34))), ItemPlanner.HoldsItems, "moving it");
+            plan = Plan(layout, map, items, ItemRequest.Move(tableId, Floor(-36, -34)));
+            Expect(plan.Allowed && plan.Carried.Count == 1 && plan.Carried[0].Placement.Origin == V(-36, -34),
+                $"moving the table carries the candle along ({plan.Check.Reason})");
+            plan = Plan(layout, map, items, ItemRequest.Move(tableId, Floor(-36, -35, 1)));
+            Expect(plan.Allowed && plan.Carried.Count == 1 && plan.Carried[0].Placement.Origin == V(-36, -34) &&
+                   plan.Carried[0].Placement.Rotation == 1, "turning the table turns the candle with it, to the same end");
 
             // Unlocks and gold.
             ExpectRefused(Plan(layout, map, items, ItemRequest.Place(locked, Floor(-36, -34))), "Unlocks at guild rank C.", "a rank C item at rank F");
@@ -137,7 +142,89 @@ namespace WanderersGuild.EditorTools.Build
             Expect(restored.Count == items.Count && restored.NextId == items.NextId &&
                    restored.TryGet(candleId, out var back) && back.Placement.Origin == V(-38, -34) && back.Paid == 3,
                 "items come back from a save with their places and what was paid");
+
+            StartingItemCases(layout, map, table, candle);
+            PoseCases(grid, table, board, candle);
+
+            var blocked = new HashSet<Vector2Int>();
+            ItemNavBlocks.Collect(items, blocked);
+            Expect(blocked.Contains(V(-37, -34)) && !blocked.Contains(V(-39, -38)) && !blocked.Contains(V(-36, -40)),
+                "tables block walking; rugs and hanging boards don't");
         }
+
+        // Starting items: ids 1, 2… in list order, hosts first; an item that breaks a rule is reported and left out.
+        private static void StartingItemCases(BuildingLayout layout, RoomMap map, PlaceableData table, PlaceableData candle)
+        {
+            var entries = new List<LayoutItemEntry>
+            {
+                new(table, Floor(-36, -36)),
+                new(candle, OnItem(-35, -36, 1)),
+                new(table, Floor(-50, -50))
+            };
+            var report = new LayoutReport();
+            var start = StartingItemsValidator.Validate(entries, layout, map, report);
+            Expect(start.Count == 2 && report.Errors.Count == 1 && start.TryGet(2, out var onTable) && onTable.Placement.HostId == 1,
+                $"starting items: a table and its candle pass, a table outside is reported ({report.Errors.Count} errors)");
+        }
+
+        // NOTE: A grid at the origin (cell = world unit). Floor items stand at their cells' center, wall items against the
+        // wall's face (half the 0.375 wall thickness off the wall line), items on items at the host's top.
+        private static void PoseCases(BuildGrid build, PlaceableData table, PlaceableData board, PlaceableData candle)
+        {
+            var host = new GameObject("Item pose self-test grid");
+            try
+            {
+                var grid = host.AddComponent<Grid>();
+                grid.cellSwizzle = GridLayout.CellSwizzle.XZY;
+                var space = new BuildWorldSpace(grid, build);
+                var tableItem = new PlacedItem(1, table, Floor(-36, -36), 0);
+
+                ItemPose.Get(tableItem, null, space, 0.375f, out var position, out var rotation);
+                Expect(Near(position, new Vector3(-35f, 0f, -35.5f)) && Quaternion.Angle(rotation, Quaternion.identity) < 0.1f,
+                    $"a table stands at its cells' centre (got {position})");
+
+                ItemPose.Get(new PlacedItem(2, board, Wall(-36, -40, 0), 0), null, space, 0.375f, out position, out _);
+                Expect(Near(position, new Vector3(-35f, 0f, -39.8125f)), $"a board stands against its wall's face (got {position})");
+
+                ItemPose.Get(new PlacedItem(3, candle, OnItem(-35, -36, 1), 0), tableItem, space, 0.375f, out position, out _);
+                Expect(Near(position, new Vector3(-34.5f, 0.8f, -35.5f)), $"a candle stands on the table's top (got {position})");
+
+                ItemPose.Get(new PlacedItem(1, table, Floor(-36, -36, 1), 0), null, space, 0.375f, out _, out rotation);
+                Expect(Quaternion.Angle(rotation, Quaternion.Euler(0f, 90f, 0f)) < 0.1f, "one turn = 90° clockwise");
+
+                // The designer reads placements back from poses: a turned table, a board on its wall, a candle on a table.
+                var placed = new[]
+                {
+                    new PlacedItem(1, table, Floor(-36, -36, 1), 0),
+                    new PlacedItem(2, board, Wall(-36, -40, 0), 0),
+                    new PlacedItem(3, candle, OnItem(-36, -35, 1), 0)
+                };
+                var scanned = new List<ScannedItem>();
+                foreach (var item in placed)
+                {
+                    ItemPose.Get(item, item.Placement.Surface == ItemSurface.OnItem ? placed[0] : null, space, 0.375f,
+                        out position, out rotation);
+                    var target = new GameObject(item.Data.Id);
+                    target.transform.SetParent(host.transform, false);
+                    target.transform.SetPositionAndRotation(position, rotation);
+                    scanned.Add(new ScannedItem(target, item.Data));
+                }
+                LayoutItemLocator.Locate(scanned, space, 0.375f);
+                var entries = LayoutItemLocator.Entries(scanned);
+                Expect(scanned.TrueForAll(item => item.IsSnapped) && entries.Count == 3 &&
+                       entries[0].Placement.Origin == V(-36, -36) && entries[0].Placement.Rotation == 1 &&
+                       entries[1].Placement.Surface == ItemSurface.Wall && entries[1].Placement.Origin == V(-36, -40) &&
+                       entries[2].Placement is { Surface: ItemSurface.OnItem, HostId: 1 } &&
+                       entries[2].Placement.Origin == V(-36, -35),
+                    "the designer reads each item's place back from where it stands");
+            }
+            finally
+            {
+                Object.DestroyImmediate(host);
+            }
+        }
+
+        private static bool Near(Vector3 a, Vector3 b) => (a - b).sqrMagnitude < 1e-4f;
 
         private static ItemPlan Plan(BuildingLayout layout, RoomMap map, ItemLayout items, ItemRequest request,
             GuildRank rank = GuildRank.F, long gold = 1000) =>

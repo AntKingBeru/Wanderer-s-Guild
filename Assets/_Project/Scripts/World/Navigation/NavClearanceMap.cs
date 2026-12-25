@@ -30,9 +30,10 @@ namespace WanderersGuild
         public float ExtraCost(Vector2Int cell) =>
             _distance.TryGetValue(cell, out var distance) && distance <= _costs.Length ? _costs[distance - 1] : 0f;
 
-        // NOTE: Costs are clamped to ≥ 0 — a negative cost would make A*'s heuristic overestimate.
+        // NOTE: Costs are clamped to ≥ 0 — a negative cost would make A*'s heuristic overestimate. grid null = no furniture.
+        // extraBlocked: cells blocked outright (the build system's items).
         public void Rebuild(INavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding,
-                            IReadOnlyList<float> costs)
+                            IReadOnlyList<float> costs, IEnumerable<Vector2Int> extraBlocked = null)
         {
             _blocked.Clear();
             _distance.Clear();
@@ -44,6 +45,10 @@ namespace WanderersGuild
 
             if (grid)
                 MarkBlocked(nav, grid, obstacles, padding);
+            if (extraBlocked != null)
+                foreach (var cell in extraBlocked)
+                    if (nav.IsWalkable(cell))
+                        _blocked.Add(cell);
             if (_costs.Length > 0)
                 MarkRings(nav);
         }
@@ -62,16 +67,16 @@ namespace WanderersGuild
                 var y = obstacle.transform.position.y;
 
                 for (var x = min.x; x <= max.x; x++)
-                for (var z = min.y; z <= max.y; z++)
-                {
-                    var cell = new Vector2Int(x, z);
-                    if (!nav.IsWalkable(cell) || _blocked.Contains(cell))
-                        continue;
+                    for (var z = min.y; z <= max.y; z++)
+                    {
+                        var cell = new Vector2Int(x, z);
+                        if (!nav.IsWalkable(cell) || _blocked.Contains(cell))
+                            continue;
 
-                    var corner = grid.CellToWorld(new Vector3Int(x, z, 0));
-                    if (obstacle.Covers(new Vector3(corner.x + 0.5f, y, corner.z + 0.5f), padding))
-                        _blocked.Add(cell);
-                }
+                        var corner = grid.CellToWorld(new Vector3Int(x, z, 0));
+                        if (obstacle.Covers(new Vector3(corner.x + 0.5f, y, corner.z + 0.5f), padding))
+                            _blocked.Add(cell);
+                    }
             }
         }
 
