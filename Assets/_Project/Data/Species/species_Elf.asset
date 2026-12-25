@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeciesData
   id: species_Elf
   displayName: Elf
-  baseSheet: {fileID: 0}
+  baseSheet: {fileID: 2800000, guid: 130a950c15ec78442adf6886ab0b4233, type: 3}
   statBoost:
     strength: 0
     agility: 2

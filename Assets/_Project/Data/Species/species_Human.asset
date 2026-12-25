@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeciesData
   id: species_Human
   displayName: Human
-  baseSheet: {fileID: 0}
+  baseSheet: {fileID: 2800000, guid: 1d93b88934f9df24d9d1f7c55e0d5188, type: 3}
   statBoost:
     strength: 1
     agility: 1

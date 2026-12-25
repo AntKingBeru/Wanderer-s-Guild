@@ -15,7 +15,7 @@ MonoBehaviour:
   id: class_Archer
   displayName: Archer
   icon: {fileID: 866387795368493825, guid: 7083ea55d9b6a014bb62acb952c16d5f, type: 3}
-  classSheet: {fileID: 0}
+  classSheet: {fileID: 2800000, guid: f190a78c292f56f41b1e1b848dd4907a, type: 3}
   growthPoints: 3
   growth:
     strength: 0
@@ -27,5 +27,6 @@ MonoBehaviour:
   minRank: 0
   maxRank: 2
   categoryAffinities: 01000000i
+  usableTypes: 000000000100000009000000i
   upgradesFromId: 
   legacyAdvancesToIds: []

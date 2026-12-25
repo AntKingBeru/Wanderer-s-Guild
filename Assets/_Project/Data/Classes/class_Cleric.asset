@@ -15,7 +15,7 @@ MonoBehaviour:
   id: class_Cleric
   displayName: Cleric
   icon: {fileID: -454581595, guid: 7083ea55d9b6a014bb62acb952c16d5f, type: 3}
-  classSheet: {fileID: 0}
+  classSheet: {fileID: 2800000, guid: 954c9101007095e4c9847d8720466567, type: 3}
   growthPoints: 3
   growth:
     strength: 0
@@ -27,5 +27,6 @@ MonoBehaviour:
   minRank: 0
   maxRank: 2
   categoryAffinities: 02000000i
+  usableTypes: 0000000004000000080000000c000000i
   upgradesFromId: 
   legacyAdvancesToIds: []
