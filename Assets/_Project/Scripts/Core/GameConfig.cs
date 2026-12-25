@@ -55,9 +55,12 @@ namespace WanderersGuild
         [SerializeField] private GuildCameraSettings guildCamera = new();
         [SerializeField] private InteractionSettings interaction = new();
         [SerializeField] private FacilitySettings facilities = new();
+        //
         [SerializeField] private BuildModeSettings buildMode = new();
         [SerializeField] private BuildSettings build = new();
         [SerializeField] private BuildViewSettings buildViews = new();
+        [SerializeField] private BuildToolSettings buildTools = new();
+        //
         [SerializeField] private EquipmentSettings equipment = new();
         [SerializeField] private TavernSettings tavern = new();
         [SerializeField] private AlchemySettings alchemy = new();
@@ -122,9 +125,12 @@ namespace WanderersGuild
         public GuildCameraSettings GuildCamera => guildCamera;
         public InteractionSettings Interaction => interaction;
         public FacilitySettings Facilities => facilities;
+        //
         public BuildModeSettings BuildMode => buildMode;
         public BuildSettings Build => build;
         public BuildViewSettings BuildViews => buildViews;
+        public BuildToolSettings BuildTools => buildTools;
+        //
         public EquipmentSettings Equipment => equipment;
         public TavernSettings Tavern => tavern;
         public AlchemySettings Alchemy => alchemy;
@@ -254,6 +260,18 @@ namespace WanderersGuild
 
         [Tooltip("Button — <Mouse>/rightButton (Game map). Deselects the facility being placed.")]
         [SerializeField] private InputActionReference buildCancel;
+        
+        [Tooltip("Button — <Keyboard>/z (Game map). Build mode: picks the Wall tool (again: puts it down).")]
+        [SerializeField] private InputActionReference buildToolWall;
+
+        [Tooltip("Button — <Keyboard>/x (Game map). Build mode: picks the Door tool.")]
+        [SerializeField] private InputActionReference buildToolDoor;
+
+        [Tooltip("Button — <Keyboard>/g (Game map). Build mode: picks the Guild Door tool.")]
+        [SerializeField] private InputActionReference buildToolGuildDoor;
+
+        [Tooltip("Button — <Keyboard>/delete + <Keyboard>/backspace (Game map). Build mode: Remove mode.")]
+        [SerializeField] private InputActionReference buildToolRemove;
 
         public InputActionReference Skip => skip;
         public InputActionReference AnyKey => anyKey;
@@ -271,6 +289,10 @@ namespace WanderersGuild
         public InputActionReference BuildMode => buildMode;
         public InputActionReference BuildRotate => buildRotate;
         public InputActionReference BuildCancel => buildCancel;
+        public InputActionReference BuildToolWall => buildToolWall;
+        public InputActionReference BuildToolDoor => buildToolDoor;
+        public InputActionReference BuildToolGuildDoor => buildToolGuildDoor;
+        public InputActionReference BuildToolRemove => buildToolRemove;
     }
     
     [Serializable]
@@ -1932,6 +1954,36 @@ namespace WanderersGuild
         public string CutHeightProperty => string.IsNullOrEmpty(cutHeightProperty) ? "_CutHeight" : cutHeightProperty;
         public string FadeProperty => string.IsNullOrEmpty(fadeProperty) ? "_Fade" : fadeProperty;
         public float CameraBoundsPadding => cameraBoundsPadding;
+    }
+    
+    [Serializable]
+    public class BuildToolSettings
+    {
+        [Tooltip("Id of the room part the Door tool places.")]
+        [SerializeField] private string doorPartId = "part_door";
+
+        [Tooltip("Transparent unlit material for the ghosts (URP Unlit, Surface Transparent) — tinted per use.")]
+        [SerializeField] private Material ghostMaterial;
+        [SerializeField] private Color validColor = new(0.4f, 1f, 0.45f, 0.45f);
+        [SerializeField] private Color invalidColor = new(1f, 0.35f, 0.3f, 0.45f);
+        [Tooltip("The part the Remove tool would take away.")]
+        [SerializeField] private Color removeColor = new(1f, 0.65f, 0.2f, 0.55f);
+
+        [Tooltip("World height of the floor the pointer is projected onto.")]
+        [SerializeField] private float floorHeight;
+        [Tooltip("Cursor label offset from the pointer (UI pixels).")]
+        [SerializeField] private Vector2 cursorLabelOffset = new(6f, -6f);
+        [Tooltip("Remove: how close to a part the pointer must be (modules; 0.3 ≈ 1.2 cells).")]
+        [SerializeField, Range(0.05f, 0.5f)] private float removePickDistance = 0.3f;
+
+        public string DoorPartId => doorPartId;
+        public Material GhostMaterial => ghostMaterial;
+        public Color ValidColor => validColor;
+        public Color InvalidColor => invalidColor;
+        public Color RemoveColor => removeColor;
+        public float FloorHeight => floorHeight;
+        public Vector2 CursorLabelOffset => cursorLabelOffset;
+        public float RemovePickDistance => removePickDistance;
     }
     #endregion
     

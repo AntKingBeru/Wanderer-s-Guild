@@ -1338,6 +1338,32 @@ namespace WanderersGuild
         public RoomPartData Part => part;
         public ModuleEdge Edge => new(vertex, axis);
     }
+    
+    // One frame of pointer input for a build tool: where the pointer is (cell and UI-panel position) and the click edges.
+    public readonly struct BuildToolInput
+    {
+        public BuildToolInput(bool hasPoint, Vector2 cell, Vector2 panelPosition, bool pressed, bool released)
+        {
+            HasPoint = hasPoint;
+            Cell = cell;
+            PanelPosition = panelPosition;
+            Pressed = pressed;
+            Released = released;
+        }
+
+        // False when the pointer is over the UI or off the floor — tools then hide their ghosts.
+        public bool HasPoint { get; }
+
+        // The pointer's floor point in (fractional) cell coordinates.
+        public Vector2 Cell { get; }
+
+        // The pointer in UI-panel pixels (for the cursor label).
+        public Vector2 PanelPosition { get; }
+
+        // World click went down / up this frame (only counted down when HasPoint; up always).
+        public bool Pressed { get; }
+        public bool Released { get; }
+    }
     #endregion
     
     #region Avatars

@@ -239,6 +239,46 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "BuildToolWall",
+                    "type": "Button",
+                    "id": "5443f3e4-53ff-476b-9fb2-ffd92f88ac6e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "BuildToolDoor",
+                    "type": "Button",
+                    "id": "cf4742f5-5dce-43ef-ac58-7b1ff1da4daa",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "BuildToolGuildDoor",
+                    "type": "Button",
+                    "id": "2a11f167-1ebc-4429-be2f-c603d2487d38",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "BuildToolRemove",
+                    "type": "Button",
+                    "id": "86b66f14-deb2-450e-8d68-30412f863913",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -503,6 +543,61 @@
                     "processors": "",
                     "groups": "",
                     "action": "BuildCancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "14f84b39-d098-4a23-a0df-b2d787e1179e",
+                    "path": "<Keyboard>/z",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolWall",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3e10f82d-f942-4d68-a30f-5961cb99f17c",
+                    "path": "<Keyboard>/x",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolDoor",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "39f46b8d-4a77-4083-bea9-26c027f6d248",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolGuildDoor",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c741aad6-d298-4e0e-88ca-21f5326f18ed",
+                    "path": "<Keyboard>/delete",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolRemove",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c94996f0-eb5c-457f-9cd1-f8b427dfa777",
+                    "path": "<Keyboard>/backspace",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "BuildToolRemove",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

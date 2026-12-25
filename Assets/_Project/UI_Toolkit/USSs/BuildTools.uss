@@ -1,0 +1,51 @@
+/* Build tools (new build mode) in 320×180 UI pixels: tool bar along the bottom, a label beside the cursor. */
+.tools-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.tools-cursor {
+    position: absolute;
+    padding: 1px 4px;
+    display: none;
+}
+.tools-cursor--invalid .outlined-text__fill {
+    color: rgb(224, 112, 96);
+}
+
+/* NOTE: 32px tall — hint line, then the four tool buttons sharing the width. */
+.tools-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 32px;
+    padding: 2px 4px;
+    margin: 0;
+    flex-direction: column;
+    align-items: stretch;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+}
+.tools-hint .outlined-text__fill {
+    color: var(--color-text-disabled);
+}
+.tools-buttons {
+    flex-direction: row;
+    margin-top: 2px;
+}
+.pixel-button.tool-button {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 14px;
+    margin: 0 2px 0 0;
+    padding: 1px 2px;
+}
+.pixel-button.tool-button:hover {
+    border-color: var(--frame-highlight-border);
+}
+.tool-button--selected {
+    border-color: var(--color-accent);
+    background-color: var(--frame-highlight-bg);
+}

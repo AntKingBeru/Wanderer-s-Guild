@@ -82,6 +82,10 @@ MonoBehaviour:
     buildMode: {fileID: 8375276412662802405, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildRotate: {fileID: 8401335848834111592, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
     buildCancel: {fileID: -8253566798527813827, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
+    buildToolWall: {fileID: 2209920907740819905, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
+    buildToolDoor: {fileID: -7595840525618427234, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
+    buildToolGuildDoor: {fileID: -2688901449390795515, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
+    buildToolRemove: {fileID: -8525407826278781524, guid: bc4e40ec80745fc40915d65f2118098b, type: 3}
   controls:
     entries:
     - label: Move Camera
@@ -781,7 +785,7 @@ MonoBehaviour:
     cursorLabelOffset: {x: 6, y: -6}
   build:
     roomParts: {fileID: 11400000, guid: 7d18c422fc0d43a489ba23e8a4c05b29, type: 2}
-    plainWallId: part_wall
+    plainWallId: roompart_wall
     area:
       x: -62
       y: -62
@@ -797,13 +801,22 @@ MonoBehaviour:
     placeholderMaterial: {fileID: 0}
     wallHeight: 4
     wallThickness: 0.375
-    cutawayMode: 0
+    cutawayMode: 1
     stubHeight: 0.75
     fadeAmount: 0.75
     facingThreshold: 0.2
     cutHeightProperty: _CutHeight
     fadeProperty: _Fade
     cameraBoundsPadding: 2
+  buildTools:
+    doorPartId: roompart_door
+    ghostMaterial: {fileID: 2100000, guid: 4b27ad8e3bd9ab342bc67f6b0299b3b0, type: 2}
+    validColor: {r: 0.4, g: 1, b: 0.45, a: 0.45}
+    invalidColor: {r: 1, g: 0.35, b: 0.3, a: 0.45}
+    removeColor: {r: 1, g: 0.65, b: 0.2, a: 0.55}
+    floorHeight: 0
+    cursorLabelOffset: {x: 6, y: -6}
+    removePickDistance: 0.3
   equipment:
     database: {fileID: 11400000, guid: afa07b08804c5ce4ba94a9871e835a5e, type: 2}
     shoppingHour: 9

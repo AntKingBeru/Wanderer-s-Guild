@@ -377,7 +377,17 @@ namespace WanderersGuild
     {
         Lower = 0,
         Fade = 1,
-        Off = 3
+        Off = 2 
+    }
+    
+    // The build-mode tool in hand (None = build mode open, no toll picked)
+    public enum BuildToolKind
+    {
+        None = 0,
+        Wall = 1,
+        Door = 2,
+        GuildDoor = 3,
+        Remove = 4
     }
     #endregion
     

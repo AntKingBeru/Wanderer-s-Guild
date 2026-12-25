@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:wg="WanderersGuild">
+    <ui:VisualElement name="tools-root" class="tools-root" picking-mode="Ignore">
+
+        <!-- Beside the cursor: cost / refund, or why it can't be done. -->
+        <ui:VisualElement name="tools-cursor" class="pixel-window tools-cursor" picking-mode="Ignore">
+            <wg:OutlinedText name="tools-cursor-text" text="10g" />
+        </ui:VisualElement>
+
+        <!-- Bottom bar: hint line, then the four tools. Picks, so the world under it doesn't. -->
+        <ui:VisualElement name="tools-bar" class="pixel-window tools-bar" picking-mode="Position">
+            <wg:OutlinedText name="tools-hint" class="tools-hint" text="Z wall · X door · G guild door · Del remove · B exit" />
+            <ui:VisualElement class="tools-buttons" picking-mode="Ignore">
+                <ui:Button name="tool-wall" class="pixel-button tool-button"><wg:OutlinedText text="Wall" /></ui:Button>
+                <ui:Button name="tool-door" class="pixel-button tool-button"><wg:OutlinedText text="Door" /></ui:Button>
+                <ui:Button name="tool-guild-door" class="pixel-button tool-button"><wg:OutlinedText text="Guild Door" /></ui:Button>
+                <ui:Button name="tool-remove" class="pixel-button tool-button"><wg:OutlinedText text="Remove" /></ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

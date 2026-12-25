@@ -235,6 +235,9 @@ namespace WanderersGuild
         
         // The guild door was built for the first time (objectives; adventurers start coming). Arg: the guild door.
         public static readonly UnityEvent<PlacedRoomPart> OnGuildDoorBuilt = new();
+        
+        // The build tool in hand changed (None when backing out or leaving build mode). Arg: the new tool.
+        public static readonly UnityEvent<BuildToolKind> OnBuildToolChanged = new();
         #endregion
 
         #region Facilities
