@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9104b5c6610770542b1333ed4f96b13b, type: 3}
   m_Name: ClassDatabase
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ClassDatabase
-  classes: []
+  classes:
+  - {fileID: 11400000, guid: f60979502e171064493b23afb6519ce8, type: 2}
+  - {fileID: 11400000, guid: d6b5f9ac931d6184089e5fc76579c73e, type: 2}
+  - {fileID: 11400000, guid: fa2caf9a76c95584da47812d738ec051, type: 2}
