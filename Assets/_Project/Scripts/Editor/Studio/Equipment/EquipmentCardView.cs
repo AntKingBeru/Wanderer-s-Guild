@@ -3,6 +3,7 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 using UnityEngine.UIElements;
 using WanderersGuild;
@@ -17,20 +18,25 @@ namespace WanderersGuild.EditorTools.Studio
         private readonly CardScaler _scaler = new();
         private readonly EquipmentCardLayout _layout;
         private readonly Action _onChanged;
+        private readonly Action<string> _onStatus;
         private readonly List<EditableTint> _tints = new();
         private EquipmentDraft _draft;
+        private IReadOnlyList<EquipmentData> _equipments = Array.Empty<EquipmentData>();
         private EquipmentSettings settings = new();
         private int totalBudget = 0;
 
         public VisualElement Root => _layout.Root;
 
-        public EquipmentCardView(Action onChanged, Action<string> onRefused)
+        public EquipmentCardView(Action onChanged, Action<string> onStatus)
         {
             _onChanged = onChanged;
+            _onStatus = onStatus;
             _layout = new EquipmentCardLayout(_scaler);
             
-            _layout.Rank.SetChoices(Labels(Ranks, RankLabel));
-            _layout.Type.SetChoices(Labels(Types, TypeLabel));
+            var nameBox = TextLimits.EquipmentName;
+            TextLimitGuard.Attach(_layout.Name, CleanName, text => text.Length, nameBox.CharsPerLine,
+                text => Edit(draft => draft.DisplayName = text),
+                () => onStatus($"Name: at most {nameBox.CharsPerLine} characters, no spaces."));
 
             totalBudget = settings.StatBudget(GuildRank.F, false);
             
@@ -55,14 +61,14 @@ namespace WanderersGuild.EditorTools.Studio
                 }
             };
             
+            _layout.Stats.Refused += message => onStatus($"Growth: {message}");
+            
             _layout.Icon.Picked += item =>
             {
                 var sprite = item as Sprite;
                 _layout.Icon.SetItem(sprite);
                 Edit(draft => draft.Icon = sprite);
             };
-            ResetAllData();
-            GuardTexts(onRefused);
             ListenToPickers();
             AddTints();
             
@@ -70,10 +76,21 @@ namespace WanderersGuild.EditorTools.Studio
 
         public void SetZoom(int zoom) => _scaler.SetZoom(zoom);
 
-        public void Bind(EquipmentDraft draft)
+        // Shows a draft. classes = every saved class (for the upgrade choices).
+        public void Bind(EquipmentDraft draft, IReadOnlyList<EquipmentData> equipments)
         {
             _draft = draft;
-            Show();
+            _equipments = equipments ?? Array.Empty<EquipmentData>();
+            if (_draft == null)
+                return;
+
+            if (_layout.Name.value != draft.DisplayName)
+                _layout.Name.SetValueWithoutNotify(draft.DisplayName);
+            _layout.Stats.SetValue(draft.Stats);
+            _layout.Icon.SetItem(draft.Icon);
+            ShowRanks();
+            ShowTypes();
+            RefreshTints();
         }
 
         // Puts the caret in the name (where a new request starts).
@@ -83,34 +100,14 @@ namespace WanderersGuild.EditorTools.Studio
             ResetAllData();
         }
 
-        private void Show()
-        {
-            if (_draft == null)
-                return;
-
-            SetText(_layout.Name, _draft.DisplayName);
-            _layout.Rank.SetValue(RankLabel(_draft.Rank));
-            _layout.Price.SetValue(_draft.Price);
-            _layout.Type.SetValue(TypeLabel(_draft.Type));
-            
-            RefreshTints();
-        }
-
-        private void GuardTexts(Action<string> onRefused)
-        {
-            var title = TextLimits.EquipmentName;
-            TextLimitGuard.Attach(_layout.Name, CleanName, text => text.Length, title.CharsPerLine,
-                text => Edit(draft => draft.DisplayName = text),
-                () => onRefused($"Name: at most {title.CharsPerLine} characters."));
-        }
-
         private void ListenToPickers()
         {
             _layout.Rank.Field.RegisterValueChangedCallback(_ =>
             {
                 PickUnlockRank(_layout.Rank.Field.index);
+                // Resets stats to avoid bugs
                 UpdateTotalBudget();
-                _layout.UsedBudget.SetValue(_draft.Stats.Total);
+                ResetBudget();
             });
             _layout.Type.Field.RegisterValueChangedCallback(_ =>
             {
@@ -123,11 +120,11 @@ namespace WanderersGuild.EditorTools.Studio
                     _layout.TwoHanded.SetValueWithoutNotify(true);
                     _draft.TwoHanded = true;
                     UpdateTotalBudget(); // affected by twoHanded or not
+                    ResetBudget();
                 } 
                 else if (EquipmentTypeRules.CanBeTwoHanded(_draft.Type))
                 {
                     ShowTwoHanded(true);
-                    _layout.TwoHanded.SetEnabled(true);
                 }
                 else
                 {
@@ -137,6 +134,7 @@ namespace WanderersGuild.EditorTools.Studio
                     _layout.TwoHanded.SetValueWithoutNotify(false);
                     _draft.TwoHanded = false;
                     UpdateTotalBudget(); // affected by twoHanded or not
+                    ResetBudget();
                 }
             });
             _layout.Price.Field.RegisterValueChangedCallback(evt =>
@@ -148,6 +146,7 @@ namespace WanderersGuild.EditorTools.Studio
             {
                 _draft.TwoHanded = evt.newValue;
                 UpdateTotalBudget();
+                ResetBudget();
             });
         }
 
@@ -169,12 +168,6 @@ namespace WanderersGuild.EditorTools.Studio
 
             _draft.Type = Types[index];
             Changed();
-        }
-
-        private void Pick<T>(int index, T[] values, Action<EquipmentDraft, T> apply)
-        {
-            if (index >= 0 && index < values.Length)
-                Edit(draft => apply(draft, values[index]));
         }
 
         private void Edit(Action<EquipmentDraft> apply)
@@ -203,6 +196,7 @@ namespace WanderersGuild.EditorTools.Studio
             _tints.Add(new EditableTint(_layout.Type.Field, _layout.Type.Input, fill));
             foreach (var number in _layout.Stats.Numbers)
                 _tints.Add(new EditableTint(number.Field, number.Input, fill));
+            _tints.Add(new EditableTint(_layout.Icon.Root, _layout.Icon.Root, fill));
         }
 
         private void RefreshTints()
@@ -215,41 +209,33 @@ namespace WanderersGuild.EditorTools.Studio
         private static string CleanName(string text) =>
             text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
 
-        private static string CleanDescription(string text) =>
-            text.Replace("\r\n", "\n").Replace('\r', '\n').Replace('\t', ' ');
-
-        private static string RankLabel(GuildRank rank) => $"Rank {rank}";
-        
-        private static string TypeLabel(EquipmentType type) => $"{type}";
-
-        private static List<string> Labels<T>(T[] values, Func<T, string> label)
-        {
-            List<string> labels = new(values.Length);
-            labels.AddRange(values.Select(label));
-            return labels;
-        }
-
-        private static void SetText(BaseField<string> field, string value)
-        {
-            if (field.value != value)
-                field.SetValueWithoutNotify(value);
-        }
-
         private void UpdateTotalBudget()
         {
             totalBudget = settings.StatBudget(_draft.Rank, _draft.TwoHanded);
             _layout.MaxBudget.SetValue(totalBudget);
         }
 
-        private void ShowTwoHanded(bool shouldShow)
+        private void ShowTwoHanded(bool? shouldShow = null)
         {
-            if (shouldShow)
+            var show = false;
+            if (shouldShow == null)
             {
+                show = EquipmentTypeRules.CanBeTwoHanded(_draft.Type);
+            }
+            else
+            {
+                show = shouldShow.Value;
+            }
+            
+            if (show)
+            {
+                _layout.TwoHanded.SetEnabled(true);
                 _layout.TwoHanded.style.display = DisplayStyle.Flex;
                 _layout.TwoHandedLabel.style.display = DisplayStyle.Flex;
             }
             else
             {
+                _layout.TwoHanded.SetEnabled(false);
                 _layout.TwoHanded.style.display = DisplayStyle.None;
                 _layout.TwoHandedLabel.style.display = DisplayStyle.None;
             }
@@ -262,6 +248,32 @@ namespace WanderersGuild.EditorTools.Studio
             _layout.Stats.SetValue(_draft.Stats);
             UpdateTotalBudget();
             _layout.UsedBudget.SetValue(_draft.Stats.Total);
+        }
+
+        private void ShowRanks()
+        {
+            _layout.Rank.SetChoices(Ranks.Select(rank => $"Rank {rank.ToString()}").ToList());
+            _layout.Rank.SetValue($"Rank {_draft.Rank.ToString()}");
+            _layout.MaxBudget.SetValue(totalBudget);
+            _layout.UsedBudget.SetValue(_draft.Stats.Total);
+        }
+
+        private void ShowTypes()
+        {
+            _layout.Type.SetChoices(Types.Select(type => type.ToString()).ToList());
+            _layout.Type.SetValue(_draft.Type.ToString());
+            ShowTwoHanded();
+        }
+
+        private void ResetBudget()
+        {
+            // Checking if need to reset
+            if (_draft.Stats.Total > totalBudget)
+            {
+                _draft.Stats = new StatBlock(0, 0, 0, 0, 0, 0);
+                _layout.Stats.SetValue(_draft.Stats);
+                _layout.UsedBudget.SetValue(_draft.Stats.Total);
+            }
         }
     }
 }

@@ -90,10 +90,6 @@ namespace WanderersGuild.EditorTools.Studio
 
         private static int Compare(EquipmentData a, EquipmentData b)
         {
-            var byRank = a.DisplayName.CompareTo(b.DisplayName);
-            if (byRank != 0)
-                return byRank;
-            
             var byName = string.Compare(a.DisplayName, b.DisplayName, StringComparison.OrdinalIgnoreCase);
             return byName != 0 ? byName : string.CompareOrdinal(a.DisplayName, b.DisplayName);
         }
