@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RequestData
   id: request_Investigate
   displayName: Investigate
-  objective: 'Investigate missing the baker in village.
+  objective: 'Investigate the missing baker in the village.
 
     - B.T.U'
   category: 3
@@ -23,4 +23,4 @@ MonoBehaviour:
   recommendedPartySize: 2
   reward:
     gold: 150
-  durationDays: 8
+  durationDays: 3

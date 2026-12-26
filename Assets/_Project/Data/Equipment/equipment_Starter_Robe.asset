@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca596db2f1f210e4899eeba125812138, type: 3}
+  m_Name: equipment_Starter_Robe
+  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.EquipmentData
+  id: equipment_Starter_Robe
+  displayName: Starter Robe
+  icon: {fileID: -5776253253771959580, guid: 3cd2899f5d4183346b41901f434daafc, type: 3}
+  type: 0
+  twoHanded: 0
+  rank: 0
+  stats:
+    strength: 0
+    agility: 1
+    vitality: 0
+    intelligence: 1
+    faith: 0
+    charm: 1
+  price: 25
+  armoryLevel: 1

@@ -25,4 +25,4 @@ MonoBehaviour:
   recommendedPartySize: 2
   reward:
     gold: 160
-  durationDays: 5
+  durationDays: 2
