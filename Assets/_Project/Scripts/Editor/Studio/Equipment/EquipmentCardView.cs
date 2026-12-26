@@ -28,7 +28,7 @@ namespace WanderersGuild.EditorTools.Studio
         {
             _onChanged = onChanged;
             _layout = new EquipmentCardLayout(_scaler);
-
+            
             _layout.Rank.SetChoices(Labels(Ranks, RankLabel));
             _layout.Type.SetChoices(Labels(Types, TypeLabel));
 
@@ -54,9 +54,18 @@ namespace WanderersGuild.EditorTools.Studio
                     _layout.UsedBudget.SetValue(_draft.Stats.Total);
                 }
             };
+            
+            _layout.Icon.Picked += item =>
+            {
+                var sprite = item as Sprite;
+                _layout.Icon.SetItem(sprite);
+                Edit(draft => draft.Icon = sprite);
+            };
+            ResetAllData();
             GuardTexts(onRefused);
             ListenToPickers();
             AddTints();
+            
         }
 
         public void SetZoom(int zoom) => _scaler.SetZoom(zoom);
@@ -68,7 +77,11 @@ namespace WanderersGuild.EditorTools.Studio
         }
 
         // Puts the caret in the name (where a new request starts).
-        public void FocusName() => _layout.Name.schedule.Execute(() => _layout.Name.Focus());
+        public void FocusName()
+        {
+            _layout.Name.schedule.Execute(() => _layout.Name.Focus());
+            ResetAllData();
+        }
 
         private void Show()
         {
@@ -240,6 +253,15 @@ namespace WanderersGuild.EditorTools.Studio
                 _layout.TwoHanded.style.display = DisplayStyle.None;
                 _layout.TwoHandedLabel.style.display = DisplayStyle.None;
             }
+        }
+
+        private void ResetAllData()
+        {
+            if (_draft == null) return;
+            ShowTwoHanded(false);
+            _layout.Stats.SetValue(_draft.Stats);
+            UpdateTotalBudget();
+            _layout.UsedBudget.SetValue(_draft.Stats.Total);
         }
     }
 }

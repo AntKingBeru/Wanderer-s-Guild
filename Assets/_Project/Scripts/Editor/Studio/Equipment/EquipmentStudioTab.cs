@@ -193,6 +193,7 @@ namespace WanderersGuild.EditorTools.Studio
             hasDraft = true;
             ShowDraft();
             _meta.SetStatus(status);
+            _card.FocusName();
         }
 
         private void ShowDraft()

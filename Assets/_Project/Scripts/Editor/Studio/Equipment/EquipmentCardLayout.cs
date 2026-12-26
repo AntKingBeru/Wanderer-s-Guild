@@ -52,7 +52,8 @@ namespace WanderersGuild.EditorTools.Studio
             card.Add(CardStyle.Line(scaler, typeRow.ToArray()));
             
             card.Add(CardStyle.Gap(EquipmentStudioConfig.SmallGap, scaler));
-
+            
+            // Two handed
             TwoHanded = new Toggle();
             TwoHandedLabel = Label("Two Handed", false, small, scaler, true);
             List<VisualElement> twoHandedRow = new();
@@ -61,6 +62,9 @@ namespace WanderersGuild.EditorTools.Studio
             twoHandedRow.Add(TwoHanded);
             twoHandedRow.Add(TwoHandedLabel);
             card.Add(CardStyle.Line(scaler, twoHandedRow.ToArray()));
+            
+            TwoHanded.style.display = DisplayStyle.None;
+            TwoHandedLabel.style.display = DisplayStyle.None;
             
             card.Add(CardStyle.Gap(EquipmentStudioConfig.SmallGap, scaler));
             
