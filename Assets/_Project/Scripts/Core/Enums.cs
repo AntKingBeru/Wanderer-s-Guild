@@ -421,7 +421,22 @@ namespace WanderersGuild
     {
         Place = 0,
         Move = 1,
-        Remove = 2
+        Remove = 2,
+        RankUp = 3 // One rank up (cost added to what was paid)
+    }
+    
+    // The kind of room a room station makes. For code and editor tools only — the player never sees it.
+    // NOTE: Values are saved in station assets; append new ones at the end.
+    public enum RoomType
+    {
+        None = 0, // Not set (a hallway has no stations; a station left at None is refused).
+        Office = 1,
+        GuildHall = 2,
+        Lodging = 3,
+        Tavern = 4,
+        Alchemist = 5,
+        Infirmary = 6,
+        Armory = 7
     }
     #endregion
     

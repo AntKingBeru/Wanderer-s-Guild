@@ -1477,11 +1477,12 @@ namespace WanderersGuild
         // The placed item (Move / Remove only).
         public int ItemId { get; }
 
-        // Where it goes (Place / Move only).
+        // Where it goes (Place / Move only / RankUp only).
         public ItemPlacement Placement { get; }
 
         public static ItemRequest Place(PlaceableData data, ItemPlacement placement) => new(ItemChangeKind.Place, data, 0, placement);
         public static ItemRequest Move(int itemId, ItemPlacement placement) => new(ItemChangeKind.Move, null, itemId, placement);
+        public static ItemRequest RankUp(int itemId) => new(ItemChangeKind.RankUp, null, itemId, default);
         public static ItemRequest Remove(int itemId) => new(ItemChangeKind.Remove, null, itemId, default);
     }
 
@@ -1493,19 +1494,22 @@ namespace WanderersGuild
         [SerializeField] private string itemId;
         [SerializeField] private ItemPlacement placement;
         [SerializeField] private long paid;
+        [SerializeField] private GuildRank rank;
 
-        public SavedItem(int id, string itemId, ItemPlacement placement, long paid)
+        public SavedItem(int id, string itemId, ItemPlacement placement, long paid, GuildRank rank)
         {
             this.id = id;
             this.itemId = itemId;
             this.placement = placement;
             this.paid = paid;
+            this.rank = rank;
         }
 
         public int Id => id;
         public string ItemId => itemId;
         public ItemPlacement Placement => placement;
         public long Paid => paid;
+        public GuildRank Rank => rank;
     }
 
     // Everything an item asset's shared fields hold, written in one go (the Build Studio; the item self-test).

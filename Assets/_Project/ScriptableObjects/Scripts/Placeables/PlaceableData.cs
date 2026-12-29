@@ -1,5 +1,7 @@
-// What every item type shares (room stations, furniture, decorations, lights): cost, unlock rank, model, cells it covers
-// and where it goes.
+// What every item type shares (room stations, furniture, decorations, lights): cost, unlock rank, model, cells it covers,
+// where it goes, and its rank-up costs (none unless the type has ranks).
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -51,6 +53,9 @@ namespace WanderersGuild
 
         // Whether it may also stand on top of another item (decorations and lights choose; others never).
         public virtual bool CanGoOnItems => false;
+
+        // Gold for each rank-up from the unlock rank, in order (room stations and furniture; empty = it never ranks up).
+        public virtual IReadOnlyList<long> RankUpCosts => Array.Empty<long>();
 
         protected virtual void OnValidate()
         {

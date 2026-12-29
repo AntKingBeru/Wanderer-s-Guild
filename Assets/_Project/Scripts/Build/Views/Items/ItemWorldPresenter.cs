@@ -37,6 +37,7 @@ namespace WanderersGuild
             GameEventsRelay.OnItemPlaced.AddListener(OnItemChanged);
             GameEventsRelay.OnItemMoved.AddListener(OnItemChanged);
             GameEventsRelay.OnItemRemoved.AddListener(OnItemChanged);
+            GameEventsRelay.OnItemRankChanged.AddListener(OnItemChanged);
             GameEventsRelay.OnRoomsChanged.AddListener(OnRoomsChanged);
             Refresh();
         }
@@ -46,6 +47,7 @@ namespace WanderersGuild
             GameEventsRelay.OnItemPlaced.RemoveListener(OnItemChanged);
             GameEventsRelay.OnItemMoved.RemoveListener(OnItemChanged);
             GameEventsRelay.OnItemRemoved.RemoveListener(OnItemChanged);
+            GameEventsRelay.OnItemRankChanged.RemoveListener(OnItemChanged);
             GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
         }
 
@@ -71,7 +73,8 @@ namespace WanderersGuild
             Repaint();
         }
 
-        // NOTE: A move raises one event per item carried along — syncing again is a no-op for models already right.
+        // NOTE: A move raises one event per item carried along — syncing again is a no-op for models already right. A rank-up
+        // makes a new item object, so its model is made again (ready for rank-specific models later).
         private void OnItemChanged(PlacedItem _) => Refresh();
 
         private void OnRoomsChanged(RoomMap _) => _cutaway.Invalidate();

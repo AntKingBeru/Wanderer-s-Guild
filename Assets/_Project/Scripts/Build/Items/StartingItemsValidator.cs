@@ -1,5 +1,5 @@
-// Checks a starting layout's items by the item rules, one by one in list order (hosts before what stands on them), and
-// builds the item layout they make.
+// Checks a starting layout's items by the item rules, one by one in list order (hosts before what stands on them), then the
+// room stations against their rooms, and builds the item layout they make.
 using System.Collections.Generic;
 
 namespace WanderersGuild
@@ -21,12 +21,22 @@ namespace WanderersGuild
                     continue;
                 }
 
+                if (entry.Item is RoomStationData { RoomType: RoomType.None })
+                {
+                    report.Error($"'{entry.Item.Id}' has no room type set.");
+                    continue;
+                }
+
                 var problem = ItemChecker.Problem(new ItemSiteContext(layout, map, items), entry.Item, entry.Placement);
                 if (problem != null)
                     report.Error($"'{entry.Item.Id}' at {entry.Placement.Origin}: {problem}");
                 else
                     items.Add(entry.Item, entry.Placement, 0, i + 1);
             }
+
+            var stations = RoomStationsCheck.Problem(map, items);
+            if (stations != null)
+                report.Error(stations);
 
             report.Items = items;
             return items;

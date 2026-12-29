@@ -1,5 +1,5 @@
-// Turns an item request (place, move, remove) into a checked plan: unlock rank, gold, the fit rules, extra validators,
-// and the item layout it would produce (a moved item takes what stands on it along).
+// Turns an item request (place, move, remove, rank up) into a checked plan: unlock rank, gold, the fit rules, extra
+// validators, and the item layout it would produce (a moved item takes what stands on it along).
 using System.Linq;
 using System.Collections.Generic;
 
@@ -12,7 +12,7 @@ namespace WanderersGuild
         public const string HoldsItems = "Take the items off it first.";
         public const string NotEnoughGold = "Not enough gold.";
 
-        // rank: the guild's rank (unlocks). refundShare: GameConfig › Build › Item Refund.
+        // rank: the guild's rank (unlocks, rank-up cap). refundShare: GameConfig › Build › Item Refund.
         public static ItemPlan Plan(in ItemRequest request, ItemSiteContext site, GuildRank rank, long gold, float refundShare,
             IReadOnlyList<IItemChangeValidator> validators = null)
         {
@@ -47,6 +47,14 @@ namespace WanderersGuild
                     carried = Carry(items, preview, moving, item);
                     break;
 
+                case ItemChangeKind.RankUp:
+                    if (!items.TryGet(request.ItemId, out var ranking))
+                        return Refused(request, site, NotHere);
+                    if (!ItemRanks.TryNext(ranking, rank, out var next, out cost, out var rankProblem))
+                        return Refused(request, site, rankProblem, cost);
+                    item = preview.RankUp(ranking.Id, next, cost);
+                    break;
+
                 default:
                     if (!items.TryGet(request.ItemId, out item))
                         return Refused(request, site, NotHere);
@@ -66,9 +74,9 @@ namespace WanderersGuild
                 }
 
             // NOTE: Last, so a spot that's wrong anyway says why rather than "not enough gold".
-            return cost > gold ?
-                Refused(request, site, NotEnoughGold, cost) :
-                new ItemPlan(request, BuildCheck.Ok(cost), items.Version, site.Layout.Version, preview, item, carried);
+            if (cost > gold)
+                return Refused(request, site, NotEnoughGold, cost);
+            return new ItemPlan(request, BuildCheck.Ok(cost), items.Version, site.Layout.Version, preview, item, carried);
         }
 
         // NOTE: Items on top keep their spot on the host (turned with it), so they fit wherever it fits — not checked again.

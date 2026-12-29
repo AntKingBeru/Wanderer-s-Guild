@@ -1,5 +1,5 @@
-// Editor check of the items (3d): placement rules, moves (carrying what stands on top) and removals, room-part changes
-// around items, Active rooms, saving, starting items, world poses, the cells they block, and the item tools' aiming.
+// Editor check of the items (3d–3e): placement rules, moves and removals, room-part changes around items, Active rooms,
+// saving, starting items, poses, blocked cells, tool aiming, room types and station sizes, ranks, and furniture links.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
@@ -146,6 +146,9 @@ namespace WanderersGuild.EditorTools.Build
             StartingItemCases(layout, map, table, candle);
             ToolCases(layout, grid, table, board, candle, locked);
             PoseCases(grid, table, board, candle);
+            RoomRuleCases(layout, map);
+            RankCases(layout, map);
+            FurnitureCases(map);
 
             var blocked = new HashSet<Vector2Int>();
             ItemNavBlocks.Collect(items, blocked);
@@ -259,12 +262,122 @@ namespace WanderersGuild.EditorTools.Build
                 Object.DestroyImmediate(host);
             }
         }
+        
+                // Room types (3e): one kind of station per room (worked out from the stations), wall changes that would join two kinds
+        // refused, and station size limits either way round.
+        private static void RoomRuleCases(BuildingLayout layout, RoomMap map)
+        {
+            var desk = Station("office_desk", RoomType.Office);
+            var bar = Station("bar", RoomType.Tavern);
+            var crate = Station("crate", RoomType.None);
+            var rules = new IItemChangeValidator[] { new StationRoomRule() };
+            var roomA = map.RoomOfCell(V(-37, -36));
+            var roomB = map.RoomOfCell(V(-30, -36));
+
+            var items = new ItemLayout();
+            var plan = Plan(layout, map, items, ItemRequest.Place(desk, Floor(-37, -36)), validators: rules);
+            Expect(plan.Allowed, $"an office desk in a hallway ({plan.Check.Reason})");
+            items = plan.Preview;
+            var deskId = plan.Item.Id;
+            Expect(ItemRooms.TypeOf(roomA, map, items) == RoomType.Office && ItemRooms.TypeOf(roomB, map, items) == RoomType.None,
+                "room A is an office now; room B is still a hallway");
+            ExpectRefused(Plan(layout, map, items, ItemRequest.Place(bar, Floor(-35, -36)), validators: rules),
+                StationRoomRule.OtherType, "a tavern bar in the office");
+            Expect(Plan(layout, map, items, ItemRequest.Place(desk, Floor(-35, -36)), validators: rules).Allowed,
+                "a second office desk joins it");
+            Expect(Plan(layout, map, items, ItemRequest.Move(deskId, Floor(-35, -35)), validators: rules).Allowed,
+                "the office's only desk moves around its room");
+            ExpectRefused(Plan(layout, map, items, ItemRequest.Place(crate, Floor(-35, -36)), validators: rules),
+                StationRoomRule.NoType, "a station with no room type");
+
+            plan = Plan(layout, map, items, ItemRequest.Place(bar, Floor(-30, -36)), validators: rules);
+            Expect(plan.Allowed, $"a bar makes room B a tavern ({plan.Check.Reason})");
+            items = plan.Preview;
+            ExpectRefused(Plan(layout, map, items, ItemRequest.Move(deskId, Floor(-30, -34)), validators: rules),
+                StationRoomRule.OtherType, "the office desk moved into the tavern");
+
+            var current = items;
+            var evaluator = new RoomChangeEvaluator(1f);
+            evaluator.AddValidator(new RoomStationsRule(() => current));
+            layout.TryGet(Z(7, 6), out var between);
+            var change = RoomPartPlanner.Remove(layout, between, out var why);
+            var partPlan = evaluator.Evaluate(layout, map, change, 1000, why);
+            Expect(!partPlan.Allowed && partPlan.Check.Reason == RoomStationsCheck.Mixed,
+                $"taking down the wall between the office and the tavern is refused ({partPlan.Check.Reason})");
+
+            var hearth = Station("hearth", RoomType.Tavern, new Vector2Int(4, 12), new Vector2Int(10, 16));
+            Expect(StationRoomFit.Problem(hearth, new Vector2Int(12, 4)) == null &&
+                   StationRoomFit.Problem(hearth, new Vector2Int(8, 8)) == "The room is too small for the hearth." &&
+                   StationRoomFit.Problem(hearth, new Vector2Int(12, 20)) == "The room is too big for the hearth.",
+                "station sizes compare either way round (4 × 12 fits a 12 × 4 room)");
+            ExpectRefused(Plan(layout, map, items, ItemRequest.Place(hearth, Floor(-30, -34)), validators: rules),
+                "The room is too small for the hearth.", "a hearth needing 4 × 12 in an 8 × 8 tavern");
+        }
+
+        // Ranks: items start at their unlock rank, rank up one letter per cost up to the guild's rank, keep their rank
+        // when moved, refund half of everything paid, and save their rank.
+        private static void RankCases(BuildingLayout layout, RoomMap map)
+        {
+            var rack = Item<FurnitureData>("rack", PlaceableMount.Floor, Vector2Int.one, 10, GuildRank.E);
+            rack.ApplyFurniture(null, new long[] { 15, 25 });
+
+            var items = new ItemLayout();
+            var plan = Plan(layout, map, items, ItemRequest.Place(rack, Floor(-35, -35)), GuildRank.E);
+            items = plan.Preview;
+            var id = plan.Item.Id;
+            Expect(plan.Item.Rank == GuildRank.E && ItemRanks.Highest(rack) == GuildRank.C,
+                "a rack starts at its unlock rank (E) and tops out two ranks up (C)");
+            ExpectRefused(Plan(layout, map, items, ItemRequest.RankUp(id), GuildRank.E), "Needs guild rank D.",
+                "ranking it past the guild's rank");
+
+            plan = Plan(layout, map, items, ItemRequest.RankUp(id), GuildRank.D);
+            Expect(plan.Allowed && plan.Check.NetCost == 15 && plan.Item.Rank == GuildRank.D && plan.Item.Paid == 25,
+                $"E → D costs 15 and is added to what was paid ({plan.Check.Reason})");
+            items = plan.Preview;
+            plan = Plan(layout, map, items, ItemRequest.RankUp(id), GuildRank.S);
+            Expect(plan.Allowed && plan.Check.NetCost == 25 && plan.Item.Rank == GuildRank.C, "D → C costs 25");
+            items = plan.Preview;
+            ExpectRefused(Plan(layout, map, items, ItemRequest.RankUp(id), GuildRank.S), ItemRanks.AtTop, "a third rank-up");
+
+            plan = Plan(layout, map, items, ItemRequest.Move(id, Floor(-36, -35)), GuildRank.S);
+            Expect(plan.Allowed && plan.Item.Rank == GuildRank.C, "moving it keeps its rank");
+            plan = Plan(layout, map, items, ItemRequest.Remove(id), GuildRank.S);
+            Expect(plan.Allowed && plan.Check.NetCost == -25, $"removing it refunds half of 10 + 15 + 25 (got {plan.Check.NetCost})");
+
+            var save = new GameSaveData();
+            ItemPersistence.WriteTo(save, items);
+            var restored = ItemPersistence.FromSave(save.Items, save.NextItemId, itemId => itemId == rack.Id ? rack : null);
+            Expect(restored.TryGet(id, out var back) && back.Rank == GuildRank.C && back.Paid == 50, "a save keeps its rank");
+        }
+
+        // Furniture links: furniture works only in a room with one of the stations it lists; elsewhere it's allowed but
+        // does nothing.
+        private static void FurnitureCases(RoomMap map)
+        {
+            var armory = Station("armory_counter", RoomType.Armory);
+            var rack = Item<FurnitureData>("weapon_rack", PlaceableMount.Floor, Vector2Int.one, 10);
+            rack.ApplyFurniture(new[] { armory }, null);
+
+            var items = new ItemLayout();
+            items.Add(armory, Floor(-37, -36), 0);
+            var inArmory = items.Add(rack, Floor(-35, -35), 0);
+            var inHallway = items.Add(rack, Floor(-30, -35), 0);
+            Expect(FurnitureLinks.Works(inArmory, map, items) && !FurnitureLinks.Works(inHallway, map, items),
+                "a weapon rack works beside its armory station and does nothing in a hallway");
+        }
+
+        private static RoomStationData Station(string id, RoomType type, Vector2Int? min = null, Vector2Int? max = null)
+        {
+            var station = Item<RoomStationData>(id, PlaceableMount.Floor, Vector2Int.one, 20);
+            station.ApplyStation(type, min.HasValue, min ?? Vector2Int.one, max.HasValue, max ?? Vector2Int.one, null);
+            return station;
+        }
 
         private static bool Near(Vector3 a, Vector3 b) => (a - b).sqrMagnitude < 1e-4f;
 
         private static ItemPlan Plan(BuildingLayout layout, RoomMap map, ItemLayout items, ItemRequest request,
-            GuildRank rank = GuildRank.F, long gold = 1000) =>
-            ItemPlanner.Plan(request, new ItemSiteContext(layout, map, items), rank, gold, 0.5f);
+            GuildRank rank = GuildRank.F, long gold = 1000, IReadOnlyList<IItemChangeValidator> validators = null) =>
+            ItemPlanner.Plan(request, new ItemSiteContext(layout, map, items), rank, gold, 0.5f, validators);
 
         private static void ExpectRefused(ItemPlan plan, string reason, string what) =>
             Expect(!plan.Allowed && plan.Check.Reason == reason, $"{what} is refused (got '{plan.Check.Reason}')");

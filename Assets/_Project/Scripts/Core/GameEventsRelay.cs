@@ -244,6 +244,9 @@ namespace WanderersGuild
 
         // An item was moved (same id, new place). Arg: the item as it stands now.
         public static readonly UnityEvent<PlacedItem> OnItemMoved = new();
+        
+        // An item (room station, furniture) ranked up. Arg: the item as it stands now.
+        public static readonly UnityEvent<PlacedItem> OnItemRankChanged = new();
 
         // An item was removed. Arg: the item that went.
         public static readonly UnityEvent<PlacedItem> OnItemRemoved = new();

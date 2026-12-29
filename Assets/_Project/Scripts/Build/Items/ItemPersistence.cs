@@ -1,5 +1,5 @@
-// Writes the items into a save and reads them back (types by id; unknown types are dropped with a warning), and lays down
-// the starting layout's items.
+// Writes the items into a save and reads them back (types by id, with their ranks; unknown types are dropped with a warning),
+// and lays down the starting layout's items.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ namespace WanderersGuild
         public static void WriteTo(GameSaveData data, ItemLayout items)
         {
             var saved = new List<SavedItem>(items.Count);
-            saved.AddRange(items.Items.Select(item => new SavedItem(item.Id, item.Data.Id, item.Placement, item.Paid)));
+            saved.AddRange(items.Items.Select(item => new SavedItem(item.Id, item.Data.Id, item.Placement, item.Paid, item.Rank)));
             data.SetItems(saved);
             data.NextItemId = items.NextId;
         }
@@ -28,14 +28,16 @@ namespace WanderersGuild
                     Debug.LogWarning($"[Build] Saved item #{entry.Id} uses '{entry.ItemId}', which isn't an item any more; dropped.");
                     continue;
                 }
-                if (items.Add(data, entry.Placement, entry.Paid, entry.Id) == null)
+                // NOTE: A rank below the item's unlock rank (an older save) is raised to it.
+                if (items.Add(data, entry.Placement, entry.Paid, entry.Id, entry.Rank) == null)
                     Debug.LogWarning($"[Build] Saved item #{entry.Id} shares its id with another item; dropped.");
             }
             items.ReserveIds(nextId);
             return items;
         }
 
-        // NOTE: Starting items are free (paid 0) and take ids 1, 2, 3… in list order — their HostIds were captured that way.
+        // NOTE: Starting items are free (paid 0), start at their unlock rank and take ids 1, 2, 3… in list order — their HostIds
+        // were captured that way.
         public static ItemLayout FromStartingLayout(StartingLayoutData asset)
         {
             var items = new ItemLayout();

@@ -22,7 +22,7 @@ MonoBehaviour:
   footprint: {x: 3, y: 2}
   walkable: 0
   surfaceHeight: 0
-  roomName: Station Room
+  roomType: 7
   hasMinRoomSize: 0
   minRoomSize: {x: 4, y: 4}
   hasMaxRoomSize: 0

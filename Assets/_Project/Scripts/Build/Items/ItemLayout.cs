@@ -15,13 +15,14 @@ namespace WanderersGuild
         public IEnumerable<PlacedItem> Items => _byId.Values;
         public int NextId => _nextId;
 
-        // NOTE: Goes up on every add, move and removal — a plan made against an older version is made again.
+        // NOTE: Goes up on every add, move, rank-up and removal — a plan made against an older version is made again.
         public int Version { get; private set; }
 
         public bool TryGet(int id, out PlacedItem item) => _byId.TryGetValue(id, out item);
 
-        // id ≤ 0 takes the next id (saves pass their own). Null when the id is taken or there's no item type.
-        public PlacedItem Add(PlaceableData data, ItemPlacement placement, long paid, int id = 0)
+        // id ≤ 0 takes the next id (saves pass their own); rank null = the unlock rank. Null when the id is taken or there's
+        // no item type.
+        public PlacedItem Add(PlaceableData data, ItemPlacement placement, long paid, int id = 0, GuildRank? rank = null)
         {
             if (!data)
                 return null;
@@ -31,18 +32,29 @@ namespace WanderersGuild
                 return null;
 
             _nextId = Mathf.Max(_nextId, id + 1);
-            var item = new PlacedItem(id, data, placement, paid);
+            var item = new PlacedItem(id, data, placement, paid, rank);
             _byId.Add(id, item);
             Version++;
             return item;
         }
 
-        // Same item (id, type, what was paid), new place. Null when it isn't here.
+        // Same item (id, type, rank, what was paid), new place. Null when it isn't here.
         public PlacedItem Move(int id, ItemPlacement placement)
         {
             if (!_byId.TryGetValue(id, out var item))
                 return null;
             item = item.MovedTo(placement);
+            _byId[id] = item;
+            Version++;
+            return item;
+        }
+
+        // Same item, one rank higher, its rank-up cost added to what was paid. Null when it isn't here.
+        public PlacedItem RankUp(int id, GuildRank rank, long cost)
+        {
+            if (!_byId.TryGetValue(id, out var item))
+                return null;
+            item = item.RankedUp(rank, cost);
             _byId[id] = item;
             Version++;
             return item;

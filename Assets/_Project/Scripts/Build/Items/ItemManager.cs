@@ -1,12 +1,13 @@
 // Owns the guild's items (room stations, furniture, decorations, lights): loads and saves them, checks and carries out
-// item changes (paying and refunding), and keeps room-part changes from taking items' places.
+// item changes (paying and refunding, rank-ups), and keeps room-part changes from breaking items or room stations.
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
 {
     // NOTE: Scene-scoped — untick "Persist Across Scenes". Order −29: right after BuildManager (−30), whose evaluator it
-    // hooks into (ItemsFitRule; ItemRoomContents for Active rooms). Logic only — ItemWorldPresenter shows the items.
+    // hooks into (ItemsFitRule, RoomStationsRule; ItemRoomContents for Active rooms). Logic only — ItemWorldPresenter shows
+    // the items.
     [DefaultExecutionOrder(-29)]
     public class ItemManager : Singleton<ItemManager>, ISaveContributor
     {
@@ -44,8 +45,10 @@ namespace WanderersGuild
             else if (data == null || data.RoomParts.Count == 0)
                 Items = ItemPersistence.FromStartingLayout(settings.StartingLayout);
 
+            AddValidator(new StationRoomRule());
             var build = BuildManager.Instance;
             build.Evaluator.AddValidator(new ItemsFitRule(() => Items));
+            build.Evaluator.AddValidator(new RoomStationsRule(() => Items));
             build.Evaluator.Contents = new ItemRoomContents(() => Items, build.Grid);
             build.RefreshRoomStates();
         }
@@ -66,7 +69,10 @@ namespace WanderersGuild
         public PlaceableData Find(string itemId) =>
             itemId != null && _catalog.TryGetValue(itemId, out var data) ? data : null;
 
-        // Extra item rules (3e), asked in the order added.
+        // A room's type, from its room stations (None = a hallway). For code and editor tools — never shown to the player.
+        public RoomType RoomTypeOf(Room room) => ItemRooms.TypeOf(room, BuildManager.Instance.Rooms, Items);
+
+        // Item rules beyond the fit rules (StationRoomRule first), asked in the order added.
         public void AddValidator(IItemChangeValidator validator)
         {
             if (validator != null && !_validators.Contains(validator))
@@ -83,7 +89,8 @@ namespace WanderersGuild
             return ItemPlanner.Plan(request, site, GuildRank, build.Wallet.Gold, _refundShare, _validators);
         }
 
-        // Carries out an allowed plan: pays (or refunds), swaps in its item layout, raises the item events.
+        // Carries out an allowed plan: pays (or refunds), swaps in its item layout, raises the item events. Rank-ups go
+        // through here too (ItemRequest.RankUp) — the station / furniture panels call it after the UI overhaul.
         // NOTE: A plan made before the items or the building last changed is checked again first.
         public bool TryCommit(ItemPlan plan)
         {
@@ -119,6 +126,9 @@ namespace WanderersGuild
                     foreach (var carried in plan.Carried)
                         GameEventsRelay.OnItemMoved.Invoke(carried);
                     break;
+                case ItemChangeKind.RankUp:
+                    GameEventsRelay.OnItemRankChanged.Invoke(plan.Item);
+                    return true;
                 default:
                     GameEventsRelay.OnItemRemoved.Invoke(plan.Item);
                     break;
