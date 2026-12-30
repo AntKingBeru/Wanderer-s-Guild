@@ -13,9 +13,9 @@ namespace WanderersGuild.EditorTools.Studio
             List<string> problems = new();
 
             var name = draft.DisplayName.Trim();
-            if (name.Any(char.IsWhiteSpace))
-                problems.Add("Name: no spaces.");
-            NameLimit.Check(TextLimits.ClassName, name, problems);
+            // if (name.Any(char.IsWhiteSpace))
+            //     problems.Add("Name: no spaces.");
+            NameLimit.Check(TextLimits.EquipmentName, name, problems);
 
             CheckGrowth(draft, problems);
             
@@ -35,7 +35,7 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: The spread must use exactly the class's own points per level (1–9).
         private static void CheckGrowth(EquipmentDraft draft, List<string> problems)
         {
-            var totalBudget = settings.StatBudget(GuildRank.F, false);
+            var totalBudget = settings.StatBudget(draft.Rank, draft.TwoHanded);
             if(draft.Stats.Total > totalBudget)
             {
                 problems.Add("Used budget is greater than total budget.");

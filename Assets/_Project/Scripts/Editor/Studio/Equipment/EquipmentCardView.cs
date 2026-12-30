@@ -36,7 +36,7 @@ namespace WanderersGuild.EditorTools.Studio
             var nameBox = TextLimits.EquipmentName;
             TextLimitGuard.Attach(_layout.Name, CleanName, text => text.Length, nameBox.CharsPerLine,
                 text => Edit(draft => draft.DisplayName = text),
-                () => onStatus($"Name: at most {nameBox.CharsPerLine} characters, no spaces."));
+                () => onStatus($"Name: at most {nameBox.CharsPerLine} characters."));
 
             totalBudget = settings.StatBudget(GuildRank.F, false);
             
@@ -88,8 +88,10 @@ namespace WanderersGuild.EditorTools.Studio
                 _layout.Name.SetValueWithoutNotify(draft.DisplayName);
             _layout.Stats.SetValue(draft.Stats);
             _layout.Icon.SetItem(draft.Icon);
-            ShowRanks();
+            _layout.Price.SetValue(draft.Price);
+            _layout.TwoHanded.SetValueWithoutNotify(draft.TwoHanded);
             ShowTypes();
+            ShowRanks();
             RefreshTints();
         }
 
@@ -254,8 +256,8 @@ namespace WanderersGuild.EditorTools.Studio
         {
             _layout.Rank.SetChoices(Ranks.Select(rank => $"Rank {rank.ToString()}").ToList());
             _layout.Rank.SetValue($"Rank {_draft.Rank.ToString()}");
-            _layout.MaxBudget.SetValue(totalBudget);
-            _layout.UsedBudget.SetValue(_draft.Stats.Total);
+            UpdateTotalBudget();
+            ResetBudget();
         }
 
         private void ShowTypes()
