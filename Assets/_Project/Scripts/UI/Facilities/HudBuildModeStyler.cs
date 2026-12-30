@@ -20,7 +20,7 @@ namespace WanderersGuild
                 return;
             }
 
-            _hud.EnableInClassList(BuildingClass, BuildModeController.HasInstance && BuildModeController.Instance.IsActive);
+            _hud.EnableInClassList(BuildingClass, BuildToolController.HasInstance && BuildToolController.Instance.IsActive);
             GameEventsRelay.OnBuildModeChanged.AddListener(OnBuildModeChanged);
         }
 

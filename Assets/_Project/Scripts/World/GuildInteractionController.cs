@@ -1,5 +1,5 @@
-// Hover + click for anything interactable in the world (guild objects, adventurers — by ray; bedrooms — by floor cell):
-// outline + name label; click → Interact.
+// Hover + click for anything interactable in the world (guild objects, adventurers — by ray): outline + name label;
+// click → Interact.
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,44 +12,35 @@ namespace WanderersGuild
         [SerializeField] private Camera worldCamera;
         [SerializeField] private WorldViewPresenter view;
         [SerializeField] private GamePanelHost panels;
-        [Tooltip("The facility grid (bedrooms are picked by their floor cell).")]
-        [SerializeField] private Grid grid;
 
         private InputAction _point;
         private InputAction _click;
         private WorldHoverLabel _label;
-        private BedroomPicker _bedrooms;
         private IWorldInteractable _hovered;
 
-        // NOTE: Also off in build mode — clicks there place rooms, not open screens.
+        // NOTE: Also off in build mode — clicks there build and pick items up, not open screens.
         private bool IsBlocked =>
-            (panels != null && (panels.HasOpenPanel || panels.IsBusy)) ||
+            (panels && (panels.HasOpenPanel || panels.IsBusy)) ||
             (SceneLoader.HasInstance && SceneLoader.Instance.IsBusy) ||
-            (BuildModeController.HasInstance && BuildModeController.Instance.IsActive);
+            (BuildToolController.HasInstance && BuildToolController.Instance.IsActive);
 
         private void OnEnable()
         {
             var bindings = GameConfig.Instance.InputBindings;
             _point = Enable(bindings.Point);
             _click = Enable(bindings.WorldClick);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityRemoved);
         }
 
         private void Start()
         {
-            _bedrooms = new BedroomPicker(grid);
-            _label = view != null ? WorldHoverLabel.Bind(view.DocumentRoot) : null;
+            _label = view ? WorldHoverLabel.Bind(view.DocumentRoot) : null;
             if (_label == null)
                 Debug.LogError("[GuildInteractionController] Missing the world label in WorldView.uxml.", this);
         }
 
-        private void OnDisable()
-        {
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityRemoved);
-            SetHovered(null);
-        }
+        private void OnDisable() => SetHovered(null);
 
-        // NOTE: A hovered target can be destroyed (an adventurer leaving, a room demolished) — dropped before it's touched.
+        // NOTE: A hovered target can be destroyed (an adventurer leaving, an item moved) — dropped before it's touched.
         private void LateUpdate()
         {
             if (!IsAlive(_hovered))
@@ -69,13 +60,12 @@ namespace WanderersGuild
             UpdateLabel();
         }
 
-        // NOTE: Nothing under UI (any pickable element — the HUD bar, the cards) or outside the view (letterbox). Colliders
-        // (furniture, adventurers) win; only when the ray hits none is the bedroom under the pointer's floor cell used. While
-        // the tutorial gates the world, only its target answers — tested on its own colliders, so an adventurer standing in
-        // front can't take the click (and no bedroom is picked).
+        // NOTE: Nothing under UI (any pickable element — the HUD bar, the cards) or outside the view (letterbox). While the
+        // tutorial gates the world, only its target answers — tested on its own colliders, so an adventurer standing in front
+        // can't take the click. (Station and furniture screens come with the UI overhaul.)
         private IWorldInteractable FindUnderPointer()
         {
-            if (_point == null || view == null || worldCamera == null)
+            if (_point == null || !view || !worldCamera)
                 return null;
 
             var screen = _point.ReadValue<Vector2>();
@@ -89,7 +79,7 @@ namespace WanderersGuild
             if (TutorialGate.IsActive)
             {
                 var allowed = TutorialGate.WorldTarget;
-                return allowed != null && allowed.IsHitBy(ray, settings.MaxRayDistance) ? allowed : null;
+                return allowed && allowed.IsHitBy(ray, settings.MaxRayDistance) ? allowed : null;
             }
 
             if (Physics.Raycast(ray, out var hit, settings.MaxRayDistance, settings.InteractableMask, QueryTriggerInteraction.Collide))
@@ -98,8 +88,7 @@ namespace WanderersGuild
                 if (hitTarget != null)
                     return hitTarget;
             }
-
-            return _bedrooms?.Find(worldCamera, view, screen);
+            return null;
         }
 
         private void SetHovered(IWorldInteractable target)
@@ -134,31 +123,17 @@ namespace WanderersGuild
             _label.Show(_hovered.DisplayName, view.ViewToLocal(pixel));
         }
 
-        // NOTE: A removed room's hover target is dropped (and its outline count forgotten — its views are gone).
-        private void OnFacilityRemoved(PlacedFacility room)
-        {
-            if (_hovered is BedroomTarget target && target.Room == room)
-            {
-                _hovered = null;
-                _label?.Hide();
-            }
-            RoomHighlights.Forget(room);
-            _bedrooms?.Forget(room);
-        }
-
-        // NOTE: Interface references bypass Unity's destroyed-object null — Unity objects check through it; bedroom targets
-        // check that their room still exists.
+        // NOTE: Interface references bypass Unity's destroyed-object null — Unity objects check through it.
         private static bool IsAlive(IWorldInteractable target) => target switch
         {
             null => false,
             Object unityObject => unityObject,
-            BedroomTarget bedroom => bedroom.IsValid,
             _ => true
         };
 
         private static InputAction Enable(InputActionReference reference)
         {
-            var action = reference != null ? reference.action : null;
+            var action = reference ? reference.action : null;
             action?.Enable();
             return action;
         }

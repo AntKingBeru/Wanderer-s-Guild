@@ -1,13 +1,13 @@
 // Game-scene owner of avatars: one per adventurer at the guild; arrivals one at a time and quest parties leaving together
-// through the entrance; daily schedule at activity spots (sleep, supper, shopping, leisure); grid upkeep.
-using System.Collections.Generic;
+// by the guild door's lane; daily schedule at activity spots (sleep, supper, shopping, leisure); fix-ups when rooms change.
 using System.Linq;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
 {
-    // NOTE: Scene-scoped — untick "Persist Across Scenes". Builds the grid and syncs everyone in Start (after the managers
-    // have loaded and the Guild Hall exists); join events before then are ignored — Start catches them.
+    // NOTE: Scene-scoped — untick "Persist Across Scenes". Walks on GuildNavigationHost's navigator (the build system's rooms
+    // and items). Everyone at the guild appears once that grid is first built; join events before Start are ignored.
     // NOTE: No `using System;` — it would make Random ambiguous (System.Action is written out instead).
     public class AvatarManager : Singleton<AvatarManager>, IGuestAvatarHost
     {
@@ -22,6 +22,7 @@ namespace WanderersGuild
         private readonly ArrivalQueue _arrivals = new();
         private readonly FurnitureExits _exits = new();
         private readonly List<Adventurer> _waitingInjured = new();
+        private GuildNavigationHost _host;
         private GuildNavigator _navigator;
         private PartyProcessions _processions;
         private GuestAvatars _guests;
@@ -30,7 +31,8 @@ namespace WanderersGuild
         private SidestepSolver _sidesteps;
         private bool _hasEntrance;
         private bool _isReady;
-        private bool _warnedEntrance;
+        private bool _spawnPending;
+        private int _navVersion = -1;
 
         public IReadOnlyDictionary<int, AdventurerAvatar> Avatars => _avatars;
         public GuildNavigator Navigator => _navigator;
@@ -56,7 +58,6 @@ namespace WanderersGuild
         protected override void OnSingletonAwake()
         {
             _settings = GameConfig.Instance.Avatars;
-            _navigator = new GuildNavigator(grid);
             _processions = new PartyProcessions(this);
             _guests = new GuestAvatars(this);
             _sidesteps = new SidestepSolver(CellOf);
@@ -67,9 +68,7 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerJoined.AddListener(OnAdventurerJoined);
             GameEventsRelay.OnAdventurerLeft.AddListener(OnAdventurerLeft);
             GameEventsRelay.OnAdventurerChanged.AddListener(OnAdventurerChanged);
-            GameEventsRelay.OnFacilityPlaced.AddListener(OnFacilitiesChanged);
-            GameEventsRelay.OnFacilityCompleted.AddListener(OnFacilitiesChanged);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilitiesChanged);
+            GameEventsRelay.OnNavigationRebuilt.AddListener(OnNavigationRebuilt);
             GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
             GameEventsRelay.OnLodgingChanged.AddListener(OnLodgingChanged);
         }
@@ -79,19 +78,36 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerJoined.RemoveListener(OnAdventurerJoined);
             GameEventsRelay.OnAdventurerLeft.RemoveListener(OnAdventurerLeft);
             GameEventsRelay.OnAdventurerChanged.RemoveListener(OnAdventurerChanged);
-            GameEventsRelay.OnFacilityPlaced.RemoveListener(OnFacilitiesChanged);
-            GameEventsRelay.OnFacilityCompleted.RemoveListener(OnFacilitiesChanged);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilitiesChanged);
+            GameEventsRelay.OnNavigationRebuilt.RemoveListener(OnNavigationRebuilt);
             GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
             GameEventsRelay.OnLodgingChanged.RemoveListener(OnLodgingChanged);
         }
 
-        // NOTE: On load everyone at the guild appears at a random free cell, then plans their first activity next frame.
+        // NOTE: The host makes its navigator in Awake, but builds the grid on the build system's first OnRoomsChanged — which
+        // may come after this Start. Until then nobody can stand anywhere, so the first appearance waits for it.
         private void Start()
         {
-            RebuildNav();
-            _isReady = true;
+            if (!GuildNavigationHost.HasInstance)
+            {
+                Debug.LogError("[AvatarManager] Needs a GuildNavigationHost in the scene.", this);
+                enabled = false;
+                return;
+            }
 
+            _host = GuildNavigationHost.Instance;
+            _navigator = _host.Navigator;
+            _isReady = true;
+            if (_host.NavGrid.Version > 0)
+                SpawnEveryone();
+            else
+                _spawnPending = true;
+        }
+
+        // NOTE: Everyone at the guild appears at a random free cell, then plans their first activity next frame.
+        private void SpawnEveryone()
+        {
+            _spawnPending = false;
+            ResolveEntrance();
             if (!AdventurerManager.HasInstance)
                 return;
             foreach (var adventurer in AdventurerManager.Instance.Adventurers)
@@ -118,21 +134,22 @@ namespace WanderersGuild
             _arrivals.Clear();
             foreach (var avatar in new List<AdventurerAvatar>(_avatars.Values))
                 Despawn(avatar.AdventurerId);
-            Start();
+            if (_isReady)
+                SpawnEveryone();
         }
 
         // ---------- Frame: furniture, processions, arrivals, the schedule ----------
 
-        // NOTE: Furniture blocks follow the obstacle registry (the entrance is re-snapped if they changed). Processions and
+        // NOTE: The entrance is re-snapped whenever the host's blocked cells change (items, furniture). Processions and
         // arrivals run on scaled time (pause freezes them, like walking). Then one schedule read per frame: an avatar
         // re-plans when the schedule's activity differs from what it planned for, or when its leisure dwell runs out.
         // Leavers (incl. gathering parties) are skipped.
         private void Update()
         {
-            if (!_isReady)
+            if (!_isReady || _spawnPending)
                 return;
 
-            if (_navigator.RefreshObstacles())
+            if (_host.Version != _navVersion)
                 ResolveEntrance();
 
             var delta = Time.deltaTime;
@@ -149,7 +166,7 @@ namespace WanderersGuild
             _snapshot.AddRange(_avatars.Values);
             foreach (var avatar in _snapshot)
             {
-                if (avatar == null || avatar.IsLeaving)
+                if (!avatar || avatar.IsLeaving)
                     continue;
 
                 var adventurer = AdventurerManager.HasInstance ? AdventurerManager.Instance.Find(avatar.AdventurerId) : null;
@@ -183,7 +200,7 @@ namespace WanderersGuild
         private AvatarActivity DesiredNow(long now)
         {
             var minuteOfDay = (int)(now % GameCalendar.MinutesPerDay);
-            var hasTavern = TavernManager.HasInstance && TavernManager.Instance.Best.effect != null;
+            var hasTavern = TavernManager.HasInstance && TavernManager.Instance.Best.effect;
             var hasArmory = ArmoryManager.HasInstance && ArmoryManager.Instance.StockTier > 0;
             return AvatarSchedule.Desired(minuteOfDay, _settings, hasTavern, hasArmory,
                                           GameConfig.Instance.Tavern.SupperHour, GameConfig.Instance.Equipment.ShoppingHour);
@@ -386,7 +403,7 @@ namespace WanderersGuild
             if (!_avatars.Remove(adventurerId, out var avatar))
                 return;
 
-            if (avatar != null)
+            if (avatar)
                 Destroy(avatar.gameObject);
         }
 
@@ -400,7 +417,7 @@ namespace WanderersGuild
 
         public bool TryWalkTo(AdventurerAvatar avatar, Vector2Int cell, System.Action onArrived)
         {
-            if (avatar == null || !TryRouteTo(avatar, cell))
+            if (!avatar || !TryRouteTo(avatar, cell))
                 return false;
 
             avatar.Walk(_path, null, onArrived);
@@ -409,7 +426,7 @@ namespace WanderersGuild
 
         public void WalkOut(AdventurerAvatar avatar)
         {
-            if (avatar != null)
+            if (avatar)
                 Leave(avatar);
         }
 
@@ -423,7 +440,7 @@ namespace WanderersGuild
 
         public AdventurerAvatar CreateAvatar(Adventurer adventurer, Vector2Int cell)
         {
-            var parent = avatarsParent != null ? avatarsParent : transform;
+            var parent = avatarsParent ? avatarsParent : transform;
             var avatar = AvatarFactory.Create(adventurer, parent, worldCamera, grid, _settings);
             avatar.PlaceAt(cell);
             avatar.PlannedFor = AvatarActivity.None;
@@ -460,16 +477,21 @@ namespace WanderersGuild
 
         // ---------- Grid upkeep ----------
 
-        // NOTE: Processions are dropped first (their cells and paths may be gone); then avatars on cells that are no longer
-        // walkable go to the entrance; everyone re-plans, and leavers (incl. former procession members) re-path to the door.
-        // Guests get the same fix-up; ApplicantAvatars sends them on next frame.
-        private void OnFacilitiesChanged(PlacedFacility _)
+        // NOTE: The host rebuilt the grid (rooms changed). Processions are dropped first (their cells and paths may be gone);
+        // then avatars on cells that are no longer walkable go to the entrance; everyone re-plans, and leavers (incl. former
+        // procession members) re-path to the door. Guests get the same fix-up; ApplicantAvatars sends them on next frame.
+        private void OnNavigationRebuilt()
         {
             if (!_isReady)
                 return;
+            if (_spawnPending)
+            {
+                SpawnEveryone();
+                return;
+            }
 
             _processions.Clear();
-            RebuildNav();
+            ResolveEntrance();
             foreach (var avatar in new List<AdventurerAvatar>(_avatars.Values))
             {
                 if (!_navigator.IsWalkable(avatar.Cell))
@@ -517,7 +539,7 @@ namespace WanderersGuild
                 return;
 
             _waitingInjured.Clear();
-            foreach (var adventurer in from avatar in _avatars.Values where avatar != null && !avatar.IsLeaving && !HoldsInfirmaryBed(avatar.AdventurerId)
+            foreach (var adventurer in from avatar in _avatars.Values where avatar && !avatar.IsLeaving && !HoldsInfirmaryBed(avatar.AdventurerId)
                      select AdventurerManager.Instance.Find(avatar.AdventurerId) into adventurer where adventurer is { Status: AdventurerStatus.Injured } select adventurer)
             {
                 _waitingInjured.Add(adventurer);
@@ -539,31 +561,14 @@ namespace WanderersGuild
                 avatar.PlannedFor = AvatarActivity.None;
         }
 
-        private void RebuildNav()
-        {
-            if (FacilityManager.HasInstance)
-                _navigator.Rebuild(FacilityManager.Instance.Rooms);
-            ResolveEntrance();
-        }
-
-        // NOTE: The entrance marker's cell, snapped to the nearest FREE cell in its room; without a marker, any free cell
-        // (warned once).
+        // NOTE: Where arrivals appear and leavers walk to: the guild door lane's cell on the grounds' edge, snapped to the
+        // nearest free cell. No guild door yet = no entrance (arrivals then appear at a random free cell; leavers vanish where
+        // they stand).
         private void ResolveEntrance()
         {
-            _hasEntrance = false;
-            if (GuildEntrance.Current != null && grid != null)
-            {
-                var marker = CellOf(GuildEntrance.Current.transform.position);
-                _hasEntrance = _navigator.TryNearestFree(marker, marker, out _entrance);
-                return;
-            }
-
-            if (!_warnedEntrance)
-            {
-                _warnedEntrance = true;
-                Debug.LogWarning("[AvatarManager] No GuildEntrance in the Guild Hall prefab — adventurers enter at a random cell.", this);
-            }
-            _hasEntrance = _navigator.TryRandomFreeCell(out _entrance);
+            _navVersion = _host.Version;
+            _hasEntrance = _host.HasDoorLane &&
+                           _navigator.TryNearestFree(_host.DoorLane.ArrivalCell, _host.DoorLane.InsideCell, out _entrance);
         }
 
         private Vector2Int CellOf(Vector3 position)

@@ -1,16 +1,16 @@
 // Build mode for the new build system: B toggles it, the toolbar or hotkeys pick a tool (Wall, Door, Guild Door, Remove), the
 // item menu (I) picks an item to place, and with no tool in hand a click picks an item up to move. The current tool gets the
 // pointer every frame. Esc cancels a drag, then backs out (a held item goes back), then closes the menu, then leaves.
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace WanderersGuild
 {
-    // NOTE: Scene-scoped — untick "Persist Across Scenes". Lives in the build sandbox until the switch-over (3f), where it
-    // replaces the old BuildModeController. LateUpdate runs after the camera rig (order 110), so ghosts use this frame's pose.
+    // NOTE: Scene-scoped — untick "Persist Across Scenes". Game scene and build sandbox. LateUpdate runs after the camera rig
+    // (order 110), so ghosts use this frame's pose. Opening a menu panel closes build mode.
     [DefaultExecutionOrder(110)]
     public class BuildToolController : Singleton<BuildToolController>
     {
@@ -22,6 +22,8 @@ namespace WanderersGuild
         [SerializeField] private ItemWorldPresenter itemPresenter;
         [Tooltip("The BuildTools UIDocument.")]
         [SerializeField] private UIDocument document;
+        [Tooltip("The game's panel host (Game scene): build mode won't open over a panel. Empty in the build sandbox.")]
+        [SerializeField] private GamePanelHost panels;
 
         private readonly Dictionary<BuildToolKind, IBuildTool> _tools = new();
         private readonly List<ScopedActionListener> _listeners = new();
@@ -40,10 +42,15 @@ namespace WanderersGuild
         public bool IsActive { get; private set; }
         public BuildToolKind CurrentTool => _tool?.Kind ?? BuildToolKind.None;
 
-        // True while build mode is open or used Esc this frame — the pause menu ignores that Esc (3f).
+        // True while build mode is open or used Esc this frame — the pause menu ignores that Esc.
         public bool BlocksEscape => IsActive || _escapeFrame == Time.frameCount;
 
         private static BuildToolSettings Settings => GameConfig.Instance.BuildTools;
+
+        // NOTE: Not over an open or opening panel, nor while a scene loads.
+        private bool CanEnter =>
+            !(panels && (panels.HasOpenPanel || panels.IsBusy)) &&
+            !(SceneLoader.HasInstance && SceneLoader.Instance.IsBusy);
 
         private void OnEnable()
         {
@@ -59,6 +66,7 @@ namespace WanderersGuild
             _listeners.Add(new ScopedActionListener(bindings.BuildRotate, _ => Rotate()));
             _point = Enable(bindings.Point);
             _click = Enable(bindings.WorldClick);
+            GameEventsRelay.OnMenuPanelOpened.AddListener(OnPanelOpened);
         }
 
         private void OnDisable()
@@ -66,6 +74,7 @@ namespace WanderersGuild
             foreach (var listener in _listeners)
                 listener.Dispose();
             _listeners.Clear();
+            GameEventsRelay.OnMenuPanelOpened.RemoveListener(OnPanelOpened);
         }
 
         private void Start()
@@ -105,7 +114,7 @@ namespace WanderersGuild
         // NOTE: The tools are made on first entry — the presenters' world views only exist after their Start.
         public void Enter()
         {
-            if (IsActive || _toolbar == null || !BuildManager.HasInstance || !presenter || presenter.View == null)
+            if (IsActive || !CanEnter || _toolbar == null || !BuildManager.HasInstance || !presenter || presenter.View == null)
                 return;
             if (!ItemManager.HasInstance || !itemPresenter || itemPresenter.View == null)
             {
@@ -215,6 +224,9 @@ namespace WanderersGuild
             else
                 Exit();
         }
+
+        // NOTE: Any menu panel (the pause menu from the HUD button, a screen) closes build mode — a held item goes back.
+        private void OnPanelOpened(MenuPanelId _) => Exit();
 
         // Right-click: out of the tool (a drag in progress is dropped with it, a held item goes back).
         private void BackOut()

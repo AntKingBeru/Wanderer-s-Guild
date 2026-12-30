@@ -28,7 +28,7 @@ namespace WanderersGuild
         // loading). True if it opened. (Build mode closes itself when the menu opens.)
         public bool TryOpen()
         {
-            if (host == null || host.IsBusy || host.HasOpenPanel)
+            if (!host || host.IsBusy || host.HasOpenPanel)
                 return false;
             if (!TimeManager.HasInstance || !TimeManager.Instance.IsRunning)
                 return false;
@@ -45,7 +45,7 @@ namespace WanderersGuild
         // they're open, or if they used it this frame (the listeners can fire in any order).
         private void OnPauseMenuPressed(InputAction.CallbackContext _)
         {
-            if (BuildModeController.HasInstance && BuildModeController.Instance.BlocksEscape)
+            if (BuildToolController.HasInstance && BuildToolController.Instance.BlocksEscape)
                 return;
             if (AdventurerCardController.HasInstance && AdventurerCardController.Instance.BlocksEscape)
                 return;

@@ -8,8 +8,9 @@ namespace WanderersGuild
     [Serializable]
     public class GameSaveData
     {
-        public const int CurrentVersion = 17;
-        public const int MinimumCompatibleVersion = 17;
+        // NOTE: v18 = the build system (room parts, items) — older saves aren't supported.
+        public const int CurrentVersion = 18;
+        public const int MinimumCompatibleVersion = 18;
 
         // NOTE: Generous upper bound (~114 years) — anything above means a corrupted file.
         private const double MaxPlayTimeSeconds = 3.6e9;

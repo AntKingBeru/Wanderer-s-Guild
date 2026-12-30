@@ -6,10 +6,10 @@ namespace WanderersGuild
     [Serializable]
     public class SaveSlotHeader
     {
-        // NOTE: v2 = the six-stat / new-category rework. Slots older than MinimumCompatibleVersion are deleted
-        // (SaveSlotManager.Refresh) — their adventurers, requests and quests can't be read anymore.
-        public const int CurrentVersion = 4;
-        public const int MinimumCompatibleVersion = 4;
+        // NOTE: v2 = the six-stat / new-category rework; v5 = the build system. Slots older than MinimumCompatibleVersion are
+        // deleted (SaveSlotManager.Refresh) — their game state can't be read anymore.
+        public const int CurrentVersion = 5;
+        public const int MinimumCompatibleVersion = 5;
         
         // True for a readable header written before the last breaking change.
         public bool IsOutdated => version < MinimumCompatibleVersion;

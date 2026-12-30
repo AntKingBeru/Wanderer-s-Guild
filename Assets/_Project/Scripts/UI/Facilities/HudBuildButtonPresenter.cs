@@ -30,7 +30,7 @@ namespace WanderersGuild
             _button.focusable = false;
             _button.RemoveFromClassList(Button.ussClassName);
 
-            var sprite = art != null ? art.Build : null;
+            var sprite = art ? art.Build : null;
             icon.style.backgroundImage = new StyleBackground(
                 sprite ? Background.FromSprite(sprite) : Background.FromTexture2D(PlaceholderIcons.Hammer));
 
@@ -47,8 +47,8 @@ namespace WanderersGuild
 
         private static void OnClicked()
         {
-            if (BuildModeController.HasInstance)
-                BuildModeController.Instance.Toggle();
+            if (BuildToolController.HasInstance)
+                BuildToolController.Instance.Toggle();
         }
 
         private void OnBuildModeChanged(bool active) => _button?.EnableInClassList(ActiveClass, active);
