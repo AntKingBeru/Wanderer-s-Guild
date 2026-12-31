@@ -3,18 +3,16 @@ using UnityEngine;
 
 namespace WanderersGuild
 {
-    // NOTE: Needs a finished office. Only someone at the guild and free — Idle or Injured; anyone on a quest, signed up,
-    // in an exam, a trial or returning can't be (their quest/exam would lose them mid-way).
+    // NOTE: No room needed. Only someone at the guild and free — Idle or Injured; anyone on a quest, signed up, in an exam,
+    // a trial or returning can't be (their quest/exam would lose them mid-way).
     public static class DismissalRules
     {
-        public static DismissalCheck Check(Adventurer adventurer, bool hasOffice, RecruitmentSettings settings)
+        public static DismissalCheck Check(Adventurer adventurer, RecruitmentSettings settings)
         {
             if (adventurer == null)
                 return DismissalCheck.No("Nobody selected");
 
             var loss = ReputationLoss(adventurer, settings);
-            if (!hasOffice)
-                return DismissalCheck.No("Needs a Guild Master's Office", loss);
             return adventurer.Status is not (AdventurerStatus.Idle or AdventurerStatus.Injured) ? DismissalCheck.No("Busy", loss) : DismissalCheck.Ok(loss);
         }
 

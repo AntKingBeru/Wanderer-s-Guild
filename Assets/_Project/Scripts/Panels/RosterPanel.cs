@@ -308,10 +308,9 @@ namespace WanderersGuild
             _title.Text = $"Adventurers {total}/{capacity}";
             _list.Show(_sorted, _selectedId, GameConfig.Instance.GuildRanks, emptyMessage);
             
-            // NOTE: Dismiss shows once the office exists; enabled only for someone free (idle or injured).
+            // NOTE: Dismiss is always shown; enabled only for someone free (idle or injured).
             var recruitment = RecruitmentManager.HasInstance ? RecruitmentManager.Instance : null;
-            var hasOffice = recruitment && recruitment.AcceptsApplicants;
-            _details.SetDismiss(hasOffice, selected != null && recruitment && recruitment.CheckDismissal(selected).Allowed);
+            _details.SetDismiss(true, selected != null && recruitment && recruitment.CheckDismissal(selected).Allowed);
 
             if (selected == null)
             {

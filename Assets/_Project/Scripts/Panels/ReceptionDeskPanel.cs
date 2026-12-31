@@ -127,10 +127,10 @@ namespace WanderersGuild
             _requestsDetail.Text = ApplicationFormatter.DeskRequestsDetail(total, unseen);
             _applicationsDetail.Text = ApplicationFormatter.DeskApplicationsDetail(ready, applicants);
 
-            // NOTE: Only while a Guild Master's Office is finished — that's where recruits wait.
-            var office = RecruitmentManager.HasInstance && RecruitmentManager.Instance.AcceptsApplicants;
-            _recruits.style.display = office ? DisplayStyle.Flex : DisplayStyle.None;
-            if (office)
+            // NOTE: Once the guild door stands — applicants can come from then on.
+            var open = RecruitmentManager.HasInstance && RecruitmentManager.Instance.AcceptsApplicants;
+            _recruits.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if (open)
                 _recruits.Text = RecruitFormatter.DeskLine(RecruitmentManager.Instance.Applicants.Count);
         }
 

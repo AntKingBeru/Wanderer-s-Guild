@@ -1666,10 +1666,12 @@ namespace WanderersGuild
     [Serializable]
     public class RecruitmentSettings
     {
-        [Tooltip("In-game days an applicant waits at the Guild Master's Office before leaving.")]
+        [Tooltip("How many applicants can wait at once (later from the Reception Desk's rank, with the effects).")]
+        [SerializeField, Range(1, 10)] private int maxWaiting = 3;
+        [Tooltip("In-game days an applicant waits in the Guild Hall before leaving.")]
         [SerializeField, Range(1, 30)] private int waitDays = 3;
 
-        [Header("Dismissal (needs the office)")]
+        [Header("Dismissal")]
         [Tooltip("Reputation lost for dismissing anyone.")]
         [SerializeField, Min(0f)] private float baseReputationLoss = 1f;
         [Tooltip("Extra reputation lost per adventurer rank above F (F = 0, E = 1 …).")]
@@ -1677,6 +1679,7 @@ namespace WanderersGuild
         [Tooltip("Extra reputation lost per level above 1 (their level in their current class).")]
         [SerializeField, Min(0f)] private float reputationLossPerLevel = 0.2f;
 
+        public int MaxWaiting => maxWaiting;
         public long WaitMinutes => (long)waitDays * GameCalendar.MinutesPerDay;
         public float BaseReputationLoss => baseReputationLoss;
         public float ReputationLossPerRank => reputationLossPerRank;

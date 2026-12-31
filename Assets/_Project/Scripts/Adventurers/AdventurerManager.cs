@@ -1,13 +1,13 @@
-// Game-scene owner of the roster: starting party, dawn arrivals (join, or apply when an office exists), XP, capacity, save.
+// Game-scene owner of the roster: dawn arrivals (always as applicants, once the guild door stands), XP, capacity (beds), save.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild
 {
-    // NOTE: Scene-scoped — untick "Persist Across Scenes". Awake runs after SaveGameService (−50) has loaded; Start after
-    // FacilityManager's (−30), so the Guild Hall's beds exist before the starting party joins. With an active Guild Master's
-    // Office, arrivals become applicants (RecruitmentManager); otherwise they join directly.
+    // NOTE: Scene-scoped — untick "Persist Across Scenes". Awake runs after SaveGameService (−50) has loaded. A new guild
+    // starts with nobody: every arrival waits as an applicant (RecruitmentManager) and joins only when accepted into a free
+    // bed — the roster's capacity is the bed count (BedManager), which may be 0.
     public class AdventurerManager : Singleton<AdventurerManager>, ISaveContributor
     {
         private readonly HashSet<string> _takenNames = new();
@@ -19,8 +19,6 @@ namespace WanderersGuild
         private AdventurerFactory _factory;
         private int _nextId = 1;
         private int _lastCapacity = -1;
-        private bool _startingAdventurersDone;
-        private bool _warnedNoCapacityEffects;
 
         public IReadOnlyList<Adventurer> Adventurers => _roster.Adventurers;
         public int Capacity => _roster.Capacity;
@@ -32,18 +30,16 @@ namespace WanderersGuild
         // Every item by id (class gear swaps).
         public IReadOnlyDictionary<string, EquipmentData> Equipment => _equipment;
 
-        private static bool UsesApplicants => RecruitmentManager.HasInstance && RecruitmentManager.Instance.AcceptsApplicants;
-
         protected override void OnSingletonAwake()
         {
             _settings = GameConfig.Instance.Adventurers;
 
-            if (_settings.ClassDatabase != null)
+            if (_settings.ClassDatabase)
                 _classes = _settings.ClassDatabase.BuildLookup();
-            if (_settings.SpeciesDatabase != null)
+            if (_settings.SpeciesDatabase)
                 _species = _settings.SpeciesDatabase.BuildLookup();
             var equipment = GameConfig.Instance.Equipment.Database;
-            if (equipment != null)
+            if (equipment)
                 _equipment = equipment.BuildLookup();
             if (_classes.Count == 0 || _species.Count == 0)
                 Debug.LogWarning("[AdventurerManager] Class or species database is empty or unassigned (run Database › Load) — nobody can arrive.", this);
@@ -58,32 +54,16 @@ namespace WanderersGuild
             Restore(SaveGameService.HasInstance ? SaveGameService.Instance.LoadedData : null);
         }
 
-        private void OnEnable()
-        {
-            GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
-            GameEventsRelay.OnFacilityCompleted.AddListener(OnFacilityChanged);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityChanged);
-        }
+        private void OnEnable() => GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
 
-        private void OnDisable()
-        {
-            GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
-            GameEventsRelay.OnFacilityCompleted.RemoveListener(OnFacilityChanged);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityChanged);
-        }
+        private void OnDisable() => GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
 
-        // NOTE: A new guild (or an older save without a roster) gets its starting party, once — always directly.
         private void Start()
         {
             if (SaveGameService.HasInstance)
                 SaveGameService.Instance.Register(this);
 
             _lastCapacity = Capacity;
-            if (_startingAdventurersDone)
-                return;
-
-            _startingAdventurersDone = true;
-            JoinStartingParty();
         }
 
         protected override void OnDestroy()
@@ -109,8 +89,7 @@ namespace WanderersGuild
             return gained;
         }
 
-        // Adds an adventurer to the roster (starting party, direct arrival, accepted applicant) and raises
-        // OnAdventurerJoined. False when the guild is full.
+        // Adds an accepted applicant to the roster and raises OnAdventurerJoined. False when every bed is taken.
         public bool TryAddMember(Adventurer adventurer)
         {
             if (!_roster.TryAdd(adventurer))
@@ -119,17 +98,8 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerJoined.Invoke(adventurer);
             return true;
         }
-        
-        // The starting party joins regardless of beds (they may lodge outside) — raises OnAdventurerJoined.
-        private void TryAddStartingMember(Adventurer adventurer)
-        {
-            if (!_roster.AddRestored(adventurer))
-                return;
 
-            GameEventsRelay.OnAdventurerJoined.Invoke(adventurer);
-        }
-
-        // Re-reads capacity and raises OnAdventurerCapacityChanged if it changed (rooms, outside lodgers).
+        // Re-reads capacity and raises OnAdventurerCapacityChanged if it changed (BedManager calls it when beds come or go).
         public void RefreshCapacity()
         {
             var capacity = Capacity;
@@ -172,7 +142,7 @@ namespace WanderersGuild
             return true;
         }
 
-        // Debug and testing: someone arrives now (if there's room) — reported like a dawn arrival.
+        // Debug and testing: someone arrives now (guild door built, a waiting slot free) — reported like a dawn arrival.
         public bool ForceArrival() => ArriveAndReport();
 
         public void WriteTo(GameSaveData data)
@@ -181,89 +151,33 @@ namespace WanderersGuild
 
             data.SetAdventurers(saved);
             data.NextAdventurerId = _nextId;
-            data.AdventurersInitialized = _startingAdventurersDone;
         }
 
-        // NOTE: An entry without species or class is skipped with a warning; the rest still join.
-        private void JoinStartingParty()
-        {
-            var party = _settings.StartingParty;
-            for (var i = 0; i < party.Count; i++)
-            {
-                if (!party[i].IsValid)
-                {
-                    Debug.LogWarning($"[AdventurerManager] Starting party entry {i} has no species or class; skipped.", this);
-                    continue;
-                }
+        // NOTE: The bed count (lodging stations) — 0 without beds or a BedManager. Read on demand, so it's right whatever
+        // order the managers' Awakes ran in.
+        private static int CurrentCapacity() => BedManager.HasInstance ? BedManager.Instance.BedCount : 0;
 
-                FillTakenNames();
-                if (_factory.TryCreateStarting(_nextId, party[i], RequestManager.NowMinutes, _takenNames, out var adventurer))
-                {
-                    _nextId++;
-                    TryAddStartingMember(adventurer);
-                }
-            }
-        }
-
-        // NOTE: Beds from every finished room's CapacityEffect; the settings' capacity is only a fallback while no facility
-        // has one (warned once). Read on demand, so it's right whatever order the managers' Awakes ran in.
-        private int CurrentCapacity()
-        {
-            if (FacilityManager.HasInstance)
-            {
-                var (total, anyProvider) = FacilityEffects.Capacity(FacilityManager.Instance.Rooms);
-                // NOTE: Only outside lodgers beyond the free beds add capacity (see LodgingManager.OverflowCount).
-                var overflow = LodgingManager.HasInstance ? LodgingManager.Instance.OverflowCount : 0;
-                if (anyProvider)
-                    return total + overflow;
-
-                if (!_warnedNoCapacityEffects)
-                {
-                    _warnedNoCapacityEffects = true;
-                    Debug.LogWarning("[AdventurerManager] No facility has a CapacityEffect — using the fallback capacity " +
-                                     $"({_settings.Capacity}). Assign one to the Guild Hall and bedrooms.", this);
-                }
-            }
-            return _settings.Capacity;
-        }
-
-        // NOTE: Only finished levels count, so only completion and removal can change capacity.
-        private void OnFacilityChanged(PlacedFacility _)
-        {
-            RefreshCapacity();
-        }
-
-        // NOTE: One roll each dawn; nobody arrives while the start tutorial holds them back.
+        // NOTE: One roll each dawn, only while the guild door stands and a waiting slot is free (a full roster doesn't stop
+        // applicants — they wait for a bed to be built).
         private void OnHourStarted(GameDateTime now)
         {
-            if (now.Minute != 0 || now.Hour != GameConfig.Instance.Time.DawnHour || !HasRoomForArrival)
-                return;
-            if (TutorialManager.HasInstance && TutorialManager.Instance.BlocksArrivals)
+            if (now.Minute != 0 || now.Hour != GameConfig.Instance.Time.DawnHour || !CanArrive)
                 return;
 
             if (Random.value < _settings.ArrivalChance(CurrentReputation))
                 ArriveAndReport();
         }
-        
-        // NOTE: "Applicant or member" is decided before the arrival, the same way Arrive decides it.
+
+        private static bool CanArrive =>
+            RecruitmentManager.HasInstance && RecruitmentManager.Instance.AcceptsApplicants && RecruitmentManager.Instance.HasRoom;
+
         private bool ArriveAndReport()
         {
-            var asApplicant = UsesApplicants;
-            if (!Arrive())
+            if (!CanArrive || !TryCreateCandidate(out var adventurer) || !RecruitmentManager.Instance.AddApplicant(adventurer))
                 return false;
 
-            GameEventsRelay.OnAdventurersArrived.Invoke(1, asApplicant);
+            GameEventsRelay.OnAdventurersArrived.Invoke(1, true);
             return true;
-        }
-
-        private bool HasRoomForArrival => UsesApplicants ? RecruitmentManager.Instance.HasRoom : !_roster.IsFull;
-
-        private bool Arrive()
-        {
-            if (!HasRoomForArrival || !TryCreateCandidate(out var adventurer))
-                return false;
-
-            return UsesApplicants ? RecruitmentManager.Instance.AddApplicant(adventurer) : TryAddMember(adventurer);
         }
 
         private bool TryCreateCandidate(out Adventurer adventurer)
@@ -300,7 +214,6 @@ namespace WanderersGuild
             if (data == null)
                 return;
 
-            _startingAdventurersDone = data.AdventurersInitialized;
             _nextId = Mathf.Max(1, data.NextAdventurerId);
 
             foreach (var saved in data.Adventurers)

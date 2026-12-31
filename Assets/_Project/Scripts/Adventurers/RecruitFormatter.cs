@@ -1,4 +1,4 @@
-// Display strings for the Recruits screen and desk: title, row info, time left, "leaves in", full-guild hint, desk line.
+// Display strings for the Recruits screen and desk: title, row info, time left, "leaves in", no-free-bed hint, desk line.
 namespace WanderersGuild
 {
     public static class RecruitFormatter
@@ -17,11 +17,11 @@ namespace WanderersGuild
 
         public static bool IsLastDay(Applicant applicant, long nowMinutes) => RequestFormatter.IsLastDay(MinutesLeft(applicant, nowMinutes));
 
-        // Empty when there's a bed; otherwise "Guild is full (6/6)".
-        public static string FullHint(int members, int capacity) => members >= capacity ? $"Guild is full ({members}/{capacity})" : string.Empty;
+        // Recruits details: "No free bed (3/3)" when every bed is taken ("Accept" is disabled then), empty otherwise.
+        public static string FullHint(int members, int beds) => members >= beds ? $"No free bed ({members}/{beds})" : string.Empty;
 
-        // Reception desk: "Recruits: 2 waiting at the office" / "Recruits: nobody waiting".
+        // Reception desk: "Recruits: 2 waiting" / "Recruits: nobody waiting".
         public static string DeskLine(int waiting) =>
-            waiting == 0 ? "Recruits: nobody waiting" : $"Recruits: {waiting} waiting at the office";
+            waiting == 0 ? "Recruits: nobody waiting" : $"Recruits: {waiting} waiting";
     }
 }

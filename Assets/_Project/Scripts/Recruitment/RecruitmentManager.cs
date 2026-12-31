@@ -1,12 +1,12 @@
-// Game-scene owner of the applicant list: active while an office (ApplicantsEffect) is finished; accept, decline, expiry, save.
+// Game-scene owner of the applicant list: open once the guild door stands; waiting slots, accept (needs a free bed), decline,
+// expiry, dismissal, save.
 using System.Linq;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace WanderersGuild
 {
     // NOTE: Scene-scoped — untick "Persist Across Scenes". Applicants are rebuilt in Start (after AdventurerManager's Awake
-    // has built its class/species lookups).
+    // has built its class/species lookups). Every adventurer arrives as an applicant (AdventurerManager rolls the arrivals).
     public class RecruitmentManager : Singleton<RecruitmentManager>, ISaveContributor
     {
         private readonly List<Applicant> _applicants = new();
@@ -15,57 +15,13 @@ namespace WanderersGuild
 
         public IReadOnlyList<Applicant> Applicants => _applicants;
 
-        // Waiting slots from every finished room's ApplicantsEffect (0 = no active office).
-        public int MaxWaiting
-        {
-            get
-            {
-                if (!FacilityManager.HasInstance)
-                    return 0;
+        // Waiting slots (GameConfig › Recruitment; later from the Reception Desk's rank, with the effects).
+        public int MaxWaiting => _settings.MaxWaiting;
 
-                var max = 0;
-                foreach (var room in FacilityManager.Instance.Rooms)
-                {
-                    var effect = room.Data.Effect<ApplicantsEffect>();
-                    if (effect != null)
-                        max = Mathf.Max(max, effect.MaxWaitingAt(room.Level));
-                }
-                return max;
-            }
-        }
-
-        // True while a Guild Master's Office is finished — arrivals then become applicants.
-        public bool AcceptsApplicants => MaxWaiting > 0;
+        // True while the guild door stands — nobody comes before it. Applicants already waiting stay if it's taken down.
+        public bool AcceptsApplicants => BuildManager.HasInstance && BuildManager.Instance.HasGuildDoor;
 
         public bool HasRoom => _applicants.Count < MaxWaiting;
-        
-        // The finished office applicants wait in (its room id); −1 = none. With several, the one taking the most applicants.
-        public int OfficeRoomId
-        {
-            get
-            {
-                if (!FacilityManager.HasInstance)
-                    return -1;
-
-                var best = -1;
-                var bestMax = 0;
-                foreach (var room in FacilityManager.Instance.Rooms)
-                {
-                    if (room.Level <= 0)
-                        continue;
-                    var effect = room.Data.Effect<ApplicantsEffect>();
-                    if (effect == null)
-                        continue;
-
-                    var max = effect.MaxWaitingAt(room.Level);
-                    if (max <= bestMax)
-                        continue;
-                    best = room.Id;
-                    bestMax = max;
-                }
-                return best;
-            }
-        }
 
         private static long Now => RequestManager.NowMinutes;
 
@@ -77,17 +33,9 @@ namespace WanderersGuild
                 _pendingRestore = data.Applicants;
         }
 
-        private void OnEnable()
-        {
-            GameEventsRelay.OnTimeTick.AddListener(OnTimeTick);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityRemoved);
-        }
+        private void OnEnable() => GameEventsRelay.OnTimeTick.AddListener(OnTimeTick);
 
-        private void OnDisable()
-        {
-            GameEventsRelay.OnTimeTick.RemoveListener(OnTimeTick);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityRemoved);
-        }
+        private void OnDisable() => GameEventsRelay.OnTimeTick.RemoveListener(OnTimeTick);
 
         private void Start()
         {
@@ -115,7 +63,7 @@ namespace WanderersGuild
             get { return _applicants.Select(applicant => applicant.Adventurer.Name); }
         }
 
-        // A new arrival starts waiting. False when recruitment isn't active or the list is full.
+        // A new arrival starts waiting. False when the waiting list is full.
         public bool AddApplicant(Adventurer adventurer)
         {
             if (adventurer == null || !HasRoom)
@@ -127,7 +75,9 @@ namespace WanderersGuild
             return true;
         }
 
-        // Moves the applicant into the roster. False if they're gone or the guild is full (they keep waiting).
+        // Moves the applicant into the roster. False if they're gone or there's no free bed (they keep waiting).
+        // NOTE: The roster's capacity is the bed count, so TryAddMember refuses without a free bed; BedManager then gives
+        // them one on OnAdventurerJoined. The Recruits screen disables Accept in that case already.
         public bool Accept(int applicantId)
         {
             var applicant = Find(applicantId);
@@ -149,9 +99,9 @@ namespace WanderersGuild
             End(applicant, ApplicantEndReason.Declined);
             return true;
         }
-        
+
         // Whether this adventurer can be dismissed now, and what it would cost (the roster's Dismiss button and confirm).
-        public DismissalCheck CheckDismissal(Adventurer adventurer) => DismissalRules.Check(adventurer, AcceptsApplicants, _settings);
+        public DismissalCheck CheckDismissal(Adventurer adventurer) => DismissalRules.Check(adventurer, _settings);
 
         // Dismisses an adventurer: re-checked here, the guild loses reputation, their party breaks up, and they leave with
         // their gear. False = nothing changed.
@@ -200,34 +150,23 @@ namespace WanderersGuild
                 End(applicant, ApplicantEndReason.Expired);
         }
 
-        // NOTE: Only a removal can switch recruitment off (an upgrade keeps the current level working).
-        private void OnFacilityRemoved(PlacedFacility _)
-        {
-            if (AcceptsApplicants || _applicants.Count == 0)
-                return;
-
-            foreach (var applicant in new List<Applicant>(_applicants))
-                End(applicant, ApplicantEndReason.OfficeClosed);
-        }
-
         private void End(Applicant applicant, ApplicantEndReason reason)
         {
             _applicants.Remove(applicant);
             GameEventsRelay.OnApplicantLeft.Invoke(applicant, reason);
         }
 
-        // NOTE: Without an active office the saved list can't be reached — dropped silently. Unknown class/species are
-        // dropped with a warning (by AdventurerManager.TryRebuild).
+        // NOTE: Unknown class/species are dropped with a warning (by AdventurerManager.TryRebuild).
         private void Restore()
         {
             if (_pendingRestore == null)
                 return;
 
-            if (AcceptsApplicants && AdventurerManager.HasInstance)
+            if (AdventurerManager.HasInstance)
             {
                 foreach (var saved in _pendingRestore)
                 {
-                    if (AdventurerManager.Instance.TryRebuild(saved.Adventurer, out Adventurer adventurer))
+                    if (AdventurerManager.Instance.TryRebuild(saved.Adventurer, out var adventurer))
                         _applicants.Add(new Applicant(adventurer, saved.ExpiresAtMinutes));
                 }
             }

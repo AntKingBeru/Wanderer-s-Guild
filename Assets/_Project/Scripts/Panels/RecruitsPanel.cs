@@ -1,4 +1,4 @@
-// Recruits screen (the Guild Master's Office): applicants waiting (soonest to leave first) + details; Decline / Accept.
+// Recruits screen: applicants waiting (soonest to leave first) + details; Decline / Accept (disabled with no free bed).
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;

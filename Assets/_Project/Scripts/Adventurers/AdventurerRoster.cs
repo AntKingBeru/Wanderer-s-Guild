@@ -1,4 +1,4 @@
-// The guild's adventurers; capacity comes from a provider (the facilities), read on demand. Pure state — no events.
+// The guild's adventurers; capacity comes from a provider (the bed count), read on demand. Pure state — no events.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -14,7 +14,8 @@ namespace WanderersGuild
         public AdventurerRoster(Func<int> capacity) => _capacity = capacity;
 
         public IReadOnlyList<Adventurer> Adventurers => _adventurers;
-        public int Capacity => Math.Max(1, _capacity());
+        // NOTE: 0 is allowed — no beds, nobody can be accepted.
+        public int Capacity => Math.Max(0, _capacity());
         public bool IsFull => _adventurers.Count >= Capacity;
 
         // Names in use (for unique naming).

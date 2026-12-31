@@ -113,11 +113,11 @@ namespace WanderersGuild
         private void OnRequestsArrived(int count) =>
             Enqueue(count == 1 ? "1 new request at the reception desk" : $"{count} new requests at the reception desk", false);
 
-        // NOTE: Replaces the old per-applicant toast — with an office, an arrival is an applicant, so one summary covers both.
+        // NOTE: Every arrival is an applicant now (the joined branch goes with the event's flag in 3f-3).
         private void OnAdventurersArrived(int count, bool asApplicants)
         {
             if (asApplicants)
-                Enqueue(count == 1 ? "1 new applicant at the office" : $"{count} new applicants at the office", false);
+                Enqueue(count == 1 ? "1 new applicant" : $"{count} new applicants", false);
             else
                 Enqueue(count == 1 ? "1 new adventurer joined the guild" : $"{count} new adventurers joined the guild", false);
         }
