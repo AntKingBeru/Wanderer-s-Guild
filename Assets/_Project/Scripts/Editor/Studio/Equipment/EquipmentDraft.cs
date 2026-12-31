@@ -53,7 +53,7 @@ namespace WanderersGuild.EditorTools.Studio
         public bool IsSameAs(EquipmentDraft other) =>
             other != null && isNew == other.isNew && id == other.id && displayName == other.displayName && stats.Equals(other.stats) &&
             price == other.price && armoryLevel == other.armoryLevel && rank == other.Rank &&
-            twoHanded == other.twoHanded;
+            twoHanded == other.twoHanded && icon == other.icon;
 
         public EquipmentRecord ToRow(string savedId) =>
             new(savedId, displayName.Trim(), icon, type, twoHanded, stats, price, armoryLevel, rank);

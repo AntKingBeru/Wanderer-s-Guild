@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1c069dec9b55294caf5dd4e4f4dafa0, type: 3}
+  m_Name: class_Shaman
+  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ClassData
+  id: class_Shaman
+  displayName: Shaman
+  icon: {fileID: 1800978204, guid: 7083ea55d9b6a014bb62acb952c16d5f, type: 3}
+  classSheet: {fileID: 2800000, guid: 8ce6cb71fddb703418fd9e9267674c86, type: 3}
+  growthPoints: 7
+  growth:
+    strength: 0
+    agility: 0
+    vitality: 2
+    intelligence: 0
+    faith: 5
+    charm: 0
+  minRank: 4
+  maxRank: 5
+  categoryAffinities: 0400000002000000i
+  usableTypes: 00000000010000000200000003000000070000000a0000000c000000i
+  upgradesFromId: class_Spiritual
+  legacyAdvancesToIds: []

@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edca3efccdbe9b74b969743c85023cdb, type: 3}
   m_Name: SpeciesDatabase
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeciesDatabase
-  species: []
+  species:
+  - {fileID: 11400000, guid: cc9444ce074202b4e9b3c0799de4d1e6, type: 2}
+  - {fileID: 11400000, guid: 70484bc1a7f7b4747a31770291e4692e, type: 2}
+  - {fileID: 11400000, guid: 80758a0435fcfd348973e84bebe16a9a, type: 2}

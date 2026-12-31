@@ -1,38 +1,45 @@
+using System;
+using System.Linq;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using UnityEngine;
 
 namespace WanderersGuild.EditorTools.Studio
 {
     public static class EquipmentDraftValidator
     {
-        // NOTE: The sheet's rule — letters, digits, _ or -, with at least one letter (the ID becomes a file name).
-        private static readonly Regex IdPattern = new("^(?=.*[A-Za-z])[A-Za-z0-9_-]+$");
-
-        /// <summary>Everything that stops a save (empty = OK). savedId = the ID it would be saved under.</summary>
-        public static List<string> Problems(EquipmentDraft draft, string savedId, EquipmentRepository repository)
+        private static EquipmentSettings settings = new();
+        
+        public static List<string> Problems(EquipmentDraft draft, string id, IReadOnlyList<EquipmentData> classes)
         {
             List<string> problems = new();
 
             var name = draft.DisplayName.Trim();
-            if (name.Length == 0)
-                problems.Add("Name is empty.");
-            else if (!TextLimits.EquipmentName.Fits(name, out var nameUsed))
-                problems.Add($"Name uses {TextLimits.EquipmentName.Usage(nameUsed)}.");
+            // if (name.Any(char.IsWhiteSpace))
+            //     problems.Add("Name: no spaces.");
+            NameLimit.Check(TextLimits.EquipmentName, name, problems);
 
-            // if (string.IsNullOrWhiteSpace(draft.Description))
-            //     problems.Add("Description is empty.");
-            // else if (!TextLimits.RequestObjective.Fits(draft.Description, out var linesUsed))
-            //     problems.Add($"Description uses {TextLimits.RequestObjective.Usage(linesUsed)}.");
+            CheckGrowth(draft, problems);
             
-            if (!draft.IsNew)
-                return problems;
-
-            if (!IdPattern.IsMatch(savedId ?? string.Empty))
-                problems.Add("ID: letters, digits, _ or - only, with at least one letter.");
-            else if (repository.Exists(savedId))
-                problems.Add($"ID '{savedId}' is already used.");
             return problems;
+        }
+        
+        // A missing or odd class sheet, and what saving does to the classes that upgrade from this one.
+        public static List<string> Warnings(EquipmentDraft draft, IReadOnlyList<EquipmentData> equipments)
+        {
+            List<string> warnings = new();
+            // SheetFrames.Warn(draft.Equip, "equipment sheet", AvatarFrame.Size, warnings);
+            // if (draft.IsNew)
+            //     return warnings;
+            return warnings;
+        }
+        
+        // NOTE: The spread must use exactly the class's own points per level (1–9).
+        private static void CheckGrowth(EquipmentDraft draft, List<string> problems)
+        {
+            var totalBudget = settings.StatBudget(draft.Rank, draft.TwoHanded);
+            if(draft.Stats.Total > totalBudget)
+            {
+                problems.Add("Used budget is greater than total budget.");
+            }
         }
     }
 }
