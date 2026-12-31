@@ -1,5 +1,5 @@
 // Game-scene owner of avatars: one per adventurer at the guild; arrivals one at a time and quest parties leaving together
-// by the guild door's lane; daily schedule at activity spots (sleep, supper, shopping, leisure); fix-ups when rooms change.
+// by the guild door's lane; daily schedule at activity spots (their own bed, supper, shopping, leisure); fix-ups on changes.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -43,12 +43,12 @@ namespace WanderersGuild
         private static bool IsAtGuild(Adventurer a) =>
             a.Status is AdventurerStatus.Idle or AdventurerStatus.SignedUp or AdventurerStatus.Injured;
 
-        // NOTE: At the guild and not lodging outside during sleep hours.
+        // NOTE: At the guild — and during sleep hours only with a bed (a member without one lodges outside for the night).
         private bool IsPresent(Adventurer a)
         {
             if (!IsAtGuild(a))
                 return false;
-            if (!LodgingManager.HasInstance || !LodgingManager.Instance.LodgesOutside(a.Id))
+            if (!BedManager.HasInstance || BedManager.Instance.HasBed(a.Id))
                 return true;
 
             var minuteOfDay = (int)(Now % GameCalendar.MinutesPerDay);
@@ -70,7 +70,8 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerChanged.AddListener(OnAdventurerChanged);
             GameEventsRelay.OnNavigationRebuilt.AddListener(OnNavigationRebuilt);
             GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
-            GameEventsRelay.OnLodgingChanged.AddListener(OnLodgingChanged);
+            GameEventsRelay.OnBedChanged.AddListener(OnBedChanged);
+            GameEventsRelay.OnActivitySpotLost.AddListener(OnSpotLost);
         }
 
         private void OnDisable()
@@ -80,7 +81,8 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerChanged.RemoveListener(OnAdventurerChanged);
             GameEventsRelay.OnNavigationRebuilt.RemoveListener(OnNavigationRebuilt);
             GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
-            GameEventsRelay.OnLodgingChanged.RemoveListener(OnLodgingChanged);
+            GameEventsRelay.OnBedChanged.RemoveListener(OnBedChanged);
+            GameEventsRelay.OnActivitySpotLost.RemoveListener(OnSpotLost);
         }
 
         // NOTE: The host makes its navigator in Awake, but builds the grid on the build system's first OnRoomsChanged — which
@@ -208,7 +210,8 @@ namespace WanderersGuild
 
         // NOTE: Spot kind by activity. Resting (injured) tries a free infirmary bed first, then their own bed, then a seat;
         // sleeping uses their own bed, then a seat; everything falls back to wandering. Spot activities hold until the
-        // schedule changes (or an infirmary bed frees up — SendInjuredToInfirmary); leisure re-decides after its dwell.
+        // schedule changes, an infirmary bed frees up (SendInjuredToInfirmary) or their spot goes (OnSpotLost); leisure
+        // re-decides after its dwell.
         private void Plan(AdventurerAvatar avatar, AvatarActivity activity, long now)
         {
             ActivitySpotRegistry.Release(avatar.AdventurerId);
@@ -217,9 +220,9 @@ namespace WanderersGuild
             var atSpot = activity switch
             {
                 AvatarActivity.Rest => TryGoToSpot(avatar, SpotKind.Bed, IsUsableInfirmaryBed) ||
-                                       TryGoToSpot(avatar, SpotKind.Bed, OwnRoom(avatar)) ||
+                                       TryGoToSpot(avatar, SpotKind.Bed, OwnBed(avatar)) ||
                                        TryGoToSpot(avatar, SpotKind.Seat),
-                AvatarActivity.Sleep => TryGoToSpot(avatar, SpotKind.Bed, OwnRoom(avatar)) || TryGoToSpot(avatar, SpotKind.Seat),
+                AvatarActivity.Sleep => TryGoToSpot(avatar, SpotKind.Bed, OwnBed(avatar)) || TryGoToSpot(avatar, SpotKind.Seat),
                 AvatarActivity.Supper => TryGoToSpot(avatar, SpotKind.Table),
                 AvatarActivity.Shop => TryGoToSpot(avatar, SpotKind.Counter),
                 _ => Random.value < _settings.SeatChance && TryGoToSpot(avatar, SpotKind.Seat)
@@ -232,11 +235,12 @@ namespace WanderersGuild
                 WanderTo(avatar);
         }
 
-        // NOTE: −1 = any room (outside lodgers / unhoused never get someone else's bed: they get a seat).
-        private static int OwnRoom(AdventurerAvatar avatar)
+        // NOTE: Only the Bed spot in their own bed's model — never someone else's. No bed (or a model without a spot, like a
+        // placeholder box) offers nothing, so they take a seat.
+        private System.Func<ActivitySpot, bool> OwnBed(AdventurerAvatar avatar)
         {
-            var room = LodgingManager.HasInstance ? LodgingManager.Instance.RoomOf(avatar.AdventurerId) : -1;
-            return room > 0 ? room : int.MinValue;
+            var bedId = BedManager.HasInstance ? BedManager.Instance.BedOf(avatar.AdventurerId) : 0;
+            return spot => bedId != 0 && spot.ItemId == bedId && _navigator.IsWalkable(CellOf(spot.Position));
         }
 
         // NOTE: Public for guests (applicants sent to the office's spots); members go through Plan.
@@ -276,13 +280,12 @@ namespace WanderersGuild
             return true;
         }
 
-        // A free-able infirmary bed: walkable cell, inside a room with an infirmary effect.
+        // A patient bed someone can reach: infirmary bed furniture working in an infirmary (InfirmaryCare).
         private bool IsUsableInfirmaryBed(ActivitySpot spot) =>
-            _navigator.IsWalkable(CellOf(spot.Position)) && InfirmaryCare.IsInfirmaryAt(spot.Position);
+            _navigator.IsWalkable(CellOf(spot.Position)) && InfirmaryCare.IsInfirmaryBed(spot);
 
         private static bool HoldsInfirmaryBed(int adventurerId) =>
-            ActivitySpotRegistry.TryGetHeld(adventurerId, out var spot) && spot.Kind == SpotKind.Bed &&
-            InfirmaryCare.IsInfirmaryAt(spot.Position);
+            ActivitySpotRegistry.TryGetHeld(adventurerId, out var spot) && InfirmaryCare.IsInfirmaryBed(spot);
         
         // NOTE: Fills _path from the avatar to goal. An avatar on furniture (sitting/lying on a blocked cell, whose neighbors
         // may all be blocked too — a bed between beds) first gets up onto a free cell beside it, the side it came from; it's
@@ -518,8 +521,8 @@ namespace WanderersGuild
             _guests.AfterRoomsChanged(_navigator);
         }
 
-        // NOTE: Outside lodgers walk out at bedtime and come back at dawn (OnAdventurerChanged does the spawn/leave); then
-        // injured adventurers resting elsewhere move into any free infirmary beds.
+        // NOTE: Members without a bed walk out at bedtime and come back at dawn (OnAdventurerChanged does the spawn/leave);
+        // then injured adventurers resting elsewhere move into any free infirmary beds.
         private void OnHourStarted(GameDateTime _)
         {
             if (!_isReady || !AdventurerManager.HasInstance)
@@ -553,11 +556,20 @@ namespace WanderersGuild
             }
         }
 
-        // NOTE: Re-checks presence first (an outside lodger housed at night walks out now), then re-plans where they sleep.
-        private void OnLodgingChanged(Adventurer adventurer, int _, bool __)
+        // NOTE: They got a bed (or lost theirs): presence is checked again first (someone given a bed at night comes in now;
+        // someone losing theirs at night walks out; a newcomer is only queued once), then they re-plan where they sleep.
+        private void OnBedChanged(Adventurer adventurer, int _)
         {
             OnAdventurerChanged(adventurer);
             if (_avatars.TryGetValue(adventurer.Id, out var avatar) && !avatar.IsLeaving)
+                avatar.PlannedFor = AvatarActivity.None;
+        }
+
+        // NOTE: The spot they held went away (its item was moved, ranked up or removed — the model is made again). They plan
+        // again next frame; a guest is left to ApplicantAvatars. Only marks — this runs from inside the model's OnDisable.
+        private void OnSpotLost(int adventurerId)
+        {
+            if (_avatars.TryGetValue(adventurerId, out var avatar) && avatar && !avatar.IsLeaving)
                 avatar.PlannedFor = AvatarActivity.None;
         }
 

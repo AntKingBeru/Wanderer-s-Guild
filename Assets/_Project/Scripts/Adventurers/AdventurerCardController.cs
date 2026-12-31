@@ -1,5 +1,5 @@
-// Shows the floating card for a clicked adventurer, keeps it beside them, outlines their room, and closes it on click-away,
-// Esc, panels, a room card, or them leaving.
+// Shows the floating card for a clicked adventurer, keeps it beside them, outlines their bed, and closes it on click-away,
+// Esc, panels, build mode, or them leaving.
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,7 +16,7 @@ namespace WanderersGuild
         private ScopedActionListener _escapeListener;
         private InputAction _point, _click;
         private AdventurerCardView _card;
-        private PlacedFacility _outlinedRoom;
+        private int _outlinedBed;
         private int _adventurerId = -1;
         private int _openedFrame = -1;
         private int _escapeFrame = -1;
@@ -42,9 +42,7 @@ namespace WanderersGuild
             GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
             GameEventsRelay.OnMenuPanelOpened.AddListener(OnPanelOpened);
             GameEventsRelay.OnBuildModeChanged.AddListener(OnBuildModeChanged);
-            GameEventsRelay.OnLodgingChanged.AddListener(OnLodgingChanged);
-            GameEventsRelay.OnRoomCardRequested.AddListener(OnRoomCardRequested);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityRemoved);
+            GameEventsRelay.OnBedChanged.AddListener(OnBedChanged);
             GameEventsRelay.OnMoodChanged.AddListener(OnMoodChanged);
         }
 
@@ -57,21 +55,19 @@ namespace WanderersGuild
             GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
             GameEventsRelay.OnMenuPanelOpened.RemoveListener(OnPanelOpened);
             GameEventsRelay.OnBuildModeChanged.RemoveListener(OnBuildModeChanged);
-            GameEventsRelay.OnLodgingChanged.RemoveListener(OnLodgingChanged);
-            GameEventsRelay.OnRoomCardRequested.RemoveListener(OnRoomCardRequested);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityRemoved);
+            GameEventsRelay.OnBedChanged.RemoveListener(OnBedChanged);
             GameEventsRelay.OnMoodChanged.RemoveListener(OnMoodChanged);
             Close();
         }
 
         private void Start()
         {
-            _card = view != null ? AdventurerCardView.Bind(view.DocumentRoot, OpenDetails, Close) : null;
+            _card = view ? AdventurerCardView.Bind(view.DocumentRoot, OpenDetails, Close) : null;
             if (_card == null)
                 Debug.LogError("[AdventurerCardController] Missing 'world-card' elements in WorldView.uxml.", this);
         }
 
-        // Shows (or moves) the card to this adventurer and outlines their room.
+        // Shows (or moves) the card to this adventurer and outlines their bed.
         public void Open(int adventurerId)
         {
             if (_card == null || !AdventurerManager.HasInstance)
@@ -86,12 +82,12 @@ namespace WanderersGuild
             RefreshContent(adventurer);
             _card.Show();
             Follow();
-            OutlineRoomOf(adventurerId);
+            OutlineBedOf(adventurerId);
         }
 
         public void Close()
         {
-            ClearRoomOutline();
+            ClearBedOutline();
             _adventurerId = -1;
             _card?.Hide();
         }
@@ -100,16 +96,12 @@ namespace WanderersGuild
         // click re-targets it first, through the event).
         private void LateUpdate()
         {
-            if (!IsOpen) return;
-
-            if (!AvatarManager.HasInstance || !AvatarManager.Instance.TryGet(_adventurerId, out _))
-            {
-                Close();
+            if (!IsOpen)
                 return;
-            }
 
-            if (_click != null && _click.WasPressedThisFrame() && Time.frameCount != _openedFrame &&
-                !view.IsPointerOverUI(_point.ReadValue<Vector2>()))
+            if (!AvatarManager.HasInstance || !AvatarManager.Instance.TryGet(_adventurerId, out _) ||
+                _click != null && _click.WasPressedThisFrame() &&
+                Time.frameCount != _openedFrame && !view.IsPointerOverUI(_point.ReadValue<Vector2>()))
             {
                 Close();
                 return;
@@ -119,7 +111,7 @@ namespace WanderersGuild
         }
 
         private void RefreshContent(Adventurer adventurer) =>
-            _card.SetContent(adventurer, RequestManager.NowMinutes, PartyName(adventurer), RoomLabel(adventurer), MoodOf(adventurer));
+            _card.SetContent(adventurer, RequestManager.NowMinutes, PartyName(adventurer), BedLine(adventurer), MoodOf(adventurer));
 
         private static MoodSnapshot? MoodOf(Adventurer adventurer) =>
             SatisfactionManager.HasInstance ? SatisfactionManager.Instance.Snapshot(adventurer) : null;
@@ -150,26 +142,23 @@ namespace WanderersGuild
             _card.Place(local, area, view.ViewToLocal(new Vector2(0f, settings.CardTopMargin * scale)).y);
         }
 
-        // ---------- Room outline ----------
+        // ---------- Bed outline ----------
 
-        // NOTE: Through RoomHighlights, so hovering and leaving the same room never clears this outline.
-        private void OutlineRoomOf(int adventurerId)
+        // NOTE: Through ItemHighlights (by item id), so the outline stays on while the bed's model is made again (a move or a
+        // rank-up) and no other outline owner clears it.
+        private void OutlineBedOf(int adventurerId)
         {
-            ClearRoomOutline();
-            if (!LodgingManager.HasInstance || !FacilityManager.HasInstance)
-                return;
-
-            var roomId = LodgingManager.Instance.RoomOf(adventurerId);
-            _outlinedRoom = roomId > 0 ? LodgingRules.FindRoom(FacilityManager.Instance.Rooms, roomId) : null;
-            if (_outlinedRoom != null)
-                RoomHighlights.Add(_outlinedRoom);
+            ClearBedOutline();
+            _outlinedBed = BedManager.HasInstance ? BedManager.Instance.BedOf(adventurerId) : 0;
+            if (_outlinedBed != 0)
+                ItemHighlights.Add(_outlinedBed);
         }
 
-        private void ClearRoomOutline()
+        private void ClearBedOutline()
         {
-            if (_outlinedRoom != null)
-                RoomHighlights.Remove(_outlinedRoom);
-            _outlinedRoom = null;
+            if (_outlinedBed != 0)
+                ItemHighlights.Remove(_outlinedBed);
+            _outlinedBed = 0;
         }
 
         // ---------- Buttons / input ----------
@@ -177,7 +166,7 @@ namespace WanderersGuild
         // NOTE: Opens the roster with this adventurer selected (one-shot), then closes the card.
         private void OpenDetails()
         {
-            if (!IsOpen || panels == null || panels.IsBusy || panels.HasOpenPanel)
+            if (!IsOpen || !panels || panels.IsBusy || panels.HasOpenPanel)
                 return;
 
             var id = _adventurerId;
@@ -211,27 +200,14 @@ namespace WanderersGuild
                 RefreshContent(adventurer);
         }
 
-        // NOTE: Their room changed (moved, re-housed): new text and the new room outlined.
-        private void OnLodgingChanged(Adventurer adventurer, int roomId, bool fromOutside)
+        // NOTE: They got a bed (or lost theirs) while the card is open: new text and the new bed outlined.
+        private void OnBedChanged(Adventurer adventurer, int _)
         {
             if (!IsOpen || adventurer.Id != _adventurerId)
                 return;
 
             RefreshContent(adventurer);
-            OutlineRoomOf(_adventurerId);
-        }
-
-        // NOTE: Only one world card at a time.
-        private void OnRoomCardRequested(int roomId) => Close();
-
-        // NOTE: The outlined room is gone — its views (and outline) went with it; just forget the count.
-        private void OnFacilityRemoved(PlacedFacility room)
-        {
-            if (room != _outlinedRoom)
-                return;
-
-            RoomHighlights.Forget(room);
-            _outlinedRoom = null;
+            OutlineBedOf(_adventurerId);
         }
 
         private void OnPanelOpened(MenuPanelId _) => Close();
@@ -248,12 +224,13 @@ namespace WanderersGuild
             return party != null ? party.Name : string.Empty;
         }
 
-        private static string RoomLabel(Adventurer adventurer) =>
-            LodgingManager.HasInstance ? $"Room: {LodgingManager.Instance.LabelFor(adventurer.Id)}" : string.Empty;
+        // "No bed", or nothing when they have one (it's outlined instead).
+        private static string BedLine(Adventurer adventurer) =>
+            BedManager.HasInstance ? BedManager.Instance.LineFor(adventurer.Id) : string.Empty;
 
         private static InputAction Enable(InputActionReference reference)
         {
-            var action = reference != null ? reference.action : null;
+            var action = reference ? reference.action : null;
             action?.Enable();
             return action;
         }

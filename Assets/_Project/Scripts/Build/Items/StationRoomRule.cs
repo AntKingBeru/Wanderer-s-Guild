@@ -1,5 +1,5 @@
-// Item rule: a room station placed or moved must have a room type, match the type of the room it goes into, and suit that
-// room's size.
+// Item rule: a room station placed or moved must have a room type, match the type of the room it goes into, fit within its
+// per-room limit, and suit that room's size.
 namespace WanderersGuild
 {
     // NOTE: A link in ItemManager's item validator chain. Only stations are checked; furniture may stand in any room (it
@@ -13,7 +13,8 @@ namespace WanderersGuild
         {
             if (request.Kind != ItemChangeKind.Place && request.Kind != ItemChangeKind.Move)
                 return null;
-            if (item?.Data is not RoomStationData station)
+            var station = item?.Data as RoomStationData;
+            if (!station)
                 return null;
             if (station.RoomType == RoomType.None)
                 return NoType;
@@ -22,11 +23,15 @@ namespace WanderersGuild
             if (room == null)
                 return null;
 
-            // NOTE: The station being moved doesn't count — moving a room's only station inside it is always fine.
+            // NOTE: The station being moved doesn't count — moving a room's only station (or its last allowed one) inside it
+            // is always fine.
             var type = ItemRooms.TypeOf(room, site.Map, site.Items, item.Id);
             if (type != RoomType.None && type != station.RoomType)
                 return OtherType;
-            return StationRoomFit.Problem(station, room.Size);
+            
+            return StationLimits.IsFull(station, StationLimits.CountIn(room, station, site.Map, site.Items, item.Id)) ?
+                StationLimits.Full(station) :
+                StationRoomFit.Problem(station, room.Size);
         }
     }
 }

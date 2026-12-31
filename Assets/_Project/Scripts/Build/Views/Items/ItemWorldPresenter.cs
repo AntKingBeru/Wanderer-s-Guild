@@ -1,5 +1,5 @@
 // Shows the guild's items in the world: spawns their models from ItemManager, keeps them in step with every item change
-// (Observer), hides wall items on walls the cutaway takes down, and hides the items the build tools ask it to.
+// (Observer), hides wall items the cutaway takes down and items the build tools hide, and outlines the items asked for.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +15,7 @@ namespace WanderersGuild
         [SerializeField] private Camera viewCamera;
 
         private readonly HashSet<int> _hidden = new();
+        private readonly ItemOutlinePainter _outlines = new();
         private ItemWorldView _view;
         private ItemCutaway _cutaway;
 
@@ -49,9 +50,16 @@ namespace WanderersGuild
             GameEventsRelay.OnItemRemoved.RemoveListener(OnItemChanged);
             GameEventsRelay.OnItemRankChanged.RemoveListener(OnItemChanged);
             GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
+            _outlines.Clear();
         }
 
-        private void LateUpdate() => Repaint();
+        // NOTE: Outlines (ItemHighlights — e.g. a member's bed) follow the models every frame, so a model made again after a
+        // move or a rank-up gets its outline back at once.
+        private void LateUpdate()
+        {
+            Repaint();
+            _outlines.Update(_view, ItemManager.Instance.Items);
+        }
 
         // Hides these items' models until the next SetHidden / ClearHidden (the item picked up and what's on it, or the item
         // the Remove tool points at). Applied at once — no frame with both the model and its ghost.

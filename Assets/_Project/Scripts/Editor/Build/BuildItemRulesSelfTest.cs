@@ -1,5 +1,5 @@
-// Editor check of the items (3d–3e): placement rules, moves and removals, room-part changes around items, Active rooms,
-// saving, starting items, poses, blocked cells, tool aiming, room types and station sizes, ranks, and furniture links.
+// Editor check of the items (3d–3f): placement rules, moves and removals, room-part changes around items, Active rooms,
+// saving, starting items, poses, blocked cells, tool aiming, room types and sizes, ranks, furniture links, station limits.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
@@ -149,6 +149,7 @@ namespace WanderersGuild.EditorTools.Build
             RoomRuleCases(layout, map);
             RankCases(layout, map);
             FurnitureCases(map);
+            StationLimitCases(layout, map);
 
             var blocked = new HashSet<Vector2Int>();
             ItemNavBlocks.Collect(items, blocked);
@@ -364,6 +365,52 @@ namespace WanderersGuild.EditorTools.Build
             var inHallway = items.Add(rack, Floor(-30, -35), 0);
             Expect(FurnitureLinks.Works(inArmory, map, items) && !FurnitureLinks.Works(inHallway, map, items),
                 "a weapon rack works beside its armory station and does nothing in a hallway");
+        }
+        
+        // Station limits: a per-room maximum for each station asset (beds have none), wall changes that would join
+        // rooms past it refused, and permanent stations that move but can't be removed.
+        private static void StationLimitCases(BuildingLayout layout, RoomMap map)
+        {
+            var counter = Station("armory_counter", RoomType.Armory);
+            counter.ApplyLimits(true, 1, false);
+            var bed = Station("bed", RoomType.Lodging);
+            var desk = Station("office_desk", RoomType.Office);
+            desk.ApplyLimits(false, 1, true);
+            var rules = new IItemChangeValidator[] { new StationRoomRule(), new PermanentStationRule() };
+
+            var items = new ItemLayout();
+            var plan = Plan(layout, map, items, ItemRequest.Place(counter, Floor(-37, -36)), validators: rules);
+            items = plan.Preview;
+            var counterId = plan.Item.Id;
+            ExpectRefused(Plan(layout, map, items, ItemRequest.Place(counter, Floor(-35, -36)), validators: rules),
+                StationLimits.Full(counter), "a second armory counter in one room");
+            Expect(Plan(layout, map, items, ItemRequest.Move(counterId, Floor(-35, -35)), validators: rules).Allowed,
+                "the room's only counter moves around it");
+            plan = Plan(layout, map, items, ItemRequest.Place(counter, Floor(-30, -36)), validators: rules);
+            Expect(plan.Allowed, $"a counter in room B ({plan.Check.Reason})");
+            items = plan.Preview ?? items;
+
+            var current = items;
+            var evaluator = new RoomChangeEvaluator(1f);
+            evaluator.AddValidator(new RoomStationsRule(() => current));
+            layout.TryGet(Z(7, 6), out var between);
+            var change = RoomPartPlanner.Remove(layout, between, out var why);
+            var partPlan = evaluator.Evaluate(layout, map, change, 1000, why);
+            Expect(!partPlan.Allowed && partPlan.Check.Reason == StationLimits.Over(counter),
+                $"joining two rooms with a counter each is refused ({partPlan.Check.Reason})");
+
+            var beds = new ItemLayout();
+            beds = new[] { -38, -36, -34 }.Aggregate(beds, (current1, x) => Plan(layout, map, current1, ItemRequest.Place(bed, Floor(x, -34)), validators: rules).Preview ?? current1);
+            Expect(GuildBeds.Count(beds) == 3, "three beds share a room (no limit)");
+
+            var office = new ItemLayout();
+            plan = Plan(layout, map, office, ItemRequest.Place(desk, Floor(-36, -36)), validators: rules);
+            office = plan.Preview;
+            var deskId = plan.Item.Id;
+            Expect(Plan(layout, map, office, ItemRequest.Move(deskId, Floor(-35, -35)), validators: rules).Allowed,
+                "the office desk moves");
+            ExpectRefused(Plan(layout, map, office, ItemRequest.Remove(deskId), validators: rules),
+                "The office_desk can't be removed — only moved.", "removing the office desk");
         }
 
         private static RoomStationData Station(string id, RoomType type, Vector2Int? min = null, Vector2Int? max = null)

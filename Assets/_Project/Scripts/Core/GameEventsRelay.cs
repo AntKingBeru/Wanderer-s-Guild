@@ -303,6 +303,10 @@ namespace WanderersGuild
         #region Avatars
         // An adventurer's avatar was clicked: show their floating card. Arg: the adventurer id.
         public static readonly UnityEvent<int> OnAdventurerCardRequested = new();
+        
+        // A spot someone held (walking to it or at it) went away — its item was moved, ranked up or removed. Their avatar
+        // plans again. Raised from ActivitySpotRegistry (inside the model's OnDisable — listeners only mark).
+        public static readonly UnityEvent<int> OnActivitySpotLost = new();
         #endregion
         
         #region Navigation
@@ -345,6 +349,9 @@ namespace WanderersGuild
         
         // A new member joined with no room (after the tutorial, rooms are the player's choice). Arg: the adventurer.
         public static readonly UnityEvent<Adventurer> OnAdventurerNeedsRoom = new();
+        
+        // A member got a bed (bedId = its item id; 0 = they lost theirs and none was free). Raised by BedManager.
+        public static readonly UnityEvent<Adventurer, int> OnBedChanged = new(); 
         #endregion
         
         #region Recall

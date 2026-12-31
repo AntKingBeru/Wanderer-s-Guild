@@ -79,7 +79,7 @@ namespace WanderersGuild
         // NOTE: Raised while they're still lying in the bed (the avatar re-plans afterward), so the infirmary check holds.
         private void OnRecovered(Adventurer adventurer)
         {
-            if (InfirmaryCare.SpeedFor(adventurer.Id) > 1f)
+            if (InfirmaryCare.IsCaredFor(adventurer.Id))
                 _owner.Remember(adventurer, MoodReason.InfirmaryCare);
         }
 

@@ -55,6 +55,7 @@ namespace WanderersGuild
         [SerializeField] private int nextPartyId = 1;
         
         [SerializeField] private List<SavedLodging> lodgings = new();
+        [SerializeField] private List<SavedBed> beds = new();
         [SerializeField] private int[] starterRoomIds = Array.Empty<int>();
         
         [SerializeField] private List<SavedPotionStock> potionStock = new();
@@ -261,6 +262,8 @@ namespace WanderersGuild
         // Who sleeps where, and which rooms are starter bedrooms. Written by LodgingManager (empty before v10 —
         // everyone is re-housed on load).
         public IReadOnlyList<SavedLodging> Lodgings => lodgings ?? (IReadOnlyList<SavedLodging>)Array.Empty<SavedLodging>();
+        // Who sleeps in which bed (bed = a lodging station's item id). Written by BedManager.
+        public IReadOnlyList<SavedBed> Beds => beds ?? (IReadOnlyList<SavedBed>)Array.Empty<SavedBed>();
         public IReadOnlyList<int> StarterRoomIds => starterRoomIds ?? Array.Empty<int>();
         
         public void SetLodging(IEnumerable<SavedLodging> saveItems, IEnumerable<int> starterRooms)
@@ -268,6 +271,9 @@ namespace WanderersGuild
             lodgings = saveItems != null ? new List<SavedLodging>(saveItems) : new List<SavedLodging>();
             starterRoomIds = starterRooms != null ? new List<int>(starterRooms).ToArray() : Array.Empty<int>();
         }
+        
+        public void SetBeds(IEnumerable<SavedBed> saveItems) =>
+            beds = saveItems != null ? new List<SavedBed>(saveItems) : new List<SavedBed>();
         
         // Potions in the alchemist's stock. Written by AlchemyManager.
         public IReadOnlyList<SavedPotionStock> PotionStock => potionStock ?? (IReadOnlyList<SavedPotionStock>)Array.Empty<SavedPotionStock>();

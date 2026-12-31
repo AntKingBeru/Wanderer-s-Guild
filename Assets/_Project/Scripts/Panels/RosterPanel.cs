@@ -41,7 +41,7 @@ namespace WanderersGuild
         protected override Focusable DefaultFocus => (Focusable)_list.ButtonFor(_selectedId) ?? _close;
 
         // NOTE: An open Sort / Filter / Room list owns the keyboard; the roster waits until it closes.
-        private bool IsAnyListOpen => _toolbar.IsOpen || (_roomPicker != null && _roomPicker.IsOpen);
+        private bool IsAnyListOpen => _toolbar.IsOpen || _roomPicker is { IsOpen: true };
         private bool IsPanelActive => IsInteractable && !_confirm.IsOpen && !_chooser.IsOpen && !IsAnyListOpen;
         private bool IsConfirmActive => IsInteractable && _confirm.IsOpen;
         private bool IsSortListActive => IsInteractable && _toolbar.Sort.IsOpen && !_confirm.IsOpen;
@@ -123,7 +123,7 @@ namespace WanderersGuild
             GameEventsRelay.OnPartyFormed.AddListener(OnPartyEvent);
             GameEventsRelay.OnPartyChanged.AddListener(OnPartyEvent);
             GameEventsRelay.OnPartyDisbanded.AddListener(OnPartyDisbanded);
-            GameEventsRelay.OnLodgingChanged.AddListener(OnLodgingChanged);
+            GameEventsRelay.OnBedChanged.AddListener(OnBedChanged);
             GameEventsRelay.OnFacilityCompleted.AddListener(OnFacilityEvent);
             GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityEvent);
             GameEventsRelay.OnMoodChanged.AddListener(OnMoodChanged);
@@ -142,7 +142,7 @@ namespace WanderersGuild
             GameEventsRelay.OnPartyFormed.RemoveListener(OnPartyEvent);
             GameEventsRelay.OnPartyChanged.RemoveListener(OnPartyEvent);
             GameEventsRelay.OnPartyDisbanded.RemoveListener(OnPartyDisbanded);
-            GameEventsRelay.OnLodgingChanged.RemoveListener(OnLodgingChanged);
+            GameEventsRelay.OnBedChanged.RemoveListener(OnBedChanged);
             GameEventsRelay.OnFacilityCompleted.RemoveListener(OnFacilityEvent);
             GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityEvent);
             GameEventsRelay.OnMoodChanged.RemoveListener(OnMoodChanged);
@@ -310,8 +310,8 @@ namespace WanderersGuild
             
             // NOTE: Dismiss shows once the office exists; enabled only for someone free (idle or injured).
             var recruitment = RecruitmentManager.HasInstance ? RecruitmentManager.Instance : null;
-            var hasOffice = recruitment != null && recruitment.AcceptsApplicants;
-            _details.SetDismiss(hasOffice, selected != null && recruitment != null && recruitment.CheckDismissal(selected).Allowed);
+            var hasOffice = recruitment && recruitment.AcceptsApplicants;
+            _details.SetDismiss(hasOffice, selected != null && recruitment && recruitment.CheckDismissal(selected).Allowed);
 
             if (selected == null)
             {
@@ -321,8 +321,8 @@ namespace WanderersGuild
 
             var check = PromotionManager.HasInstance ? PromotionManager.Instance.Check(selected) : PromotionCheck.HighestRank();
             var partyLine = PartyManager.HasInstance ? PartyManager.Instance.LineFor(selected) : string.Empty;
-            var roomLine = LodgingManager.HasInstance ? $"Room: {LodgingManager.Instance.LabelFor(selected.Id)}" : string.Empty;
-            var canMove = LodgingManager.HasInstance && LodgingManager.Instance.HasFreeRoomFor(selected.Id);
+            var roomLine = BedManager.HasInstance ? BedManager.Instance.LineFor(selected.Id) : string.Empty;
+            const bool canMove = false; // NOTE: No switching beds for now; the Room button and its list go in later.
             var advancement = AdvancementManager.HasInstance ? AdvancementManager.Instance.Check(selected) : AdvancementCheck.NotAtCap();
             _details.Show(selected, Settings.Experience, check, GameConfig.Instance.Promotion, RequestManager.NowMinutes,
                 partyLine, roomLine, canMove, advancement);
@@ -441,8 +441,8 @@ namespace WanderersGuild
         private void OnPartyEvent(GuildParty _) => RefreshIfOpen();
         private void OnPartyDisbanded(GuildParty _, PartyEndReason __) => RefreshIfOpen();
         
-        // NOTE: Someone moved rooms (Move, re-housing after a demolish, moving in from outside) — the "Room:" line changes.
-        private void OnLodgingChanged(Adventurer _, int __, bool ___) => RefreshIfOpen();
+        // NOTE: Someone got a bed (or lost theirs) — the bed line changes.
+        private void OnBedChanged(Adventurer _, int __) => RefreshIfOpen();
         
         // NOTE: Opens the room list above the Room button; the move happens on a pick (re-checked inside LodgingManager).
         private void OpenRoomPicker()

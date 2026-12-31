@@ -1,4 +1,4 @@
-// The live situations behind a mood: lodging outside or in their own bed, and idling too long without a quest.
+// The live situations behind a mood: their own bed or none (lodging outside), and idling too long without a quest.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,9 +11,9 @@ namespace WanderersGuild
         public static float Collect(Adventurer adventurer, AdventurerMood mood, SatisfactionSettings settings, List<MoodEntry> entries)
         {
             var total = 0f;
-            if (LodgingManager.HasInstance)
+            if (BedManager.HasInstance)
             {
-                var outside = LodgingManager.Instance.LodgesOutside(adventurer.Id);
+                var outside = !BedManager.Instance.HasBed(adventurer.Id);
                 total += Add(outside ? MoodReason.LodgingOutside : MoodReason.OwnBed,
                     outside ? settings.LodgingOutside : settings.OwnBed, entries);
             }

@@ -46,6 +46,7 @@ namespace WanderersGuild
                 Items = ItemPersistence.FromStartingLayout(settings.StartingLayout);
 
             AddValidator(new StationRoomRule());
+            AddValidator(new PermanentStationRule());
             var build = BuildManager.Instance;
             build.Evaluator.AddValidator(new ItemsFitRule(() => Items));
             build.Evaluator.AddValidator(new RoomStationsRule(() => Items));
@@ -72,7 +73,8 @@ namespace WanderersGuild
         // A room's type, from its room stations (None = a hallway). For code and editor tools — never shown to the player.
         public RoomType RoomTypeOf(Room room) => ItemRooms.TypeOf(room, BuildManager.Instance.Rooms, Items);
 
-        // Item rules beyond the fit rules (StationRoomRule first), asked in the order added.
+        // Item rules beyond the fit rules (StationRoomRule, PermanentStationRule, then any added by game systems — the bed
+        // rule), asked in the order added.
         public void AddValidator(IItemChangeValidator validator)
         {
             if (validator != null && !_validators.Contains(validator))
