@@ -1,5 +1,4 @@
-// Applications screen: quests with applicants (ready first) + details; decline one or all, choose a stocked potion of the
-// quest's category, approve a full party.
+// Applications screen: quests with applicants (ready first) + details; decline one or all, approve a full party.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -13,14 +12,12 @@ namespace WanderersGuild
         private readonly List<Button> _buttons = new();
         private readonly List<VisualElement> _navigationOrder = new();
         private readonly List<Quest> _sorted = new();
-        private readonly List<PotionKey> _stocked = new();
         private OutlinedText _title;
         private ApplicationListView _list;
         private ApplicationDetailsView _details;
         private Button _close;
         private int _selectedId = -1;
         private int _selectedIndex;
-        private PotionKey _potion;
 
         protected override IReadOnlyList<Button> Buttons => _buttons;
         protected override IReadOnlyList<Button> ListButtons => _list.Buttons;
@@ -50,17 +47,15 @@ namespace WanderersGuild
 
             _buttons.Clear();
             _buttons.AddRange(_details.DeclineButtons);
-            _buttons.Add(_details.Potion);
             _buttons.Add(_details.DeclineAll);
             _buttons.Add(_details.Approve);
             _buttons.Add(_close);
 
-            // NOTE: Up/Down walks quests → applicants' Decline → Potions → Decline all → Approve → Close; hidden/disabled
+            // NOTE: Up/Down walks quests → applicants' Decline → Decline all → Approve → Close; hidden/disabled
             // ones are skipped.
             _navigationOrder.Clear();
             _navigationOrder.AddRange(_list.Buttons);
             _navigationOrder.AddRange(_details.DeclineButtons);
-            _navigationOrder.Add(_details.Potion);
             _navigationOrder.Add(_details.DeclineAll);
             _navigationOrder.Add(_details.Approve);
             _navigationOrder.Add(_close);
@@ -71,7 +66,6 @@ namespace WanderersGuild
         {
             _details.DeclineAll.clicked += DeclineAll;
             _details.Approve.clicked += Approve;
-            _details.Potion.clicked += CyclePotion;
             _close.clicked += Close;
 
             AddPanelManipulator(new MenuNavigation(_navigationOrder, () => IsInteractable, null));
@@ -83,7 +77,6 @@ namespace WanderersGuild
             GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
             GameEventsRelay.OnAdventurerLeveledUp.AddListener(OnAdventurerEvent);
             GameEventsRelay.OnAdventurerChanged.AddListener(OnAdventurerEvent);
-            GameEventsRelay.OnPotionStockChanged.AddListener(RefreshIfOpen);
         }
 
         protected override void OnDestroy()
@@ -95,15 +88,10 @@ namespace WanderersGuild
             GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
             GameEventsRelay.OnAdventurerLeveledUp.RemoveListener(OnAdventurerEvent);
             GameEventsRelay.OnAdventurerChanged.RemoveListener(OnAdventurerEvent);
-            GameEventsRelay.OnPotionStockChanged.RemoveListener(RefreshIfOpen);
             base.OnDestroy();
         }
 
-        protected override void OnOpening()
-        {
-            _potion = PotionKey.None;
-            Refresh();
-        }
+        protected override void OnOpening() => Refresh();
 
         // NOTE: Esc/Close closes this screen — when opened from the reception desk, the host returns there.
         protected override void OnCancel() => Close();
@@ -114,31 +102,13 @@ namespace WanderersGuild
                 Host.Close(Id);
         }
 
-        // NOTE: Selection only changes on click/Submit (not on hover-focus). A new quest starts with no potion.
+        // NOTE: Selection only changes on click/Submit (not on hover-focus).
         private void Select(Quest quest)
         {
             if (!IsInteractable || quest == null)
                 return;
 
-            if (quest.Id != _selectedId)
-                _potion = PotionKey.None;
             _selectedId = quest.Id;
-            Refresh();
-        }
-
-        // NOTE: None → each stocked potion of this quest's category (lowest tier first) → None.
-        private void CyclePotion()
-        {
-            if (!IsInteractable || !QuestManager.HasInstance || !AlchemyManager.HasInstance)
-                return;
-
-            var quest = QuestManager.Instance.Find(_selectedId);
-            if (quest == null)
-                return;
-
-            Alchemy.StockedFor(quest.Request.Category, AlchemyManager.Instance.Stock, _stocked);
-            var index = _potion.IsNone ? -1 : _stocked.IndexOf(_potion);
-            _potion = index + 1 < _stocked.Count ? _stocked[index + 1] : PotionKey.None;
             Refresh();
         }
 
@@ -160,13 +130,11 @@ namespace WanderersGuild
             RefreshAndKeepFocus();
         }
 
-        // NOTE: Approve re-checks the potion (category, stock); after it the choice goes back to None.
         private void Approve()
         {
             if (!IsInteractable || !QuestManager.HasInstance)
                 return;
-            if (QuestManager.Instance.Approve(_selectedId, _potion))
-                _potion = PotionKey.None;
+            QuestManager.Instance.Approve(_selectedId);
             RefreshAndKeepFocus();
         }
 
@@ -197,52 +165,11 @@ namespace WanderersGuild
             ShowDetails(selected, QuestManager.Instance.MembersOf(selected));
         }
 
-        // NOTE: The row shows when the alchemist exists or this category has potions in stock. A selected potion that's no
-        // longer in stock falls back to None. A refusal shows the unchanged split/chance (they'd go without).
         private void ShowDetails(Quest quest, List<Adventurer> members)
         {
-            var stock = AlchemyManager.HasInstance ? AlchemyManager.Instance.Stock : null;
-            if (stock != null)
-                Alchemy.StockedFor(quest.Request.Category, stock, _stocked);
-            else
-                _stocked.Clear();
-            if (!_potion.IsNone && (_potion.Category != quest.Request.Category || !_stocked.Contains(_potion)))
-                _potion = PotionKey.None;
-
             var split = QuestFormatter.GoldSplit(quest.Request, quest.Terms);
-            var chance = QuestManager.Instance.SuccessChanceWith(quest, 0f);
-            var preview = PotionPreview.Hidden;
-
-            var showRow = Alchemy.Capacity > 0 || _stocked.Count > 0;
-            if (showRow)
-            {
-                var label = PotionFormatter.Label(PotionKey.None, default, 0);
-                var effect = _stocked.Count == 0 ? $"No {quest.Request.Category} potions in stock" : string.Empty;
-                var warning = string.Empty;
-
-                if (!_potion.IsNone && Alchemy.TryGetTier(_potion.Tier, out var tier))
-                {
-                    if (stock != null)
-                        label = PotionFormatter.Label(_potion, tier, stock.Count(_potion));
-                    effect = PotionFormatter.Effect(_potion, tier);
-
-                    var refuser = Alchemy.FindRefuser(quest, members, tier, GameConfig.Instance.Quests);
-                    if (refuser != null)
-                    {
-                        warning = ApplicationFormatter.PotionRefusal(refuser);
-                    }
-                    else
-                    {
-                        QuestTerms cut = new(Alchemy.ShareAfterCut(quest, tier.ShareCutPercent), quest.Terms.MinRank, quest.Terms.PartySize);
-                        split = QuestFormatter.GoldSplit(quest.Request, cut);
-                        chance = QuestManager.Instance.SuccessChanceWith(quest, tier.ChanceBonus);
-                    }
-                }
-
-                preview = new PotionPreview(true, label, effect, warning, true, _potion);
-            }
-
-            _details.Show(quest, members, split, chance, Now, preview);
+            var chance = QuestManager.Instance.SuccessChance(quest);
+            _details.Show(quest, members, split, chance, Now);
         }
 
         // NOTE: Declining or approving can hide the focused row/button; a disabled focused element would strand the
@@ -275,7 +202,6 @@ namespace WanderersGuild
                 return _sorted[i];
             }
 
-            _potion = PotionKey.None;
             if (_sorted.Count == 0)
             {
                 _selectedId = -1;

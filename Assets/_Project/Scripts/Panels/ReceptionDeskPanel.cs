@@ -1,4 +1,4 @@
-// Reception desk: requests (left half) and applications (right half) with live counts, plus waiting recruits when an office exists.
+// Reception desk: requests (left half) and applications (right half) with live counts, plus waiting recruits once the guild door stands.
 using System.Collections.Generic;
 using UnityEngine.UIElements;
 
@@ -61,8 +61,7 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestEnded.AddListener(OnQuestEnded);
             GameEventsRelay.OnApplicantArrived.AddListener(OnApplicantArrived);
             GameEventsRelay.OnApplicantLeft.AddListener(OnApplicantLeft);
-            GameEventsRelay.OnFacilityCompleted.AddListener(OnFacilityChanged);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityChanged);
+            GameEventsRelay.OnRoomsChanged.AddListener(OnRoomsChanged);
         }
 
         protected override void OnDestroy()
@@ -75,8 +74,7 @@ namespace WanderersGuild
             GameEventsRelay.OnQuestEnded.RemoveListener(OnQuestEnded);
             GameEventsRelay.OnApplicantArrived.RemoveListener(OnApplicantArrived);
             GameEventsRelay.OnApplicantLeft.RemoveListener(OnApplicantLeft);
-            GameEventsRelay.OnFacilityCompleted.RemoveListener(OnFacilityChanged);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityChanged);
+            GameEventsRelay.OnRoomsChanged.RemoveListener(OnRoomsChanged);
             base.OnDestroy();
         }
 
@@ -140,7 +138,8 @@ namespace WanderersGuild
         private void OnQuestEnded(Quest _, QuestEndReason __) => RefreshIfOpen();
         private void OnApplicantArrived(Applicant _) => RefreshIfOpen();
         private void OnApplicantLeft(Applicant _, ApplicantEndReason __) => RefreshIfOpen();
-        private void OnFacilityChanged(PlacedFacility _) => RefreshIfOpen();
+        // NOTE: The guild door built or taken down shows or hides the recruits line.
+        private void OnRoomsChanged(RoomMap _) => RefreshIfOpen();
 
         private void RefreshIfOpen()
         {

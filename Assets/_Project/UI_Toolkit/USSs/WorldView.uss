@@ -70,27 +70,6 @@
 .pixel-button.world-card__button:hover {
     border-color: var(--frame-highlight-border);
 }
-/* ---------- Opening goal (under the HUD bar, top-left) ---------- */
-/* NOTE: Below the HUD top bar with a small gap (the bar covers the first ~30 UI pixels). */
-.world-goals {
-    position: absolute;
-    left: 4px;
-    top: 34px;
-    flex-direction: column;
-    align-items: flex-start;
-}
-.world-goal {
-    padding: 1px 2px;
-    display: none;
-}
-.world-goal .outlined-text__fill {
-    color: var(--color-accent);
-}
-
-/* ---------- Room card (shares .world-card) ---------- */
-.room-card__residents {
-    margin-top: 1px;
-}
 .world-card__icon-row {
     flex-direction: row;
     align-items: center;
@@ -178,18 +157,4 @@
 .outlined-text.attention-marker__text {
     --text-optical-x: 0.75;
     --text-optical-y: -2;
-}
-/* ---------- Room card: move in members lodging outside ---------- */
-.room-card__assign {
-    margin-top: 2px;
-}
-/* NOTE: One per member, left-aligned ("+ Name"; 18 characters fit the card's 118px). */
-.pixel-button.room-card__assign-button {
-    align-self: stretch;
-    align-items: flex-start;
-    margin: 1px 0 0 0;
-    padding: 0 2px;
-}
-.pixel-button.room-card__assign-button:hover {
-    border-color: var(--frame-highlight-border);
 }

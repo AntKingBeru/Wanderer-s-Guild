@@ -76,10 +76,7 @@ namespace WanderersGuild
         ReceptionDesk = 9,
         Applications = 10,
         Recruits = 11,
-        Armory = 12,
-        Alchemy = 13,
-        TutorialPrompt = 14,
-        LogBook = 15
+        LogBook = 15 // NOTE: 12–14 were Armory, Alchemy and the tutorial prompt; free for new screens.
     }
     
     // How a ParallaxGroup reacts to the pointer (strength + follow speed set in GameConfig › Parallax).
@@ -319,8 +316,7 @@ namespace WanderersGuild
     {
         Accepted = 0,
         Declined = 1,
-        Expired = 2,
-        OfficeClosed = 3
+        Expired = 2
     }
     
     // What a roster row flags: ready for a promotion exam, or for a class advancement trial (gold aside).
@@ -440,24 +436,7 @@ namespace WanderersGuild
     }
     #endregion
     
-    #region Facilities
-    // Where a placed room is. NOTE: Values are saved.
-    public enum FacilityState
-    {
-        Building = 0,
-        Complete = 1,
-        Upgrading = 2
-    }
-    
-    // Grid facing; order matters — rotating a room adds its rotation steps (N → E → S → W, clockwise from above).
-    public enum CardinalDirection
-    {
-        North = 0,
-        East = 1,
-        South = 2,
-        West = 3
-    }
-    
+    #region Equipment
     // Where an item is worn. NOTE: Values index the saved equipment ids; append new ones at the end.
     public enum EquipmentSlot
     {
@@ -588,24 +567,6 @@ namespace WanderersGuild
         Gathering = 1,
         Huddling = 2,
         Filing = 3
-    }
-    #endregion
-    
-    #region Tutorial
-    // Where the guild is with the start tutorial (saved as done / not done).
-    public enum TutorialStage
-    {
-        Pending = 0, // Not chosen yet — the play / skip prompt is (about to be) up.
-        Running = 1, // The guided tutorial is under way.
-        Done = 2 // Finished or skipped (and every save from before the tutorial existed).
-    }
-    
-    // What a tutorial step lets build mode do.
-    public enum TutorialBuildAccess
-    {
-        Closed = 0, // Build mode can't be entered.
-        Open = 1, // It can be entered and left.
-        Kept = 2  // It can't be left (the building steps — 28b-2).
     }
     #endregion
     

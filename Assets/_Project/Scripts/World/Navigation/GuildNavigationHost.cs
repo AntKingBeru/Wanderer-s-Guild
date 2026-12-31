@@ -1,5 +1,5 @@
-// Keeps the avatars' navigation in step with the building: rebuilds the edge nav grid and the guild door's lane whenever the
-// rooms change (Observer), and the blocked cells whenever items or furniture come, go or move.
+// NOTE: Scene-scoped — untick "Persist Across Scenes". The AvatarManager takes its navigator from here. Listens from
+// OnEnable, so it catches BuildManager's first OnRoomsChanged (its Start).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -28,8 +28,8 @@ namespace WanderersGuild
         protected override void OnSingletonAwake()
         {
             if (!grid)
-                Debug.LogError("[GuildNavigationHost] Assign the scene's Grid (furniture can't block cells without it).", this);
-            Navigator = new GuildNavigator(grid, _navGrid);
+                Debug.LogError("[GuildNavigationHost] Assign the scene's Grid (avatars can't find their cells without it).", this);
+            Navigator = new GuildNavigator(_navGrid);
         }
 
         private void OnEnable()
@@ -53,12 +53,6 @@ namespace WanderersGuild
         {
             if (_navGrid.Version == 0 && BuildManager.HasInstance)
                 OnRoomsChanged(BuildManager.Instance.Rooms);
-        }
-
-        private void Update()
-        {
-            if (Navigator.RefreshObstacles())
-                Version++;
         }
 
         // The grid cell under a world point (X/Z), as the avatars count it.

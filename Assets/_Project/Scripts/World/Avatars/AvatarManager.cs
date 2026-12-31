@@ -1,5 +1,5 @@
 // Game-scene owner of avatars: one per adventurer at the guild; arrivals one at a time and quest parties leaving together
-// by the guild door's lane; daily schedule at activity spots (their own bed, supper, shopping, leisure); fix-ups on changes.
+// by the guild door's lane; daily schedule at activity spots (their own bed, seats, leisure); fix-ups on changes.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -199,14 +199,8 @@ namespace WanderersGuild
             }
         }
 
-        private AvatarActivity DesiredNow(long now)
-        {
-            var minuteOfDay = (int)(now % GameCalendar.MinutesPerDay);
-            var hasTavern = TavernManager.HasInstance && TavernManager.Instance.Best.effect;
-            var hasArmory = ArmoryManager.HasInstance && ArmoryManager.Instance.StockTier > 0;
-            return AvatarSchedule.Desired(minuteOfDay, _settings, hasTavern, hasArmory,
-                                          GameConfig.Instance.Tavern.SupperHour, GameConfig.Instance.Equipment.ShoppingHour);
-        }
+        private AvatarActivity DesiredNow(long now) =>
+            AvatarSchedule.Desired((int)(now % GameCalendar.MinutesPerDay), _settings);
 
         // NOTE: Spot kind by activity. Resting (injured) tries a free infirmary bed first, then their own bed, then a seat;
         // sleeping uses their own bed, then a seat; everything falls back to wandering. Spot activities hold until the
@@ -223,8 +217,8 @@ namespace WanderersGuild
                                        TryGoToSpot(avatar, SpotKind.Bed, OwnBed(avatar)) ||
                                        TryGoToSpot(avatar, SpotKind.Seat),
                 AvatarActivity.Sleep => TryGoToSpot(avatar, SpotKind.Bed, OwnBed(avatar)) || TryGoToSpot(avatar, SpotKind.Seat),
-                AvatarActivity.Supper => TryGoToSpot(avatar, SpotKind.Table),
-                AvatarActivity.Shop => TryGoToSpot(avatar, SpotKind.Counter),
+                AvatarActivity.Supper => TryGoToSpot(avatar, SpotKind.Table), // NOTE: Not scheduled until the tavern returns.
+                AvatarActivity.Shop => TryGoToSpot(avatar, SpotKind.Counter), // NOTE: Not scheduled until the armory returns.
                 _ => Random.value < _settings.SeatChance && TryGoToSpot(avatar, SpotKind.Seat)
             };
 

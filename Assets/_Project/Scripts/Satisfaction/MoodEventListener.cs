@@ -19,7 +19,6 @@ namespace WanderersGuild
 
         public void Subscribe()
         {
-            GameEventsRelay.OnSupperOutcome.AddListener(OnSupperOutcome);
             GameEventsRelay.OnQuestOutcome.AddListener(OnQuestOutcome);
             GameEventsRelay.OnQuestEnded.AddListener(OnQuestEnded);
             GameEventsRelay.OnAdventurerInjured.AddListener(OnInjured);
@@ -33,7 +32,6 @@ namespace WanderersGuild
 
         public void Unsubscribe()
         {
-            GameEventsRelay.OnSupperOutcome.RemoveListener(OnSupperOutcome);
             GameEventsRelay.OnQuestOutcome.RemoveListener(OnQuestOutcome);
             GameEventsRelay.OnQuestEnded.RemoveListener(OnQuestEnded);
             GameEventsRelay.OnAdventurerInjured.RemoveListener(OnInjured);
@@ -44,9 +42,6 @@ namespace WanderersGuild
             GameEventsRelay.OnPartyFormed.RemoveListener(OnPartyFormed);
             GameEventsRelay.OnPartyDisbanded.RemoveListener(OnPartyDisbanded);
         }
-
-        private void OnSupperOutcome(Adventurer adventurer, bool ate) =>
-            _owner.Remember(adventurer, ate ? MoodReason.AteSupper : MoodReason.WentHungry);
 
         // NOTE: Pay compares the share they really got (after any potion cut) with the fair share.
         private void OnQuestOutcome(Quest quest, List<Adventurer> members, bool success, float _)

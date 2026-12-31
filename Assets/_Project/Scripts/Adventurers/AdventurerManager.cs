@@ -176,7 +176,7 @@ namespace WanderersGuild
             if (!CanArrive || !TryCreateCandidate(out var adventurer) || !RecruitmentManager.Instance.AddApplicant(adventurer))
                 return false;
 
-            GameEventsRelay.OnAdventurersArrived.Invoke(1, true);
+            GameEventsRelay.OnAdventurersArrived.Invoke(1);
             return true;
         }
 

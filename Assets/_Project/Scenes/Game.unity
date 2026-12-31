@@ -316,54 +316,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 993639236}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &408834674
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 408834675}
-  - component: {fileID: 408834677}
-  m_Layer: 0
-  m_Name: BuildMode
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &408834675
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 408834674}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 606351659}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &408834677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 408834674}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4bf5ac713fb3dc84f849d1821ad70846, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomLodgingCardController
-  persistAcrossScenes: 0
-  worldCamera: {fileID: 1904311416}
-  view: {fileID: 998846831}
-  grid: {fileID: 637456967}
 --- !u!1 &478497155
 GameObject:
   m_ObjectHideFlags: 0
@@ -438,7 +390,6 @@ GameObject:
   - component: {fileID: 495723431}
   - component: {fileID: 495723433}
   - component: {fileID: 495723434}
-  - component: {fileID: 495723435}
   m_Layer: 0
   m_Name: HudUI
   m_TagString: Untagged
@@ -562,18 +513,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5598faa4b78a3db49b4a63c34ef298e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.HudBuildModeStyler
---- !u!114 &495723435
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 495723426}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5011082a8ff723a4fbbe7d5b5f9faeae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomGuideHighlighter
 --- !u!1 &527433129
 GameObject:
   m_ObjectHideFlags: 0
@@ -774,8 +713,6 @@ Transform:
   - {fileID: 1054836479}
   - {fileID: 1253490074}
   - {fileID: 1946524214}
-  - {fileID: 408834675}
-  - {fileID: 637456966}
   - {fileID: 1149269684}
   - {fileID: 991142209}
   - {fileID: 1873610641}
@@ -851,136 +788,6 @@ MonoBehaviour:
   m_PivotReferenceSize: 0
   m_Pivot: 0
   m_WorldSpaceCollider: {fileID: 0}
---- !u!1 &637456965
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 637456966}
-  - component: {fileID: 637456967}
-  - component: {fileID: 637456969}
-  - component: {fileID: 637456970}
-  - component: {fileID: 637456971}
-  - component: {fileID: 637456972}
-  - component: {fileID: 637456973}
-  - component: {fileID: 637456974}
-  m_Layer: 0
-  m_Name: FacilityGrid
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &637456966
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 606351659}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!156049354 &637456967
-Grid:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_CellSize: {x: 1, y: 1, z: 1}
-  m_CellGap: {x: 0, y: 0, z: 0}
-  m_CellLayout: 0
-  m_CellSwizzle: 1
---- !u!114 &637456969
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b56c9e5f27d2e004396a118ed8eb9755, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.FacilityFootprintGizmos
-  grid: {fileID: 637456967}
-  footprintColor: {r: 0.2, g: 0.9, b: 1, a: 0.9}
-  doorColor: {r: 1, g: 0.7, b: 0.2, a: 0.9}
---- !u!114 &637456970
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb6d9a0b6144bd24cb5bbf9ee00d6db4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ArmoryManager
-  persistAcrossScenes: 0
---- !u!114 &637456971
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 782b8046b80caf04b9ec7a097ca8038f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.TavernManager
-  persistAcrossScenes: 0
---- !u!114 &637456972
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ef914ebdd1367164d9c30669617bbd45, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AlchemyManager
-  persistAcrossScenes: 0
---- !u!114 &637456973
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0baa2396b04132346a1a297e05017d71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AlchemyPromptController
-  host: {fileID: 1873610642}
---- !u!114 &637456974
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 637456965}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1b4157a40578ed645b67479f89392c67, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ConnectorStateUpdater
-  grid: {fileID: 637456967}
 --- !u!1 &682354377
 GameObject:
   m_ObjectHideFlags: 0
@@ -1285,10 +1092,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1600368756}
   - {fileID: 998846825}
   - {fileID: 495723427}
-  - {fileID: 1138656554}
   - {fileID: 1555328941}
   - {fileID: 1913854944}
   - {fileID: 1410555967}
@@ -1296,8 +1101,6 @@ Transform:
   - {fileID: 636912069}
   - {fileID: 1116493042}
   - {fileID: 1385770490}
-  - {fileID: 1800279067}
-  - {fileID: 1021737199}
   - {fileID: 80439398}
   - {fileID: 1160252153}
   - {fileID: 682354381}
@@ -1315,8 +1118,6 @@ GameObject:
   - component: {fileID: 998846825}
   - component: {fileID: 998846830}
   - component: {fileID: 998846831}
-  - component: {fileID: 998846832}
-  - component: {fileID: 998846833}
   m_Layer: 0
   m_Name: WorldViewUI
   m_TagString: Untagged
@@ -1375,30 +1176,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.WorldViewPresenter
   target: {fileID: 1904311420}
---- !u!114 &998846832
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998846824}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 376f52f1d7af4384eaca00b6891e07ad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.LodgingGoalPresenter
---- !u!114 &998846833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998846824}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a94fb9d19a4f6ac42b03735b72afc65b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomGuideGoalPresenter
 --- !u!1 &1000277646
 GameObject:
   m_ObjectHideFlags: 0
@@ -1443,76 +1220,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 97ad2c80acaa1ac4491f12f16984c1b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.GameMusicDirector
---- !u!1 &1021737198
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1021737199}
-  - component: {fileID: 1021737201}
-  - component: {fileID: 1021737200}
-  m_Layer: 0
-  m_Name: AlchemyUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1021737199
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1021737198}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 993639236}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1021737200
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1021737198}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9b98103e8793e684e8851414027ce276, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AlchemyPanel
-  id: 13
-  hidesMenu: 1
---- !u!114 &1021737201
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1021737198}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a12b064e5aaf24479f9d0c41e745f9e, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 257f1fb834e21fc4bb12b6bcf566eda0, type: 3}
-  m_SortingOrder: 2
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &1054836477
 GameObject:
   m_ObjectHideFlags: 0
@@ -1528,7 +1235,6 @@ GameObject:
   - component: {fileID: 1054836482}
   - component: {fileID: 1054836486}
   - component: {fileID: 1054836484}
-  - component: {fileID: 1054836485}
   m_Layer: 0
   m_Name: AdventuerManager
   m_TagString: Untagged
@@ -1616,23 +1322,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AdvancementManager
   persistAcrossScenes: 0
---- !u!114 &1054836485
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1054836477}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 70a00f772fa1551459483f6ccea65f29, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.NavGridGizmos
-  grid: {fileID: 637456967}
-  showOpenCells: 1
-  openColor: {r: 0.3, g: 1, b: 0.4, a: 0.3}
-  nearColor: {r: 1, g: 0.8, b: 0.2, a: 0.5}
-  blockedColor: {r: 1, g: 0.25, b: 0.2, a: 0.7}
 --- !u!114 &1054836486
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1716,61 +1405,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ApplicationsPanel
   id: 10
   hidesMenu: 1
---- !u!1 &1138656553
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1138656554}
-  - component: {fileID: 1138656555}
-  m_Layer: 0
-  m_Name: BuildTools
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1138656554
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138656553}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 993639236}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1138656555
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1138656553}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a12b064e5aaf24479f9d0c41e745f9e, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: cd83e4fb64be5414e90f7ee3525be81d, type: 3}
-  m_SortingOrder: 2
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &1149269683
 GameObject:
   m_ObjectHideFlags: 0
@@ -1818,7 +1452,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AvatarManager
   persistAcrossScenes: 0
-  grid: {fileID: 637456967}
+  grid: {fileID: 0}
   worldCamera: {fileID: 1904311416}
   avatarsParent: {fileID: 1581658126}
 --- !u!114 &1149269686
@@ -2425,7 +2059,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa942f3865db82c4d9a995ae11a4d074, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.BuildWorldPresenter
-  grid: {fileID: 637456967}
+  grid: {fileID: 0}
   partsParent: {fileID: 1594733900}
   floorsParent: {fileID: 1466585285}
   pillarsParent: {fileID: 527433130}
@@ -2448,7 +2082,7 @@ MonoBehaviour:
   worldView: {fileID: 998846831}
   presenter: {fileID: 1436285094}
   itemPresenter: {fileID: 2068430493}
-  document: {fileID: 1138656555}
+  document: {fileID: 0}
   panels: {fileID: 1873610642}
 --- !u!114 &1436285096
 MonoBehaviour:
@@ -2555,7 +2189,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.GuildNavigationHost
   persistAcrossScenes: 0
-  grid: {fileID: 637456967}
+  grid: {fileID: 0}
 --- !u!114 &1532055963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2738,75 +2372,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1436285092}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1600368755
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1600368756}
-  - component: {fileID: 1600368758}
-  - component: {fileID: 1600368757}
-  m_Layer: 0
-  m_Name: RoomGuidePopupUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1600368756
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1600368755}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 993639236}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1600368757
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1600368755}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d833bc5653f6ff547863878b353e1a6c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RoomGuidePopupPresenter
-  host: {fileID: 1873610642}
---- !u!114 &1600368758
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1600368755}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a12b064e5aaf24479f9d0c41e745f9e, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 31e55350ddacf9f47af0bb051198fe7f, type: 3}
-  m_SortingOrder: 4
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &1669214135
 GameObject:
   m_ObjectHideFlags: 0
@@ -2877,76 +2442,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.QuestsPanel
   id: 8
   hidesMenu: 1
---- !u!1 &1800279066
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1800279067}
-  - component: {fileID: 1800279069}
-  - component: {fileID: 1800279068}
-  m_Layer: 0
-  m_Name: ArmoryUI
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1800279067
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1800279066}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 993639236}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1800279068
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1800279066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31377a115145220488f17b5f9a3e4425, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ArmoryPanel
-  id: 12
-  hidesMenu: 1
---- !u!114 &1800279069
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1800279066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
-  m_PanelSettings: {fileID: 11400000, guid: 6a12b064e5aaf24479f9d0c41e745f9e, type: 2}
-  m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: a9037f2aa2c580d429fdb1c4267f1a27, type: 3}
-  m_SortingOrder: 2
-  m_Position: 0
-  m_WorldSpaceSizeMode: 1
-  m_WorldSpaceWidth: 1920
-  m_WorldSpaceHeight: 1080
-  m_PivotReferenceSize: 0
-  m_Pivot: 0
-  m_WorldSpaceCollider: {fileID: 0}
 --- !u!1 &1873610640
 GameObject:
   m_ObjectHideFlags: 0
@@ -2958,7 +2453,6 @@ GameObject:
   - component: {fileID: 1873610641}
   - component: {fileID: 1873610642}
   - component: {fileID: 1873610643}
-  - component: {fileID: 1873610644}
   m_Layer: 0
   m_Name: GamePanelHost
   m_TagString: Untagged
@@ -3002,10 +2496,6 @@ MonoBehaviour:
   - {fileID: 1410555965}
   - {fileID: 1385770488}
   - {fileID: 1913854947}
-  - {fileID: 1800279068}
-  - {fileID: 1021737200}
-  - {fileID: 0}
-  - {fileID: 636912070}
 --- !u!114 &1873610643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3018,19 +2508,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 525ce5bb4046b1547b924609c5ee73f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.PauseMenuController
-  host: {fileID: 1873610642}
---- !u!114 &1873610644
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1873610640}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9387ee6ad4daf27448496981487a4ed2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.TutorialStartController
   host: {fileID: 1873610642}
 --- !u!1 &1904311414
 GameObject:
@@ -3283,37 +2760,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RecruitsPanel
   id: 11
   hidesMenu: 1
---- !u!1 &1931201565
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1931201566}
-  m_Layer: 0
-  m_Name: Rooms
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 2147483647
-  m_IsActive: 1
---- !u!4 &1931201566
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1931201565}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1946524213
 GameObject:
   m_ObjectHideFlags: 0
@@ -3405,7 +2851,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c744fdc9c67409459aadd69ba96b4de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ItemWorldPresenter
-  grid: {fileID: 637456967}
+  grid: {fileID: 0}
   itemsParent: {fileID: 1568267694}
   viewCamera: {fileID: 1904311416}
 --- !u!114 &2068430494
@@ -3431,5 +2877,4 @@ SceneRoots:
   - {fileID: 799481444}
   - {fileID: 606351659}
   - {fileID: 993639236}
-  - {fileID: 1931201566}
   - {fileID: 1581658126}

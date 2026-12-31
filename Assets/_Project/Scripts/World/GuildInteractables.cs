@@ -11,7 +11,7 @@ namespace WanderersGuild
 
         public static void Register(GuildInteractable interactable)
         {
-            if (interactable != null && !All.Contains(interactable))
+            if (interactable && !All.Contains(interactable))
                 All.Add(interactable);
         }
 
@@ -23,7 +23,7 @@ namespace WanderersGuild
             for (var i = All.Count - 1; i >= 0; i--)
             {
                 var interactable = All[i];
-                if (interactable == null)
+                if (!interactable)
                 {
                     All.RemoveAt(i);
                     continue;

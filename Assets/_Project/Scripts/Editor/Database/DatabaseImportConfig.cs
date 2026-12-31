@@ -1,17 +1,12 @@
-// Editor-only settings for the database importer: sheet URL, output folders, and fallbacks for columns the sheet lacks.
+// Editor-only data paths (item folders and database assets) for the studios, and the default party size by rank.
 using UnityEngine;
-using WanderersGuild;
 
 namespace WanderersGuild.EditorTools.Database
 {
-    // NOTE: GameConfig is a scene singleton that doesn't exist in Edit Mode, so the importer's settings live in this one
+    // NOTE: GameConfig is a scene singleton that doesn't exist in Edit Mode, so the studios' paths live in this one
     // editor-only file instead.
     public static class DatabaseImportConfig
     {
-        // The shared Google Sheet, exported as CSV (one tab per request, chosen with &sheet=).
-        public const string SheetUrl =
-            "https://docs.google.com/spreadsheets/d/1UL95bYO5wsV2xSk2RbQ6nnPScQNDRPmimu5gp8r75WQ/gviz/tq?tqx=out:csv";
-
         public const string DataRoot = "Assets/_Project/Data";
         public const string DatabasesFolder = DataRoot + "/Databases";
 
@@ -21,7 +16,7 @@ namespace WanderersGuild.EditorTools.Database
         // Path of a sheet's database asset, e.g. Assets/_Project/Data/Databases/RequestDatabase.asset.
         public static string DatabasePath(string databaseName) => $"{DatabasesFolder}/{databaseName}.asset";
 
-        // NOTE: Used until the Requests sheet has a PARTY_SIZE column. Index = GuildRank: F, E, D, C, B, A, S, National.
+        // NOTE: The Requests Studio's starting party size. Index = GuildRank: F, E, D, C, B, A, S, National.
         private static readonly int[] PartySizeByRank = { 2, 2, 3, 3, 4, 4, 5, 5 };
 
         public static int DefaultPartySize(GuildRank rank) =>

@@ -1,5 +1,5 @@
-// A clickable guild object (desk, quest board, lounge…): its name, the screen it opens, its colliders, and its outline (hover
-// or the tutorial's pin). Registered in GuildInteractables while enabled.
+// A clickable guild object (desk, quest board, lounge…): its name, the screen it opens, its colliders, and its hover
+// outline. Registered in GuildInteractables while enabled.
 using UnityEngine;
 
 namespace WanderersGuild
@@ -10,7 +10,7 @@ namespace WanderersGuild
         [Tooltip("Shown in the label above the object while hovered.")]
         [SerializeField] private string displayName = "Reception Desk";
 
-        [Tooltip("The screen a click opens (also how the tutorial finds this object).")]
+        [Tooltip("The screen a click opens (also how attention marks find this object).")]
         [SerializeField] private MenuPanelId opens = MenuPanelId.ReceptionDesk;
 
         [Tooltip("Extra height above the object's top for the label anchor (units).")]
@@ -18,9 +18,7 @@ namespace WanderersGuild
 
         private Renderer[] _renderers;
         private uint[] _originalLayers;
-        private Collider[] _colliders;
         private bool _isHovered;
-        private bool _isPinned;
         private bool _isOutlined;
 
         public string DisplayName => displayName;
@@ -28,14 +26,11 @@ namespace WanderersGuild
         public bool IsHovered => _isHovered;
         
         // The hover label's text: the name plus a live count where one helps (InteractableLabels).
-        // NOTE: Explicit — the hover label reads it through IWorldInteractable, while code holding a GuildInteractable (the
-        // tutorial's texts) still gets the plain DisplayName.
+        // NOTE: Explicit — the hover label reads it through IWorldInteractable, while code holding a GuildInteractable still
+        // gets the plain DisplayName.
         string IWorldInteractable.DisplayName => InteractableLabels.HoverText(displayName, opens);
         
         public MenuPanelId Opens => opens;
-
-        // Every renderer's bounds together (the tutorial frames this on screen).
-        public Bounds WorldBounds => CombinedBounds();
 
         // World point the name label sits above: the top-center of the combined renderer bounds.
         public Vector3 LabelAnchor
@@ -56,12 +51,12 @@ namespace WanderersGuild
             for (var i = 0; i < _renderers.Length; i++)
                 _originalLayers[i] = _renderers[i].renderingLayerMask;
 
-            _colliders = GetComponentsInChildren<Collider>(true);
-            if (_colliders.Length == 0)
-                _colliders = new[] { AddFittedBox() };
+            var colliders = GetComponentsInChildren<Collider>(true);
+            if (colliders.Length == 0)
+                colliders = new[] { AddFittedBox() };
 
             var layer = GameConfig.Instance.Interaction.InteractableLayer;
-            foreach (var target in _colliders)
+            foreach (var target in colliders)
                 target.gameObject.layer = layer;
         }
 
@@ -72,7 +67,6 @@ namespace WanderersGuild
         {
             GuildInteractables.Unregister(this);
             _isHovered = false;
-            _isPinned = false;
             RefreshOutline();
         }
 
@@ -83,37 +77,16 @@ namespace WanderersGuild
             RefreshOutline();
         }
 
-        // NOTE: The tutorial's outline — it stays while hover comes and goes.
-        public void SetPinned(bool pinned)
-        {
-            _isPinned = pinned;
-            RefreshOutline();
-        }
-
-        // True if the ray hits one of this object's own colliders (the tutorial's world gate — nothing in front can take it).
-        public bool IsHitBy(Ray ray, float maxDistance)
-        {
-            if (_colliders == null)
-                return false;
-
-            foreach (var target in _colliders)
-            {
-                if (target != null && target.enabled && target.gameObject.activeInHierarchy && target.Raycast(ray, out _, maxDistance))
-                    return true;
-            }
-            return false;
-        }
-
         public void Interact(GamePanelHost panels)
         {
-            if (panels != null)
+            if (panels)
                 panels.Open(opens);
         }
 
-        // NOTE: Outlined while hovered OR pinned; the outline bit and the outline-pass count change only when that flips.
+        // NOTE: The outline bit and the outline-pass count change only when hover flips.
         private void RefreshOutline()
         {
-            var outlined = _isHovered || _isPinned;
+            var outlined = _isHovered;
             if (outlined == _isOutlined || _renderers == null)
                 return;
             _isOutlined = outlined;
@@ -121,7 +94,7 @@ namespace WanderersGuild
             var bit = GameConfig.Instance.Interaction.OutlineBit;
             for (var i = 0; i < _renderers.Length; i++)
             {
-                if (_renderers[i] != null)
+                if (_renderers[i])
                     _renderers[i].renderingLayerMask = outlined ? _originalLayers[i] | bit : _originalLayers[i];
             }
 
@@ -140,7 +113,7 @@ namespace WanderersGuild
             var first = true;
             foreach (var target in _renderers)
             {
-                if (target == null)
+                if (!target)
                     continue;
                 if (first)
                 {

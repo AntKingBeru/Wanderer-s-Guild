@@ -14,8 +14,6 @@ namespace WanderersGuild
         private readonly Queue<(string message, bool isError)> _queue = new();
         private Tween _wait;
         private bool _isShowing;
-        private int _officeClosedFrame = -1;
-        private int _lastLodgingsToasted = -1;
 
         private void OnEnable()
         {
@@ -26,18 +24,11 @@ namespace WanderersGuild
             GameEventsRelay.OnRequestsArrived.AddListener(OnRequestsArrived);
             GameEventsRelay.OnAdventurersArrived.AddListener(OnAdventurersArrived);
             GameEventsRelay.OnApplicantLeft.AddListener(OnApplicantLeft);
-            GameEventsRelay.OnArmorySalesCompleted.AddListener(OnArmorySales);
-            GameEventsRelay.OnArmoryRestocked.AddListener(OnArmoryRestocked);
-            GameEventsRelay.OnSupperServed.AddListener(OnSupperServed);
-            GameEventsRelay.OnPotionsBrewed.AddListener(OnPotionsBrewed);
-            GameEventsRelay.OnPotionsRefused.AddListener(OnPotionsRefused);
             GameEventsRelay.OnAdventurerInjured.AddListener(OnInjured);
             GameEventsRelay.OnAdventurerRecovered.AddListener(OnRecovered);
             GameEventsRelay.OnAdventurerDied.AddListener(OnDied);
             GameEventsRelay.OnPartyFormed.AddListener(OnPartyFormed);
             GameEventsRelay.OnPartyDisbanded.AddListener(OnPartyDisbanded);
-            GameEventsRelay.OnLodgingChanged.AddListener(OnLodgingChanged);
-            GameEventsRelay.OnStarterLodgingsChanged.AddListener(OnStarterLodgingsChanged);
             GameEventsRelay.OnAdventurerReturned.AddListener(OnReturned);
             GameEventsRelay.OnClassAdvanced.AddListener(OnClassAdvanced);
             GameEventsRelay.OnClassTrialFailed.AddListener(OnClassTrialFailed);
@@ -45,7 +36,6 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerDismissed.AddListener(OnAdventurerDismissed);
             GameEventsRelay.OnAdventurerLeavingSoon.AddListener(OnAdventurerLeavingSoon);
             GameEventsRelay.OnAdventurerQuit.AddListener(OnAdventurerQuit);
-            GameEventsRelay.OnAdventurerNeedsRoom.AddListener(OnNeedsRoom);
         }
 
         private void OnDisable()
@@ -57,18 +47,11 @@ namespace WanderersGuild
             GameEventsRelay.OnRequestsArrived.RemoveListener(OnRequestsArrived);
             GameEventsRelay.OnAdventurersArrived.RemoveListener(OnAdventurersArrived);
             GameEventsRelay.OnApplicantLeft.RemoveListener(OnApplicantLeft);
-            GameEventsRelay.OnArmorySalesCompleted.RemoveListener(OnArmorySales);
-            GameEventsRelay.OnArmoryRestocked.RemoveListener(OnArmoryRestocked);
-            GameEventsRelay.OnSupperServed.RemoveListener(OnSupperServed);
-            GameEventsRelay.OnPotionsBrewed.RemoveListener(OnPotionsBrewed);
-            GameEventsRelay.OnPotionsRefused.RemoveListener(OnPotionsRefused);
             GameEventsRelay.OnAdventurerInjured.RemoveListener(OnInjured);
             GameEventsRelay.OnAdventurerRecovered.RemoveListener(OnRecovered);
             GameEventsRelay.OnAdventurerDied.RemoveListener(OnDied);
             GameEventsRelay.OnPartyFormed.RemoveListener(OnPartyFormed);
             GameEventsRelay.OnPartyDisbanded.RemoveListener(OnPartyDisbanded);
-            GameEventsRelay.OnLodgingChanged.RemoveListener(OnLodgingChanged);
-            GameEventsRelay.OnStarterLodgingsChanged.RemoveListener(OnStarterLodgingsChanged);
             GameEventsRelay.OnAdventurerReturned.RemoveListener(OnReturned);
             GameEventsRelay.OnClassAdvanced.RemoveListener(OnClassAdvanced);
             GameEventsRelay.OnClassTrialFailed.RemoveListener(OnClassTrialFailed);
@@ -76,7 +59,6 @@ namespace WanderersGuild
             GameEventsRelay.OnAdventurerDismissed.RemoveListener(OnAdventurerDismissed);
             GameEventsRelay.OnAdventurerLeavingSoon.RemoveListener(OnAdventurerLeavingSoon);
             GameEventsRelay.OnAdventurerQuit.RemoveListener(OnAdventurerQuit);
-            GameEventsRelay.OnAdventurerNeedsRoom.RemoveListener(OnNeedsRoom);
             if (_wait.IsActive())
                 _wait.Kill();
             _queue.Clear();
@@ -113,62 +95,16 @@ namespace WanderersGuild
         private void OnRequestsArrived(int count) =>
             Enqueue(count == 1 ? "1 new request at the reception desk" : $"{count} new requests at the reception desk", false);
 
-        // NOTE: Every arrival is an applicant now (the joined branch goes with the event's flag in 3f-3).
-        private void OnAdventurersArrived(int count, bool asApplicants)
-        {
-            if (asApplicants)
-                Enqueue(count == 1 ? "1 new applicant" : $"{count} new applicants", false);
-            else
-                Enqueue(count == 1 ? "1 new adventurer joined the guild" : $"{count} new adventurers joined the guild", false);
-        }
+        // NOTE: Every arrival is an applicant (they join only when accepted).
+        private void OnAdventurersArrived(int count) =>
+            Enqueue(count == 1 ? "1 new applicant" : $"{count} new applicants", false);
 
-        // NOTE: Accepting / declining are the player's own actions — no toast. The office closing makes everyone leave at
-        // once — one summary toast per frame instead of one per applicant.
+        // NOTE: Accepting / declining are the player's own actions — no toast.
         private void OnApplicantLeft(Applicant applicant, ApplicantEndReason reason)
         {
-            switch (reason)
-            {
-                case ApplicantEndReason.Expired:
-                    Enqueue($"{applicant.Adventurer.Name} stopped waiting", true);
-                    break;
-                case ApplicantEndReason.OfficeClosed when _officeClosedFrame != Time.frameCount:
-                    _officeClosedFrame = Time.frameCount;
-                    Enqueue("Applicants left: no Guild Master's Office", true);
-                    break;
-            }
+            if (reason == ApplicantEndReason.Expired)
+                Enqueue($"{applicant.Adventurer.Name} stopped waiting", true);
         }
-        
-        private void OnArmorySales(int sold, long net) =>
-            Enqueue(sold == 1 ? $"Armory: 1 item sold ({Signed(net)}g)" : $"Armory: {sold} items sold ({Signed(net)}g)", false);
-        
-        // NOTE: Full restock → normal toast; partial / nothing → error toast (the guild ran short).
-        private void OnArmoryRestocked(int bought, long cost, int missing)
-        {
-            if (bought == 0)
-                Enqueue("Armory couldn't restock (not enough gold)", true);
-            else if (bought < missing)
-                Enqueue($"Armory partly restocked: {bought} of {missing} items (-{cost:N0}g)", true);
-            else
-                Enqueue($"Armory restocked: {bought} items (-{cost:N0}g)", false);
-        }
-        
-        // NOTE: Nobody at the guild → no toast.
-        private void OnSupperServed(int served, int skipped, long gold)
-        {
-            if (served == 0 && skipped == 0)
-                return;
-
-            var meals = served == 1 ? "1 meal served" : $"{served} meals served";
-            var text = served > 0 ? $"Tavern: {meals} (+{gold:N0}g)" : "Tavern: nobody could pay for supper";
-            if (served > 0 && skipped > 0)
-                text += $" · {skipped} couldn't pay";
-            Enqueue(text, served == 0);
-        }
-        
-        private void OnPotionsBrewed(int count, long cost) => Enqueue(PotionFormatter.Brewed(count, cost), false);
-
-        private void OnPotionsRefused(Quest quest, Adventurer refuser) =>
-            Enqueue($"{refuser.Name} refused the potion; the party left without it", true);
         
         private void OnInjured(Adventurer adventurer, InjurySeverity severity, int days) =>
             Enqueue($"{adventurer.Name} was {severity.ToString().ToLowerInvariant()}ly injured ({days}d)", true);
@@ -210,28 +146,6 @@ namespace WanderersGuild
             }
         }
         
-        // NOTE: Only automatic moves in from outside are announced (the player's own moves aren't).
-        private void OnLodgingChanged(Adventurer adventurer, int roomId, bool fromOutside)
-        {
-            if (fromOutside && LodgingManager.HasInstance)
-                Enqueue($"{adventurer.Name} moved into {LodgingManager.Instance.LabelFor(adventurer.Id)}", false);
-        }
-        
-        // NOTE: After the tutorial newcomers lodge outside until the player gives them a room (roster Room / bedroom card).
-        private void OnNeedsRoom(Adventurer adventurer) => Enqueue($"{adventurer.Name} needs a room", false);
-
-        // NOTE: Toasts only on progress (the first report at load just records the count).
-        private void OnStarterLodgingsChanged(int built, int total)
-        {
-            var first = _lastLodgingsToasted < 0;
-            var progressed = built > _lastLodgingsToasted;
-            _lastLodgingsToasted = built;
-            if (first || !progressed || total <= 0)
-                return;
-
-            Enqueue(built >= total ? "All starter lodgings are ready" : $"Lodgings {built}/{total} ready", false);
-        }
-        
         private void OnReturned(Adventurer adventurer) => Enqueue($"{adventurer.Name} is back", false);
         
         private void OnClassAdvanced(Adventurer adventurer, ClassData from, ClassData to) =>
@@ -254,11 +168,9 @@ namespace WanderersGuild
             Enqueue(reputationLoss > 0 ? $"{adventurer.Name} quit the guild, unhappy (-{reputationLoss} reputation)"
                 : $"{adventurer.Name} quit the guild, unhappy", true);
 
-        private static string Signed(long value) => value >= 0 ? $"+{value:N0}" : $"-{-value:N0}";
-
         private void Enqueue(string message, bool isError)
         {
-            if (view == null)
+            if (!view)
                 return;
 
             _queue.Enqueue((message, isError));

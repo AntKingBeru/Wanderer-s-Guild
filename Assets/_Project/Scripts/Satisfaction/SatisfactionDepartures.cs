@@ -6,7 +6,7 @@ using UnityEngine;
 namespace WanderersGuild
 {
     // NOTE: Tally during the dawn loop, Flush after it — quitting changes the roster. Busy adventurers keep counting and quit
-    // on the first dawn they're free (Idle / Injured), so no quest, exam or trial loses a member. Nothing during the tutorial.
+    // on the first dawn they're free (Idle / Injured), so no quest, exam or trial loses a member.
     public sealed class SatisfactionDepartures
     {
         private readonly SatisfactionSettings _settings;
@@ -14,20 +14,25 @@ namespace WanderersGuild
 
         public SatisfactionDepartures(SatisfactionSettings settings) => _settings = settings;
 
-        private static bool TutorialRunning => TutorialManager.HasInstance && !TutorialManager.Instance.IsDone;
-
         public void Tally(Adventurer adventurer, AdventurerMood mood, SatisfactionLevel level)
         {
             mood.MiserableDays = level == SatisfactionLevel.Miserable ? mood.MiserableDays + 1 : 0;
 
             var leaveAfter = _settings.LeaveAfterDays;
-            if (leaveAfter <= 0 || TutorialRunning)
-                return;
-
-            if (leaveAfter > 1 && mood.MiserableDays == leaveAfter - 1)
-                GameEventsRelay.OnAdventurerLeavingSoon.Invoke(adventurer);
-            else if (mood.MiserableDays >= leaveAfter && adventurer.Status is AdventurerStatus.Idle or AdventurerStatus.Injured)
-                _leaving.Add(adventurer);
+            switch (leaveAfter)
+            {
+                case <= 0:
+                    return;
+                case > 1 when mood.MiserableDays == leaveAfter - 1:
+                    GameEventsRelay.OnAdventurerLeavingSoon.Invoke(adventurer);
+                    break;
+                default:
+                {
+                    if (mood.MiserableDays >= leaveAfter && adventurer.Status is AdventurerStatus.Idle or AdventurerStatus.Injured)
+                        _leaving.Add(adventurer);
+                    break;
+                }
+            }
         }
 
         public void Flush()

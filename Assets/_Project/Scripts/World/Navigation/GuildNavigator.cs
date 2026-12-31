@@ -1,4 +1,4 @@
-// The avatars' navigation facade: the room grid, furniture blocks and wall clearance, path finding and smoothing — one API.
+// The avatars' navigation facade: the room grid, item blocks and wall clearance, path finding and smoothing — one API.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -6,13 +6,11 @@ using UnityEngine;
 namespace WanderersGuild
 {
     // NOTE: Facade — AvatarManager and processions ask "is it free / where's a free cell / how do I get there"; the grid,
-    // clearance map, A* and smoother stay behind it. The grid is a strategy (INavGrid): the facility grid until 3f, then the
-    // build system's EdgeNavGrid (GuildNavigationHost).
+    // clearance map, A* and smoother stay behind it. The grid is a strategy (INavGrid) — the build system's EdgeNavGrid,
+    // owned and rebuilt by GuildNavigationHost.
     public sealed class GuildNavigator
     {
-        private readonly Grid _unityGrid;
         private readonly INavGrid _grid;
-        private readonly GuildNavGrid _facilityGrid; // NOTE: Set only for the old facility grid (until 3f).
         private readonly NavClearanceMap _clearance = new();
         private readonly GridPathfinder _pathfinder = new();
         private readonly PathSmoother _smoother = new();
@@ -21,19 +19,10 @@ namespace WanderersGuild
         private readonly List<Vector2Int> _layer = new();
         private readonly List<Vector2Int> _nextLayer = new();
         private readonly HashSet<Vector2Int> _visited = new();
-        private readonly HashSet<Vector2Int> _extraBlocked = new(); // NOTE: Cells blocked outright (the build system's items).
-        private int _obstacleVersion = -1;
-
-        // The old facility grid (AvatarManager, until 3f).
-        public GuildNavigator(Grid unityGrid) : this(unityGrid, new GuildNavGrid()) { }
+        private readonly HashSet<Vector2Int> _blocked = new(); // NOTE: Cells blocked outright (item footprints).
 
         // Any nav grid; its owner rebuilds it, then calls Refresh.
-        public GuildNavigator(Grid unityGrid, INavGrid grid)
-        {
-            _unityGrid = unityGrid;
-            _grid = grid;
-            _facilityGrid = grid as GuildNavGrid;
-        }
+        public GuildNavigator(INavGrid grid) => _grid = grid;
 
         public INavGrid Grid => _grid;
         public NavClearanceMap Clearance => _clearance;
@@ -41,34 +30,17 @@ namespace WanderersGuild
 
         private static NavigationSettings Settings => GameConfig.Instance.Navigation;
 
-        // Rooms changed (old facility grid): rebuild the grid and the furniture/clearance on top of it.
-        public void Rebuild(IReadOnlyList<PlacedFacility> rooms)
-        {
-            _facilityGrid?.Rebuild(rooms);
-            RebuildObstacles();
-        }
-
-        // The grid was rebuilt by its owner (the edge nav grid): redo the furniture blocks and clearance on top of it.
-        public void Refresh() => RebuildObstacles();
+        // The grid was rebuilt by its owner, or the blocked cells changed: redo the blocks, clearance and free cells.
+        public void Refresh() => RebuildClearance();
 
         // Cells nobody may walk on (item footprints), used from the next Refresh on.
         public void SetBlockedCells(IEnumerable<Vector2Int> cells)
         {
-            _extraBlocked.Clear();
+            _blocked.Clear();
             if (cells == null)
                 return;
             foreach (var cell in cells)
-                _extraBlocked.Add(cell);
-        }
-
-        // NOTE: Call every frame — furniture appears/disappears a frame after its room's event (deferred Destroy, prefab
-        // swaps), so blocks follow the obstacle registry's version. True if it rebuilt.
-        public bool RefreshObstacles()
-        {
-            if (_obstacleVersion == NavObstacleRegistry.Version)
-                return false;
-            RebuildObstacles();
-            return true;
+                _blocked.Add(cell);
         }
 
         public bool IsWalkable(Vector2Int cell) => _grid.IsWalkable(cell);
@@ -160,12 +132,10 @@ namespace WanderersGuild
             return true;
         }
 
-        private void RebuildObstacles()
+        // NOTE: Free cells = walkable and not blocked; TryRandomFreeCell picks from this list.
+        private void RebuildClearance()
         {
-            _obstacleVersion = NavObstacleRegistry.Version;
-            var settings = Settings;
-            _clearance.Rebuild(_grid, _unityGrid, NavObstacleRegistry.All, settings.ObstaclePadding, settings.ClearanceCosts,
-                _extraBlocked);
+            _clearance.Rebuild(_grid, Settings.ClearanceCosts, _blocked);
 
             _free.Clear();
             foreach (var cell in _grid.Cells)

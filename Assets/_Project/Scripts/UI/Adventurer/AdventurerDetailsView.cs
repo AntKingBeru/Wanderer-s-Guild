@@ -1,6 +1,6 @@
 // The roster's details pane: name, species · class, rank · level, XP and rank-progress bars, stats (with gear), wealth,
-// affinities, gear, status, mood + reasons, party, room, promotion / advancement hint; Promote (or Advance), Disband,
-// Dismiss and Move buttons.
+// affinities, gear, status, mood + reasons, party, bed, promotion / advancement hint; Promote (or Advance), Disband and
+// Dismiss buttons.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -28,7 +28,7 @@ namespace WanderersGuild
         private readonly OutlinedText _mood; // NOTE: Optional — an older UXML without the mood lines still works.
         private readonly OutlinedText _moodReasons;
         private readonly OutlinedText _party;
-        private readonly OutlinedText _room;
+        private readonly OutlinedText _bed;
         private readonly OutlinedText _hint;
         private readonly OutlinedText _promoteLabel;
         private readonly ExperienceBarView _experienceBar;
@@ -38,7 +38,6 @@ namespace WanderersGuild
         public Button Promote { get; }
         public Button Disband { get; }
         public Button Dismiss { get; }
-        public Button Move { get; }
 
         // True when the Promote button currently means "Advance" (the adventurer is at their class cap).
         public bool IsAdvanceMode { get; private set; }
@@ -62,12 +61,11 @@ namespace WanderersGuild
             _mood = root.Q<OutlinedText>("adv-mood");
             _moodReasons = root.Q<OutlinedText>("adv-mood-reasons");
             _party = root.Q<OutlinedText>("adv-party");
-            _room = root.Q<OutlinedText>("adv-room");
+            _bed = root.Q<OutlinedText>("adv-bed");
             _hint = root.Q<OutlinedText>("adv-promote-hint");
             Promote = root.Q<Button>("adv-promote");
             Disband = root.Q<Button>("adv-disband");
             Dismiss = root.Q<Button>("adv-dismiss");
-            Move = root.Q<Button>("adv-move");
             _promoteLabel = Promote?.Q<OutlinedText>();
             _experienceBar = experienceBar;
             _rankBar = rankBar;
@@ -76,8 +74,8 @@ namespace WanderersGuild
         private bool IsComplete =>
             _content != null && _empty != null && _name != null && _classIcon != null && _speciesClass != null && _rankLevel != null &&
             _experience != null && _rankProgress != null && _statsTop != null && _statsBottom != null && _wealth != null &&
-            _affinities != null && _gear != null && _status != null && _party != null && _room != null && _hint != null &&
-            Promote != null && _promoteLabel != null && Disband != null && Dismiss != null && Move != null;
+            _affinities != null && _gear != null && _status != null && _party != null && _bed != null && _hint != null &&
+            Promote != null && _promoteLabel != null && Disband != null && Dismiss != null;
 
         public static AdventurerDetailsView Bind(VisualElement root)
         {
@@ -91,20 +89,11 @@ namespace WanderersGuild
             AdventurerDetailsView view = new(root, new ExperienceBarView(xpTrack, xpFill), new ExperienceBarView(rankTrack, rankFill));
             return view.IsComplete ? view : null;
         }
-
-        /// <param name="adventurer"></param>
-        /// <param name="table"></param>
-        /// <param name="check"></param>
-        /// <param name="promotion"></param>
-        /// <param name="nowMinutes"></param>
-        /// <param name="partyLine">"Party: The Iron Wolves (3) · Teamwork +4%", or empty (hidden; Disband disabled).</param>
-        /// <param name="roomLine">"Room: Bedroom 2" / "Room: Lodging outside", or empty (hidden).</param>
-        /// <param name="canMove">Another bedroom has a free bed (Move enabled).</param>
-        /// <param name="advancement">At the class cap the button becomes "Advance" with this check's hint.</param>
+        
         // NOTE: Stats include gear (Adventurer.Stats). A different adventurer starts at the top of the pane; refreshing the
         // same one keeps the reader's scroll position.
         public void Show(Adventurer adventurer, ExperienceTable table, PromotionCheck check, PromotionSettings promotion,
-                         long nowMinutes, string partyLine, string roomLine, bool canMove, AdvancementCheck advancement)
+                         long nowMinutes, string partyLine, string bedLine, AdvancementCheck advancement)
         {
             var stats = adventurer.Stats;
 
@@ -124,8 +113,8 @@ namespace WanderersGuild
             _status.Text = AdventurerFormatter.Status(adventurer, nowMinutes);
             _party.Text = partyLine;
             _party.style.display = string.IsNullOrEmpty(partyLine) ? DisplayStyle.None : DisplayStyle.Flex;
-            _room.Text = roomLine;
-            _room.style.display = string.IsNullOrEmpty(roomLine) ? DisplayStyle.None : DisplayStyle.Flex;
+            _bed.Text = bedLine;
+            _bed.style.display = string.IsNullOrEmpty(bedLine) ? DisplayStyle.None : DisplayStyle.Flex;
 
             IsAdvanceMode = advancement.IsAtClassCap;
             _promoteLabel.Text = IsAdvanceMode ? "Advance" : "Promote";
@@ -141,7 +130,6 @@ namespace WanderersGuild
             _empty.style.display = DisplayStyle.None;
             Promote.SetEnabled(IsAdvanceMode ? advancement.CanAdvance : check.CanPromote);
             Disband.SetEnabled(!string.IsNullOrEmpty(partyLine));
-            Move.SetEnabled(canMove);
         }
         
         // Mood line ("Mood: Unhappy (34) · wants +20% pay", colored by level) and its reasons; null = hidden (no system).
@@ -172,15 +160,9 @@ namespace WanderersGuild
             _empty.style.display = DisplayStyle.Flex;
             Promote.SetEnabled(false);
             Disband.SetEnabled(false);
-            Move.SetEnabled(false);
         }
         
-        // NOTE: Hidden until the guild has an office; disabled for anyone who can't be dismissed now. Hidden = also disabled,
-        // so keyboard navigation skips it.
-        public void SetDismiss(bool visible, bool enabled)
-        {
-            Dismiss.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-            Dismiss.SetEnabled(visible && enabled);
-        }
+        // NOTE: Always shown; disabled for anyone who can't be dismissed now (busy), so keyboard navigation skips it.
+        public void SetDismiss(bool enabled) => Dismiss.SetEnabled(enabled);
     }
 }

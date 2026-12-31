@@ -188,11 +188,11 @@ namespace WanderersGuild
                 focused.Blur();
         }
 
-        // NOTE: The guided tutorial keeps Esc from closing or stepping back in its screens (TutorialGate) — checked here, since
-        // every panel's cancel handler shares the panel root with any other handler, in no guaranteed order.
+        // NOTE: Every panel's cancel handler shares the panel root with any other handler, in no guaranteed order — so a
+        // closed or busy panel lets the event pass.
         private void OnCancelEvent(NavigationCancelEvent evt)
         {
-            if (!IsInteractable || TutorialGate.BlocksCancel(id))
+            if (!IsInteractable)
                 return;
 
             evt.StopPropagation();

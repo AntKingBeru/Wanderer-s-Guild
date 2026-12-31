@@ -54,20 +54,13 @@ namespace WanderersGuild
         [SerializeField] private WorldViewSettings worldView = new();
         [SerializeField] private GuildCameraSettings guildCamera = new();
         [SerializeField] private InteractionSettings interaction = new();
-        [SerializeField] private FacilitySettings facilities = new();
-        //
-        [SerializeField] private BuildModeSettings buildMode = new();
         [SerializeField] private BuildSettings build = new();
         [SerializeField] private BuildViewSettings buildViews = new();
         [SerializeField] private BuildToolSettings buildTools = new();
-        //
         [SerializeField] private EquipmentSettings equipment = new();
-        [SerializeField] private TavernSettings tavern = new();
-        [SerializeField] private AlchemySettings alchemy = new();
         [SerializeField] private AvatarSettings avatars = new();
         [SerializeField] private InjurySettings injuries = new();
         [SerializeField] private PartySettings parties = new();
-        [SerializeField] private LodgingSettings lodging = new();
         [SerializeField] private QuestRecallSettings questRecall = new();
         [SerializeField] private AdvancementSettings advancement = new();
         [SerializeField] private DoorSettings doors = new();
@@ -78,7 +71,6 @@ namespace WanderersGuild
         [SerializeField] private NavigationSettings navigation = new();
         [SerializeField] private AvatarBobSettings avatarBob = new();
         [SerializeField] private AvatarSidestepSettings avatarSidestep = new();
-        [SerializeField] private TutorialSettings tutorial = new();
         [SerializeField] private SatisfactionSettings satisfaction = new();
         [SerializeField] private LogBookSettings logBook = new();
 
@@ -124,20 +116,13 @@ namespace WanderersGuild
         public WorldViewSettings WorldView => worldView;
         public GuildCameraSettings GuildCamera => guildCamera;
         public InteractionSettings Interaction => interaction;
-        public FacilitySettings Facilities => facilities;
-        //
-        public BuildModeSettings BuildMode => buildMode;
         public BuildSettings Build => build;
         public BuildViewSettings BuildViews => buildViews;
         public BuildToolSettings BuildTools => buildTools;
-        //
         public EquipmentSettings Equipment => equipment;
-        public TavernSettings Tavern => tavern;
-        public AlchemySettings Alchemy => alchemy;
         public AvatarSettings Avatars => avatars;
         public InjurySettings Injuries => injuries;
         public PartySettings Parties => parties;
-        public LodgingSettings Lodging => lodging;
         public QuestRecallSettings QuestRecall => questRecall;
         public AdvancementSettings Advancement => advancement;
         public DoorSettings Doors => doors;
@@ -148,7 +133,6 @@ namespace WanderersGuild
         public NavigationSettings Navigation => navigation;
         public AvatarBobSettings AvatarBob => avatarBob;
         public AvatarSidestepSettings AvatarSidestep => avatarSidestep;
-        public TutorialSettings Tutorial => tutorial;
         public SatisfactionSettings Satisfaction => satisfaction;
         public LogBookSettings LogBook => logBook;
     }
@@ -1485,7 +1469,7 @@ namespace WanderersGuild
     
     #region Adventurers
     // Cumulative XP needed for each level (index 0 = level 1 = 0 XP). Default: the D&D 5e table, cap 20.
-        [Serializable]
+    [Serializable]
     public class ExperienceTable
     {
         [Tooltip("XP from level 1 to 2. Each later level costs Growth times the one before (rounded to 10).")]
@@ -1543,7 +1527,7 @@ namespace WanderersGuild
     [Serializable]
     public class AdventurerSettings
     {
-        [Tooltip("Imported databases (Database › Load builds them at Assets/_Project/Data/Databases).")]
+        [Tooltip("Class and species databases (the Data Studio writes them at Assets/_Project/Data/Databases).")]
         [SerializeField] private ClassDatabase classDatabase;
         [SerializeField] private SpeciesDatabase speciesDatabase;
 
@@ -1553,13 +1537,6 @@ namespace WanderersGuild
         [SerializeField, Range(8, 32)] private int maxNameLength = 16;
         [Tooltip("Given names handed out recently are avoided for this many new names (declined applicants included).")]
         [SerializeField, Range(0, 60)] private int recentNameMemory = 20;
-
-        [Tooltip("Fallback capacity, used only while no facility has a CapacityEffect (normally the Guild Hall and bedrooms set it).")]
-        [SerializeField, Range(1, 50)] private int capacity = 6;
-
-        [Tooltip("The adventurers a new guild starts with (species, class, level, optional name). They come with their class's " +
-                 "starting gear, like every arrival.")]
-        [SerializeField] private StartingAdventurerSpec[] startingParty = Array.Empty<StartingAdventurerSpec>();
 
         [Tooltip("Chance of one arrival each dawn, by reputation level: Despised, Distrusted, Neutral, Respected, Renowned.")]
         [SerializeField] private float[] arrivalChanceByReputation = { 0.15f, 0.30f, 0.50f, 0.70f, 0.90f };
@@ -1583,8 +1560,6 @@ namespace WanderersGuild
         public AdventurerNameList NameList => nameList;
         public int MaxNameLength => maxNameLength;
         public int RecentNameMemory => recentNameMemory;
-        public int Capacity => capacity;
-        public IReadOnlyList<StartingAdventurerSpec> StartingParty => startingParty ?? Array.Empty<StartingAdventurerSpec>();
         public Vector2Int WealthPerLevel => new(Mathf.Max(0, wealthPerLevel.x), Mathf.Max(wealthPerLevel.x, wealthPerLevel.y));
         public int BaseStat => baseStat;
         public ExperienceTable Experience => experience;
@@ -1800,89 +1775,6 @@ namespace WanderersGuild
     }
     #endregion
     
-    #region Facilities
-    [Serializable]
-    public class FacilitySettings
-    {
-        [Tooltip("The imported FacilityDatabase (Database › Load builds it).")]
-        [SerializeField] private FacilityDatabase database;
-
-        [Tooltip("Sheet ID of the Guild Hall — placed for free, already complete, on a new guild; can't be demolished.")]
-        [SerializeField] private string guildHallId = "fac_guild_hall";
-        [Tooltip("The Guild Hall's origin cell and rotation (0–3). Default centres a 20×28 hall on the world origin.")]
-        [SerializeField] private Vector2Int guildHallOrigin = new(-10, -14);
-        [SerializeField, Range(0, 3)] private int guildHallRotation;
-
-        [Tooltip("Cells rooms may occupy (x, y = min corner; width, height).")]
-        [SerializeField] private RectInt buildArea = new(-60, -60, 120, 120);
-
-        [Tooltip("Share of a room's total cost returned when it's demolished.")]
-        [SerializeField, Range(0f, 1f)] private float demolishRefund = 0.5f;
-
-        [Tooltip("Reputation when a new room finishes construction (not for upgrades).")]
-        [SerializeField] private int builtReputation = 1;
-
-        [Tooltip("Shown over a footprint while it's being built or upgraded. Author it as ONE 1×1 cell with its pivot at the " +
-                 "min corner (like rooms); it's stretched over the footprint. Empty = a plain box.")]
-        [SerializeField] private GameObject scaffoldPrefab;
-
-        [Tooltip("Extra space (units) around all rooms for the camera's bounds.")]
-        [SerializeField, Min(0f)] private float cameraBoundsPadding = 1f;
-        
-        [Tooltip("Width (cells) kept clear in front of the Guild Hall's front door, from the hall to the edge of the build " +
-                 "area (no length limit). Centred on the GuildEntrance marker. 0 = off.")]
-        [SerializeField, Min(0)] private int entranceClearWidth = 2;
-
-        public FacilityDatabase Database => database;
-        public string GuildHallId => guildHallId;
-        public Vector2Int GuildHallOrigin => guildHallOrigin;
-        public int GuildHallRotation => guildHallRotation & 3;
-        public RectInt BuildArea => buildArea;
-        public float DemolishRefund => demolishRefund;
-        public int BuiltReputation => builtReputation;
-        public GameObject ScaffoldPrefab => scaffoldPrefab;
-        public float CameraBoundsPadding => cameraBoundsPadding;
-        public int EntranceClearWidth => entranceClearWidth;
-    }
-    
-    [Serializable]
-    public class BuildModeSettings
-    {
-        [Tooltip("Transparent unlit material for the ghost, footprint and grid (URP Unlit, Surface Transparent). Tinted per use.")]
-        [SerializeField] private Material ghostMaterial;
-
-        [SerializeField] private Color validColor = new(0.4f, 1f, 0.45f, 0.45f);
-        [SerializeField] private Color invalidColor = new(1f, 0.35f, 0.3f, 0.45f);
-        [SerializeField] private Color gridColor = new(1f, 1f, 1f, 0.15f);
-        [Tooltip("Tint of the kept-clear strip in front of the Guild Hall's door while in build mode.")]
-        [SerializeField] private Color entranceLaneColor = new(1f, 0.3f, 0.25f, 0.18f);
-
-        [Tooltip("Grid lines drawn this many cells around the cursor.")]
-        [SerializeField, Range(1, 20)] private int gridRadius = 6;
-
-        [Tooltip("The ghost snaps to a fitting connection within this many cells; other rotations cost this much extra.")]
-        [SerializeField, Min(0f)] private float snapDistance = 2.5f;
-        [SerializeField, Min(0f)] private float rotationSnapPenalty = 0.5f;
-
-        [Tooltip("Height of the floor the pointer is projected onto.")]
-        [SerializeField] private float floorHeight;
-
-        [Tooltip("Cursor label offset from the pointer (render pixels).")]
-        [SerializeField] private Vector2 cursorLabelOffset = new(6f, -6f);
-
-        public Material GhostMaterial => ghostMaterial;
-        public Color ValidColor => validColor;
-        public Color InvalidColor => invalidColor;
-        public Color GridColor => gridColor;
-        public Color EntranceLaneColor => entranceLaneColor;
-        public int GridRadius => gridRadius;
-        public float SnapDistance => snapDistance;
-        public float RotationSnapPenalty => rotationSnapPenalty;
-        public float FloorHeight => floorHeight;
-        public Vector2 CursorLabelOffset => cursorLabelOffset;
-    }
-    #endregion
-    
     #region Build
     [Serializable]
     public class BuildSettings
@@ -2009,20 +1901,8 @@ namespace WanderersGuild
         [Tooltip("EquipmentDatabase (the Data Studio's Equipment tab writes it).")]
         [SerializeField] private EquipmentDatabase database;
 
-        [Tooltip("In-game hour when idle adventurers shop at the armory (once a day).")]
-        [SerializeField, Range(0, 23)] private int shoppingHour = 9;
-
-        [Tooltip("Most of an adventurer's current wealth one purchase may cost (they keep the rest as savings).")]
-        [SerializeField, Range(0.1f, 1f)] private float spendFraction = 0.75f;
-
         [Tooltip("Share of a replaced item's price the guild pays back to the adventurer.")]
         [SerializeField, Range(0f, 1f)] private float sellBackFraction = 0.25f;
-        
-        [Tooltip("Share of an item's price the guild pays per unit restocked at dawn (rounded up).")]
-        [SerializeField, Range(0f, 1f)] private float wholesaleFraction = 0.5f;
-
-        [Tooltip("Reputation when the armory couldn't restock anything that was missing.")]
-        [SerializeField] private int restockFailReputation = -1;
         
         [Header("Stat budget")]
         [Tooltip("Most stat points one item may give in all, by its rank F → National (no stat below 0).")]
@@ -2031,17 +1911,8 @@ namespace WanderersGuild
         [Tooltip("A two-handed item's budget is its rank's budget × this (rounded half up) — it takes both hands.")]
         [SerializeField, Range(1f, 3f)] private float twoHandedBudgetMultiplier = 1.5f;
 
-        [Header("Stock")]
-        [Tooltip("Units of each item on sale the armory restocks to at dawn. NOTE: A stand-in until the build system decides the " +
-                 "armory's capacity.")]
-        [SerializeField, Min(1)] private int unitsPerItem = 3;
-
         public EquipmentDatabase Database => database;
-        public int ShoppingHour => shoppingHour;
-        public float SpendFraction => spendFraction;
         public float SellBackFraction => sellBackFraction;
-        public float WholesaleFraction => wholesaleFraction;
-        public int RestockFailReputation => restockFailReputation;
         
         // The rank's stat budget (the last entry covers any rank past the list; an empty list gives 0), × the two-handed multiplier
         // for two-handed items. NOTE: Rounded half up — Mathf.RoundToInt would round 4.5 down to 4.
@@ -2051,51 +1922,6 @@ namespace WanderersGuild
                 ? Mathf.Max(0, statBudgetByRank[Mathf.Clamp((int)rank, 0, statBudgetByRank.Length - 1)])
                 : 0;
             return twoHanded ? (int)Math.Round(budget * twoHandedBudgetMultiplier, MidpointRounding.AwayFromZero) : budget;
-        }
-
-        public int UnitsPerItem => Mathf.Max(1, unitsPerItem);
-    }
-    #endregion
-    
-    #region Tavern
-    [Serializable]
-    public class TavernSettings
-    {
-        [Tooltip("In-game hour of supper (once a day): everyone at the guild eats if they can pay.")]
-        [SerializeField, Range(0, 23)] private int supperHour = 19;
-        
-        public int SupperHour => supperHour;
-    }
-    #endregion
-    
-    #region Alchemy
-    [Serializable]
-    public class AlchemySettings
-    {
-        [Tooltip("Potion tiers in order (tier 1 = first). Each exists for every quest category; the alchemist's level decides " +
-                 "which tiers can be brewed.")]
-        [SerializeField] private PotionTier[] tiers =
-        {
-            new("Minor", 10, 0.08f, 6),
-            new("Greater", 20, 0.15f, 16),
-            new("Superior", 30, 0.22f, 30)
-        };
-
-        [Tooltip("In-game hour of the morning brew prompt (only when the stock isn't full).")]
-        [SerializeField, Range(0, 23)] private int brewHour = 5;
-        
-        [Tooltip("One icon per quest category (12×12, Point). The tier shows in the label. Missing = lettered placeholder.")]
-        [SerializeField] private PotionIconEntry[] potionIcons = Array.Empty<PotionIconEntry>();
-
-        public IReadOnlyList<PotionTier> Tiers => tiers ?? Array.Empty<PotionTier>();
-        public int BrewHour => brewHour;
-        
-        // The category's potion icon (first matching entry), or null.
-        public Sprite PotionIcon(QuestCategory category)
-        {
-            return potionIcons == null
-                ? null
-                : (from entry in potionIcons where entry.Category == category select entry.Icon).FirstOrDefault();
         }
     }
     #endregion
@@ -2126,19 +1952,11 @@ namespace WanderersGuild
         [Tooltip("Leisure: chance to go sit on a free Seat instead of wandering.")]
         [SerializeField, Range(0f, 1f)] private float seatChance = 0.5f;
 
-        [Header("Schedule (visual only — meals and purchases still happen at their hours)")]
+        [Header("Schedule")]
         [Tooltip("Sleep from this hour (wraps past midnight)…")]
         [SerializeField, Range(0, 23)] private int sleepStartHour = 22;
         [Tooltip("…until this hour.")]
         [SerializeField, Range(0, 23)] private int sleepEndHour = 6;
-
-        [Tooltip("Head to a tavern Table this many minutes before supper, and stay this long after it starts.")]
-        [SerializeField, Min(0)] private int supperLeadMinutes = 30;
-        [SerializeField, Min(1)] private int supperStayMinutes = 90;
-
-        [Tooltip("Head to the armory Counter this many minutes before the shopping hour, and stay this long after it.")]
-        [SerializeField, Min(0)] private int shopLeadMinutes = 60;
-        [SerializeField, Min(1)] private int shopStayMinutes = 60;
 
         [Header("World")]
         [Tooltip("Height of the floor avatars stand on.")]
@@ -2160,8 +1978,7 @@ namespace WanderersGuild
         [Tooltip("World units above the Seat / Table spot the bottom of a sitting sprite sits (0 = on the spot — put the spot on " +
                  "the seat surface).")]
         [SerializeField] private float sitOffset;
-        [Tooltip("World units above the Bed spot a sleeping sprite lies (put the spot on the mattress top; a hair above it so " +
-                 "the sprite never sinks in).")]
+        [Tooltip("World units above the Bed spot a sleeping sprite lies.")]
         [SerializeField] private float sleepOffset = 0.02f;
         [Tooltip("Size of a sleeping sprite relative to standing.")]
         [SerializeField, Range(0.3f, 1.2f)] private float sleepScale = 0.8f;
@@ -2178,10 +1995,6 @@ namespace WanderersGuild
         public float SeatChance => seatChance;
         public int SleepStartHour => sleepStartHour;
         public int SleepEndHour => sleepEndHour;
-        public int SupperLeadMinutes => supperLeadMinutes;
-        public int SupperStayMinutes => supperStayMinutes;
-        public int ShopLeadMinutes => shopLeadMinutes;
-        public int ShopStayMinutes => shopStayMinutes;
         public float FloorHeight => floorHeight;
         public int MaxPathNodes => maxPathNodes;
         public Vector2 CardOffset => cardOffset;
@@ -2280,21 +2093,6 @@ namespace WanderersGuild
     }
     #endregion
     
-    #region Lodging
-    [Serializable]
-    public class LodgingSettings
-    {
-        [Tooltip("The bedroom facility (fac_bedroom). The first rooms of it are starter lodgings, exempt from its LIMIT.")]
-        [SerializeField] private FacilityData starterFacility;
-
-        [Tooltip("How many starter bedrooms (exempt from the limit; the opening goal).")]
-        [SerializeField, Min(0)] private int starterCount = 3;
-
-        public FacilityData StarterFacility => starterFacility;
-        public int StarterCount => starterCount;
-    }
-    #endregion
-    
     #region Quest Recall
     [Serializable]
     public class QuestRecallSettings
@@ -2362,12 +2160,6 @@ namespace WanderersGuild
 
         // Lifted note's party column (QuestBoard.uss › .note-col--party, 119px): "Name · Lv 12".
         public static readonly TextBox NoteMember = new("Quest note member line", 119f, 1);
-
-        // Build catalog card text (BuildMode.uss › .build-card: 104 − 2 border − 4 padding − 14 icon = 84px).
-        public static readonly TextBox BuildCardLine = new("Build card line", 84f, 1);
-
-        // Room card title (BuildMode.uss › .room-card: 156 − 2 border − 8 padding − 13 close button = 133px).
-        public static readonly TextBox RoomCardTitle = new("Room card title", 133f, 1);
     }
     #endregion
     
@@ -2418,10 +2210,6 @@ namespace WanderersGuild
         [SerializeField, Range(0f, 1f)] private float chatterChance = 0.1f;
         [Tooltip("Chance a Happy / Unhappy adventurer's chatter is about their mood (never while asleep).")]
         [SerializeField, Range(0f, 1f)] private float moodChatterChance = 0.5f;
-        [Tooltip("Chance each adventurer who ate supper remarks on it.")]
-        [SerializeField, Range(0f, 1f)] private float wellFedChance = 0.35f;
-        [Tooltip("Supper remarks come within this many in-game minutes of serving.")]
-        [SerializeField, Min(0)] private int supperSpreadMinutes = 20;
         [Tooltip("In-game minutes a line waits for its speaker to come home (quest results, level-ups, injuries).")]
         [SerializeField, Min(1)] private int arrivalWaitMinutes = 120;
         [Tooltip("In-game minutes any other line may wait to be shown (busy speaker, too many bubbles) before it's dropped.")]
@@ -2451,8 +2239,6 @@ namespace WanderersGuild
         public SpeechLibrary Library => library;
         public float ChatterChance => chatterChance;
         public float MoodChatterChance => moodChatterChance;
-        public float WellFedChance => wellFedChance;
-        public int SupperSpreadMinutes => supperSpreadMinutes;
         public int ArrivalWaitMinutes => arrivalWaitMinutes;
         public int LineWaitMinutes => lineWaitMinutes;
         public int MaxQueued => maxQueued;
@@ -2518,18 +2304,13 @@ namespace WanderersGuild
     [Serializable]
     public class NavigationSettings
     {
-        [Tooltip("World units a NavObstacle's rectangle is grown by when deciding which cells it blocks (a cell is blocked when " +
-                 "its centre falls inside). 0 = only cells whose centre it covers; negative shrinks it.")]
-        [SerializeField, Range(-0.4f, 0.5f)] private float obstaclePadding = 0.1f;
-
-        [Tooltip("Extra path cost for stepping onto a cell near a wall, another room or furniture: element 0 = touching, element 1 " +
+        [Tooltip("Extra path cost for stepping onto a cell near a wall, another room or item: element 0 = touching, element 1 " +
                  "= one cell further, … Keeps avatars off the walls. Empty = no preference.")]
         [SerializeField] private float[] clearanceCosts = { 0.8f, 0.3f };
 
-        [Tooltip("Straighten paths: skip waypoints while the straight line stays clear of walls and furniture.")]
+        [Tooltip("Straighten paths: skip waypoints while the straight line stays clear of walls and items.")]
         [SerializeField] private bool smoothPaths = true;
-
-        public float ObstaclePadding => obstaclePadding;
+        
         public IReadOnlyList<float> ClearanceCosts => clearanceCosts ?? Array.Empty<float>();
         public bool SmoothPaths => smoothPaths;
     }
@@ -2610,62 +2391,6 @@ namespace WanderersGuild
         public float KeepBehind => keepBehind;
         public float SettleDistance => settleDistance;
         public float EaseSpeed => easeSpeed;
-    }
-    #endregion
-    
-    #region Tutorial
-    [Serializable]
-    public class TutorialSettings
-    {
-        [Tooltip("The start tutorial's own request (not from the sheet). Keep the asset OUTSIDE Data/Requests — Database › Load " +
-                 "deletes request assets that aren't in the sheet. Recommended Party Size must match the starting party (2).")]
-        [SerializeField] private RequestData startingRequest;
-
-        [Tooltip("The start tutorial's rooms in build order: the hall west of the Guild Hall, the halls north and south of it, then " +
-                 "a bedroom west of each hall. Debug › Tutorial › Log Placed Rooms prints these from a guild built by hand.")]
-        [SerializeField] private TutorialPlacement[] placements = Array.Empty<TutorialPlacement>();
-
-        [Tooltip("The guided tutorial's rooms take this share of their usual build time (0.25 = a quarter).")]
-        [SerializeField, Range(0f, 1f)] private float guidedBuildTimeScale = 0.25f;
-
-        [Tooltip("On: pressing Play in the Game scene without a save slot also starts with the tutorial prompt (testing). " +
-                 "Off: no slot = tutorial done.")]
-        [SerializeField] private bool tutorialWithoutSlot;
-        
-        [Header("Overlay (guided tutorial)")]
-        [Tooltip("Gap between the instruction box and what it points at (UI pixels).")]
-        [SerializeField, Min(0)] private int boxGap = 4;
-
-        [Tooltip("Nearest the instruction box comes to the screen edges (UI pixels).")]
-        [SerializeField, Min(0)] private int screenMargin = 4;
-
-        [Tooltip("Top of the instruction box when it points at nothing (UI pixels — just under the HUD bar).")]
-        [SerializeField, Min(0)] private int freeBoxTop = 36;
-
-        [Tooltip("The highlight frame sits this far outside what it highlights (UI pixels).")]
-        [SerializeField, Min(0)] private int highlightPadding = 2;
-
-        [Tooltip("One blink of the highlight frame, on + off (seconds, real time).")]
-        [SerializeField, Min(0.1f)] private float blinkSeconds = 0.8f;
-        
-        [Tooltip("Build spots are framed from the floor up to this height (units) — about a room's wall height.")]
-        [SerializeField, Min(0.1f)] private float footprintHeight = 2.5f;
-        
-        [Header("Room guides (after the start tutorial)")]
-        [Tooltip("In priority order — the first active one gets the goal line under the HUD bar.")]
-        [SerializeField] private RoomGuide[] roomGuides = Array.Empty<RoomGuide>();
-
-        public RequestData StartingRequest => startingRequest;
-        public IReadOnlyList<TutorialPlacement> Placements => placements ?? Array.Empty<TutorialPlacement>();
-        public float GuidedBuildTimeScale => guidedBuildTimeScale;
-        public bool TutorialWithoutSlot => tutorialWithoutSlot;
-        public int BoxGap => boxGap;
-        public int ScreenMargin => screenMargin;
-        public int FreeBoxTop => freeBoxTop;
-        public int HighlightPadding => highlightPadding;
-        public float BlinkSeconds => blinkSeconds;
-        public float FootprintHeight => footprintHeight;
-        public IReadOnlyList<RoomGuide> RoomGuides => roomGuides ?? Array.Empty<RoomGuide>();
     }
     #endregion
     

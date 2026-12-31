@@ -16,16 +16,6 @@ namespace WanderersGuild
         private bool _startingBatchDone;
 
         public IReadOnlyList<ActiveRequest> Requests => _board.Requests;
-        
-        // The start tutorial's request while it's on the board (null otherwise).
-        public ActiveRequest TutorialRequest
-        {
-            get
-            {
-                var template = GameConfig.Instance.Tutorial.StartingRequest;
-                return template == null ? null : _board.Requests.FirstOrDefault(request => request.Data == template);
-            }
-        }
 
         // Current in-game time (minutes); the save's start time if no TimeManager exists.
         public static long NowMinutes =>
@@ -36,7 +26,7 @@ namespace WanderersGuild
         {
             _settings = GameConfig.Instance.Requests;
 
-            if (_settings.Database != null)
+            if (_settings.Database)
                 _templates = _settings.Database.BuildLookup();
             if (_templates.Count == 0)
                 Debug.LogWarning("[RequestManager] The request database is empty or unassigned (run Database › Load) — no requests will appear.", this);
@@ -58,8 +48,7 @@ namespace WanderersGuild
             GameEventsRelay.OnTimeTick.RemoveListener(OnTimeTick);
         }
 
-        // NOTE: A new guild (or an older save without request state) gets one starting batch, once — or, while the start
-        // tutorial isn't done, the tutorial's own request instead (the real batch comes when the tutorial ends).
+        // NOTE: A new guild (or an older save without request state) gets one starting batch, once.
         private void Start()
         {
             if (SaveGameService.HasInstance)
@@ -69,10 +58,7 @@ namespace WanderersGuild
                 return;
 
             _startingBatchDone = true;
-            if (TutorialManager.HasInstance && !TutorialManager.Instance.IsDone)
-                PostTutorialRequest();
-            else
-                GenerateBatch(NowMinutes);
+            GenerateBatch(NowMinutes);
         }
 
         protected override void OnDestroy()
@@ -131,14 +117,12 @@ namespace WanderersGuild
             data.RequestsInitialized = _startingBatchDone;
         }
 
-        // NOTE: Expire first, then generate — a request ending at 05:00 frees its slot (and its template) for that dawn. No new
-        // requests while the start tutorial holds them back.
+        // NOTE: Expire first, then generate — a request ending at 05:00 frees its slot (and its template) for that dawn.
         private void OnHourStarted(GameDateTime now)
         {
             ExpireDue(now.TotalMinutes);
 
-            var blocked = TutorialManager.HasInstance && TutorialManager.Instance.BlocksNewRequests;
-            if (!blocked && now.Minute == 0 && now.Hour == GameConfig.Instance.Time.DawnHour)
+            if (now.Minute == 0 && now.Hour == GameConfig.Instance.Time.DawnHour)
                 GenerateBatch(now.TotalMinutes);
         }
 
@@ -165,25 +149,6 @@ namespace WanderersGuild
 
             if (added > 0)
                 GameEventsRelay.OnRequestsArrived.Invoke(added);
-        }
-        
-        // NOTE: The hand-made tutorial request (GameConfig › Tutorial › Starting Request). It never joins the generator's
-        // templates, so it can't come back at random. Missing → the normal batch, with a warning.
-        private void PostTutorialRequest()
-        {
-            var template = GameConfig.Instance.Tutorial.StartingRequest;
-            if (template == null)
-            {
-                Debug.LogWarning("[RequestManager] GameConfig › Tutorial › Starting Request is empty — posting the normal batch.", this);
-                GenerateBatch(NowMinutes);
-                return;
-            }
-
-            var now = NowMinutes;
-            var request = new ActiveRequest(_nextInstanceId++, template, now,
-                now + (long)template.DurationDays * GameCalendar.MinutesPerDay);
-            if (_board.TryAdd(request))
-                GameEventsRelay.OnRequestAdded.Invoke(request);
         }
 
         private void ExpireDue(long nowMinutes)

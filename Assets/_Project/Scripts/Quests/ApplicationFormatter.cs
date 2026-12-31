@@ -1,4 +1,4 @@
-// Display strings for the reception desk and applications: desk detail lines, row status, applicant line, approve hint, potions.
+// Display strings for the reception desk and applications: desk detail lines, row status, applicant line and approve hint.
 namespace WanderersGuild
 {
     public static class ApplicationFormatter
@@ -42,9 +42,5 @@ namespace WanderersGuild
             var (shortest, longest) = QuestTiming.Range(quest.Request, chance, settings);
             return $"Back in about {QuestFormatter.TripRange(shortest, longest)}";
         }
-
-        // "Bran won't take the lower share: the party goes without (it stays in stock)".
-        public static string PotionRefusal(Adventurer refuser) =>
-            $"{refuser.Name} won't take the lower share: the party goes without (it stays in stock)";
     }
 }

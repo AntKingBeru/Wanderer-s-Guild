@@ -134,9 +134,7 @@ namespace WanderersGuild
         private void OnJoined(Adventurer adventurer) =>
             Write(LogCategory.Arrival, LogTone.Good, $"{adventurer.Name} joined the guild");
 
-        // NOTE: Accepted is the "joined" line; the office closing sends everyone away at once — one summary line per frame.
-        private int _officeClosedFrame = -1;
-
+        // NOTE: Accepted is the "joined" line.
         private void OnApplicantLeft(Applicant applicant, ApplicantEndReason reason)
         {
             var applicantName = applicant.Adventurer.Name;
@@ -147,10 +145,6 @@ namespace WanderersGuild
                     break;
                 case ApplicantEndReason.Expired:
                     Write(LogCategory.Departure, LogTone.Bad, $"{applicantName} stopped waiting");
-                    break;
-                case ApplicantEndReason.OfficeClosed when _officeClosedFrame != Time.frameCount:
-                    _officeClosedFrame = Time.frameCount;
-                    Write(LogCategory.Departure, LogTone.Bad, "Applicants left: no office");
                     break;
             }
         }

@@ -164,7 +164,7 @@ namespace WanderersGuild.EditorTools.Build
             Expect(nav.IsWalkable(V(-30, -38)) && !walledNav.IsWalkable(V(-30, -38)), "an unreachable room's cells aren't walkable");
 
             var clearance = new NavClearanceMap();
-            clearance.Rebuild(nav, null, new List<NavObstacle>(), 0f, new[] { 0.8f, 0.3f });
+            clearance.Rebuild(nav, new[] { 0.8f, 0.3f });
             Expect(clearance.DistanceToEdge(V(-41, -42)) == 1 && clearance.DistanceToEdge(V(-10, -10)) == 0,
                 "cells beside a wall outside keep their distance; the open grounds don't");
 

@@ -1,5 +1,5 @@
 // Adventurer roster panel: list (sort + filter dropdowns) + details; Promote asks first, then starts the rank exam; Dismiss
-// (with an office) asks first, then lets the adventurer go.
+// asks first, then lets the adventurer go.
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -31,7 +31,6 @@ namespace WanderersGuild
         private readonly RosterSorter _sorter = new();
         private RosterToolbarView _toolbar;
         private VisualElement _dropdownLayer;
-        private RoomPickerView _roomPicker;
         private RosterSort _sort = RosterSort.Rank; // NOTE: Kept while the scene lives (the panel isn't rebuilt).
         private RosterFilter _filter = RosterFilter.None;
         private bool _warnedPool;
@@ -40,13 +39,12 @@ namespace WanderersGuild
         protected override IReadOnlyList<Button> ListButtons => _list.Buttons;
         protected override Focusable DefaultFocus => (Focusable)_list.ButtonFor(_selectedId) ?? _close;
 
-        // NOTE: An open Sort / Filter / Room list owns the keyboard; the roster waits until it closes.
-        private bool IsAnyListOpen => _toolbar.IsOpen || _roomPicker is { IsOpen: true };
+        // NOTE: An open Sort / Filter list owns the keyboard; the roster waits until it closes.
+        private bool IsAnyListOpen => _toolbar.IsOpen;
         private bool IsPanelActive => IsInteractable && !_confirm.IsOpen && !_chooser.IsOpen && !IsAnyListOpen;
         private bool IsConfirmActive => IsInteractable && _confirm.IsOpen;
         private bool IsSortListActive => IsInteractable && _toolbar.Sort.IsOpen && !_confirm.IsOpen;
         private bool IsFilterListActive => IsInteractable && _toolbar.Filter.IsOpen && !_confirm.IsOpen;
-        private bool IsRoomListActive => IsInteractable && _roomPicker.IsOpen && !_confirm.IsOpen;
 
         private static AdventurerSettings Settings => GameConfig.Instance.Adventurers;
 
@@ -71,7 +69,6 @@ namespace WanderersGuild
             _list = new RosterListView(scroll, listEmpty, RowPool, Select);
 
             _buttons.Clear();
-            _buttons.Add(_details.Move);
             _buttons.Add(_details.Promote);
             _buttons.Add(_details.Disband);
             _buttons.Add(_details.Dismiss);
@@ -83,7 +80,6 @@ namespace WanderersGuild
             _navigationOrder.Add(_toolbar.Sort);
             _navigationOrder.Add(_toolbar.Filter);
             _navigationOrder.AddRange(_list.Buttons);
-            _navigationOrder.Add(_details.Move);
             _navigationOrder.Add(_details.Promote);
             _navigationOrder.Add(_details.Disband);
             _navigationOrder.Add(_details.Dismiss);
@@ -99,10 +95,8 @@ namespace WanderersGuild
             _confirm.Initialize();
             _details.Disband.clicked += AskDisband;
             _details.Dismiss.clicked += AskDismiss;
-            _details.Move.clicked += OpenRoomPicker;
             _chooser.Cancel.clicked += CloseChooser;
             _toolbar.Initialize(_dropdownLayer, gameObject, _sort, _filter, OnSortChanged, OnFilterChanged);
-            _roomPicker = new RoomPickerView(_details.Move, _dropdownLayer, gameObject, MoveTo);
 
             AddPanelManipulator(new MenuNavigation(_navigationOrder, () => IsPanelActive, null));
             AddPanelManipulator(new MenuNavigation(_confirm.Buttons, () => IsConfirmActive, null, NavigationAxis.Horizontal));
@@ -110,7 +104,6 @@ namespace WanderersGuild
                 () => IsInteractable && _chooser.IsOpen && !_confirm.IsOpen, null));
             AddPanelManipulator(new MenuNavigation(_toolbar.Sort.Items, () => IsSortListActive, null));
             AddPanelManipulator(new MenuNavigation(_toolbar.Filter.Items, () => IsFilterListActive, null));
-            AddPanelManipulator(new MenuNavigation(_roomPicker.Items, () => IsRoomListActive, null));
 
             GameEventsRelay.OnAdventurerJoined.AddListener(OnAdventurerEvent);
             GameEventsRelay.OnAdventurerLeveledUp.AddListener(OnAdventurerEvent);
@@ -124,8 +117,6 @@ namespace WanderersGuild
             GameEventsRelay.OnPartyChanged.AddListener(OnPartyEvent);
             GameEventsRelay.OnPartyDisbanded.AddListener(OnPartyDisbanded);
             GameEventsRelay.OnBedChanged.AddListener(OnBedChanged);
-            GameEventsRelay.OnFacilityCompleted.AddListener(OnFacilityEvent);
-            GameEventsRelay.OnFacilityRemoved.AddListener(OnFacilityEvent);
             GameEventsRelay.OnMoodChanged.AddListener(OnMoodChanged);
         }
 
@@ -143,8 +134,6 @@ namespace WanderersGuild
             GameEventsRelay.OnPartyChanged.RemoveListener(OnPartyEvent);
             GameEventsRelay.OnPartyDisbanded.RemoveListener(OnPartyDisbanded);
             GameEventsRelay.OnBedChanged.RemoveListener(OnBedChanged);
-            GameEventsRelay.OnFacilityCompleted.RemoveListener(OnFacilityEvent);
-            GameEventsRelay.OnFacilityRemoved.RemoveListener(OnFacilityEvent);
             GameEventsRelay.OnMoodChanged.RemoveListener(OnMoodChanged);
             base.OnDestroy();
         }
@@ -157,7 +146,6 @@ namespace WanderersGuild
             _confirm.HideImmediate();
             _chooser.HideImmediate();
             _toolbar.CloseAll(refocus: false);
-            _roomPicker.Close(refocus: false);
             if (_selectOnNextOpen >= 0)
             {
                 _selectedId = _selectOnNextOpen;
@@ -173,8 +161,6 @@ namespace WanderersGuild
                 _confirm.Cancel();
             else if (_toolbar.IsOpen)
                 _toolbar.CloseAll(refocus: true);
-            else if (_roomPicker.IsOpen)
-                _roomPicker.Close(refocus: true);
             else if (_chooser.IsOpen)
                 CloseChooser();
             else
@@ -254,7 +240,7 @@ namespace WanderersGuild
             if (!check.CanPromote)
                 return;
 
-            var days = FacilityFormatter.Days(promotion.ExamDays(check.Target));
+            var days = TimeFormatter.Days(promotion.ExamDays(check.Target));
             var chance = Mathf.RoundToInt(promotion.ExamChance(adventurer) * 100f);
             var adventurerId = adventurer.Id;
             var confirmed = false;
@@ -302,7 +288,7 @@ namespace WanderersGuild
             }
 
             var selected = ResolveSelection();
-            var capacity = AdventurerManager.HasInstance ? AdventurerManager.Instance.Capacity : Settings.Capacity;
+            var capacity = AdventurerManager.HasInstance ? AdventurerManager.Instance.Capacity : 0;
             var emptyMessage = RosterFilterRules.EmptyMessage(_filter);
 
             _title.Text = $"Adventurers {total}/{capacity}";
@@ -310,7 +296,7 @@ namespace WanderersGuild
             
             // NOTE: Dismiss is always shown; enabled only for someone free (idle or injured).
             var recruitment = RecruitmentManager.HasInstance ? RecruitmentManager.Instance : null;
-            _details.SetDismiss(true, selected != null && recruitment && recruitment.CheckDismissal(selected).Allowed);
+            _details.SetDismiss(selected != null && recruitment && recruitment.CheckDismissal(selected).Allowed);
 
             if (selected == null)
             {
@@ -320,11 +306,10 @@ namespace WanderersGuild
 
             var check = PromotionManager.HasInstance ? PromotionManager.Instance.Check(selected) : PromotionCheck.HighestRank();
             var partyLine = PartyManager.HasInstance ? PartyManager.Instance.LineFor(selected) : string.Empty;
-            var roomLine = BedManager.HasInstance ? BedManager.Instance.LineFor(selected.Id) : string.Empty;
-            const bool canMove = false; // NOTE: No switching beds for now; the Room button and its list go in later.
+            var bedLine = BedManager.HasInstance ? BedManager.Instance.LineFor(selected.Id) : string.Empty;
             var advancement = AdvancementManager.HasInstance ? AdvancementManager.Instance.Check(selected) : AdvancementCheck.NotAtCap();
             _details.Show(selected, Settings.Experience, check, GameConfig.Instance.Promotion, RequestManager.NowMinutes,
-                partyLine, roomLine, canMove, advancement);
+                partyLine, bedLine, advancement);
             
             // NOTE: The live score and its reasons (the row's face uses the same live level).
             if (SatisfactionManager.HasInstance)
@@ -431,9 +416,6 @@ namespace WanderersGuild
                     Focus((Focusable)_list.ButtonFor(_selectedId) ?? _close);
                 });
         }
-
-        // NOTE: The office being finished or demolished shows or hides Dismiss.
-        private void OnFacilityEvent(PlacedFacility _) => RefreshIfOpen();
         
         private void OnMoodChanged(Adventurer _, SatisfactionLevel __) => RefreshIfOpen();
         
@@ -442,20 +424,6 @@ namespace WanderersGuild
         
         // NOTE: Someone got a bed (or lost theirs) — the bed line changes.
         private void OnBedChanged(Adventurer _, int __) => RefreshIfOpen();
-        
-        // NOTE: Opens the room list above the Room button; the move happens on a pick (re-checked inside LodgingManager).
-        private void OpenRoomPicker()
-        {
-            if (IsPanelActive)
-                _roomPicker.Open(_selectedId);
-        }
-
-        private void MoveTo(int adventurerId, int roomId)
-        {
-            if (LodgingManager.HasInstance)
-                LodgingManager.Instance.TryMove(adventurerId, roomId);
-            Refresh();
-        }
 
         private void RefreshIfOpen()
         {

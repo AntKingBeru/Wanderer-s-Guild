@@ -9,8 +9,9 @@ namespace WanderersGuild
     public class GameSaveData
     {
         // NOTE: v18 = the build system (room parts, items) — older saves aren't supported.
-        public const int CurrentVersion = 18;
-        public const int MinimumCompatibleVersion = 18;
+        // v19 - removed old facility system-related variables and methods
+        public const int CurrentVersion = 19;
+        public const int MinimumCompatibleVersion = 19;
 
         // NOTE: Generous upper bound (~114 years) — anything above means a corrupted file.
         private const double MaxPlayTimeSeconds = 3.6e9;
@@ -30,7 +31,6 @@ namespace WanderersGuild
 
         [SerializeField] private List<SavedAdventurer> adventurers = new();
         [SerializeField] private int nextAdventurerId = 1;
-        [SerializeField] private bool adventurersInitialized;
 
         [SerializeField] private List<SavedQuest> quests = new();
         [SerializeField] private int nextQuestId = 1;
@@ -43,27 +43,15 @@ namespace WanderersGuild
         [SerializeField] private List<SavedItem> items = new();
         [SerializeField] private int nextItemId = 1;
 
-        [SerializeField] private List<SavedFacility> facilities = new();
-        [SerializeField] private int nextFacilityId = 1;
-        [SerializeField] private bool facilitiesInitialized;
-
         [SerializeField] private List<SavedApplicant> applicants = new();
-        [SerializeField] private List<SavedStockItem> armoryStock = new();
         
         [SerializeField] private List<SavedParty> parties = new();
         [SerializeField] private List<SavedLineup> partyLineups = new();
         [SerializeField] private int nextPartyId = 1;
         
-        [SerializeField] private List<SavedLodging> lodgings = new();
         [SerializeField] private List<SavedBed> beds = new();
-        [SerializeField] private int[] starterRoomIds = Array.Empty<int>();
-        
-        [SerializeField] private List<SavedPotionStock> potionStock = new();
         
         [SerializeField] private string[] unlockedClassIds = Array.Empty<string>();
-        
-        [SerializeField] private bool startTutorialDone;
-        [SerializeField] private string[] completedGuides = Array.Empty<string>();
         
         [SerializeField] private List<SavedMood> moods = new();
         [SerializeField] private List<LogEntry> logEntries = new();
@@ -147,13 +135,6 @@ namespace WanderersGuild
             set => nextAdventurerId = Math.Max(1, value);
         }
 
-        // True once the new guild's starting adventurers have joined. Written by AdventurerManager.
-        public bool AdventurersInitialized
-        {
-            get => adventurersInitialized;
-            set => adventurersInitialized = value;
-        }
-
         // Posted quests (waiting, ready or in progress). Written by QuestManager.
         public IReadOnlyList<SavedQuest> Quests => quests ?? (IReadOnlyList<SavedQuest>)Array.Empty<SavedQuest>();
 
@@ -211,37 +192,11 @@ namespace WanderersGuild
             set => nextItemId = Math.Max(1, value);
         }
 
-        // The guild's rooms. Written by FacilityManager.
-        public IReadOnlyList<SavedFacility> Facilities => facilities ?? (IReadOnlyList<SavedFacility>)Array.Empty<SavedFacility>();
-
-        public void SetFacilities(IEnumerable<SavedFacility> saveItems) =>
-            facilities = saveItems != null ? new List<SavedFacility>(saveItems) : new List<SavedFacility>();
-
-        // Next room id (keeps ids unique across saves). Written by FacilityManager.
-        public int NextFacilityId
-        {
-            get => nextFacilityId;
-            set => nextFacilityId = Math.Max(1, value);
-        }
-
-        // True when the Guild Hall exists (informational — FacilityManager checks for the hall itself on load).
-        public bool FacilitiesInitialized
-        {
-            get => facilitiesInitialized;
-            set => facilitiesInitialized = value;
-        }
-
-        // Applicants waiting at the Guild Master's Office. Written by RecruitmentManager.
+        // Applicants waiting to be accepted. Written by RecruitmentManager.
         public IReadOnlyList<SavedApplicant> Applicants => applicants ?? (IReadOnlyList<SavedApplicant>)Array.Empty<SavedApplicant>();
 
         public void SetApplicants(IEnumerable<SavedApplicant> saveItems) =>
             applicants = saveItems != null ? new List<SavedApplicant>(saveItems) : new List<SavedApplicant>();
-        
-        // Units in the armory per item. Written by ArmoryManager.
-        public IReadOnlyList<SavedStockItem> ArmoryStock => armoryStock ?? (IReadOnlyList<SavedStockItem>)Array.Empty<SavedStockItem>();
-        
-        public void SetArmoryStock(IEnumerable<SavedStockItem> saveItems) =>
-            armoryStock = saveItems != null ? new List<SavedStockItem>(saveItems) : new List<SavedStockItem>();
         
         // Permanent parties and the groups bonding toward one. Written by PartyManager.
         public IReadOnlyList<SavedParty> Parties => parties ?? (IReadOnlyList<SavedParty>)Array.Empty<SavedParty>();
@@ -259,47 +214,17 @@ namespace WanderersGuild
             set => nextPartyId = Math.Max(1, value);
         }
         
-        // Who sleeps where, and which rooms are starter bedrooms. Written by LodgingManager (empty before v10 —
-        // everyone is re-housed on load).
-        public IReadOnlyList<SavedLodging> Lodgings => lodgings ?? (IReadOnlyList<SavedLodging>)Array.Empty<SavedLodging>();
         // Who sleeps in which bed (bed = a lodging station's item id). Written by BedManager.
         public IReadOnlyList<SavedBed> Beds => beds ?? (IReadOnlyList<SavedBed>)Array.Empty<SavedBed>();
-        public IReadOnlyList<int> StarterRoomIds => starterRoomIds ?? Array.Empty<int>();
-        
-        public void SetLodging(IEnumerable<SavedLodging> saveItems, IEnumerable<int> starterRooms)
-        {
-            lodgings = saveItems != null ? new List<SavedLodging>(saveItems) : new List<SavedLodging>();
-            starterRoomIds = starterRooms != null ? new List<int>(starterRooms).ToArray() : Array.Empty<int>();
-        }
         
         public void SetBeds(IEnumerable<SavedBed> saveItems) =>
             beds = saveItems != null ? new List<SavedBed>(saveItems) : new List<SavedBed>();
-        
-        // Potions in the alchemist's stock. Written by AlchemyManager.
-        public IReadOnlyList<SavedPotionStock> PotionStock => potionStock ?? (IReadOnlyList<SavedPotionStock>)Array.Empty<SavedPotionStock>();
-
-        public void SetPotionStock(IEnumerable<SavedPotionStock> saveItems) =>
-            potionStock = saveItems != null ? new List<SavedPotionStock>(saveItems) : new List<SavedPotionStock>();
         
         // Advanced classes someone has advanced into (they may now arrive). Written by AdvancementManager.
         public IReadOnlyList<string> UnlockedClassIds => unlockedClassIds ?? Array.Empty<string>();
         
         public void SetUnlockedClasses(IEnumerable<string> ids) =>
             unlockedClassIds = ids != null ? new List<string>(ids).ToArray() : Array.Empty<string>();
-        
-        // True once the start tutorial is finished or skipped. Written by TutorialManager.
-        // NOTE: Saves from before v13 never had a tutorial — they always count as done.
-        public bool StartTutorialDone
-        {
-            get => startTutorialDone || version < 13;
-            set => startTutorialDone = value;
-        }
-
-        // Ids of the room guides already shown (28c). Written by TutorialManager.
-        public IReadOnlyList<string> CompletedGuides => completedGuides ?? Array.Empty<string>();
-
-        public void SetCompletedGuides(IEnumerable<string> ids) =>
-            completedGuides = ids != null ? new List<string>(ids).ToArray() : Array.Empty<string>();
         
         // Each member's satisfaction memories and dawn counters. Written by SatisfactionManager (empty before v14 — everyone
         // starts fresh on load).

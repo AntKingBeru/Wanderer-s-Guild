@@ -1,7 +1,7 @@
-// Per-cell extras on top of the nav grid: cells blocked by furniture, and how near each free cell is to a wall, another room
-// or furniture (paths pay extra there, so avatars keep to the middle of rooms).
-using System.Linq;
+// Per-cell extras on top of the nav grid: blocked cells (item footprints), and how near each free cell is to a wall, another
+// room or a blocked cell (paths pay extra there, so avatars keep to the middle of rooms).
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace WanderersGuild
@@ -23,17 +23,16 @@ namespace WanderersGuild
 
         public bool IsBlocked(Vector2Int cell) => _blocked.Contains(cell);
 
-        // 1 = touching a wall / another room / furniture, 2 = one cell further, … ; 0 = beyond the costed rings (or blocked).
+        // 1 = touching a wall / another room / a blocked cell, 2 = one cell further, … ; 0 = beyond the costed rings (or blocked).
         public int DistanceToEdge(Vector2Int cell) => _distance.GetValueOrDefault(cell, 0);
 
         // Extra path cost for stepping onto this cell (0 in the open).
         public float ExtraCost(Vector2Int cell) =>
             _distance.TryGetValue(cell, out var distance) && distance <= _costs.Length ? _costs[distance - 1] : 0f;
 
-        // NOTE: Costs are clamped to ≥ 0 — a negative cost would make A*'s heuristic overestimate. grid null = no furniture.
-        // extraBlocked: cells blocked outright (the build system's items).
-        public void Rebuild(INavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding,
-                            IReadOnlyList<float> costs, IEnumerable<Vector2Int> extraBlocked = null)
+        // NOTE: Costs are clamped to ≥ 0 — a negative cost would make A*'s heuristic overestimate. blocked: cells nobody
+        // may walk on (only walkable ones count).
+        public void Rebuild(INavGrid nav, IReadOnlyList<float> costs, IEnumerable<Vector2Int> blocked = null)
         {
             _blocked.Clear();
             _distance.Clear();
@@ -43,41 +42,16 @@ namespace WanderersGuild
             for (var i = 0; i < _costs.Length; i++)
                 _costs[i] = Mathf.Max(0f, costs[i]);
 
-            if (grid)
-                MarkBlocked(nav, grid, obstacles, padding);
-            if (extraBlocked != null)
-                foreach (var cell in extraBlocked)
+            if (blocked != null)
+            {
+                foreach (var cell in blocked)
+                {
                     if (nav.IsWalkable(cell))
                         _blocked.Add(cell);
+                }
+            }
             if (_costs.Length > 0)
                 MarkRings(nav);
-        }
-
-        // NOTE: Only walkable cells can be blocked; each obstacle tests the cells under its bounds by their centers.
-        private void MarkBlocked(INavGrid nav, Grid grid, IReadOnlyList<NavObstacle> obstacles, float padding)
-        {
-            foreach (var obstacle in obstacles)
-            {
-                if (!obstacle || !obstacle.isActiveAndEnabled)
-                    continue;
-
-                var rect = obstacle.FloorRect(padding);
-                var min = grid.WorldToCell(new Vector3(rect.xMin, 0f, rect.yMin));
-                var max = grid.WorldToCell(new Vector3(rect.xMax, 0f, rect.yMax));
-                var y = obstacle.transform.position.y;
-
-                for (var x = min.x; x <= max.x; x++)
-                    for (var z = min.y; z <= max.y; z++)
-                    {
-                        var cell = new Vector2Int(x, z);
-                        if (!nav.IsWalkable(cell) || _blocked.Contains(cell))
-                            continue;
-
-                        var corner = grid.CellToWorld(new Vector3Int(x, z, 0));
-                        if (obstacle.Covers(new Vector3(corner.x + 0.5f, y, corner.z + 0.5f), padding))
-                            _blocked.Add(cell);
-                    }
-            }
         }
 
         // NOTE: Multi-source BFS: free cells touching an edge are ring 1, spreading inward (same room, free cells) up to the

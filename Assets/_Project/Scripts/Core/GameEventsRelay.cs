@@ -154,7 +154,7 @@ namespace WanderersGuild
         // A request was posted to the board (dawn batch or starting batch). Arg: the request.
         public static readonly UnityEvent<ActiveRequest> OnRequestAdded = new();
         
-        // A batch of new requests reached the board (dawn, the starting batch, the batch after the tutorial). Arg: how many.
+        // A batch of new requests reached the board (dawn, or the starting batch). Arg: how many.
         public static readonly UnityEvent<int> OnRequestsArrived = new();
 
         // A request left the board. Args: the request, and why (accepted, dismissed, expired).
@@ -185,10 +185,10 @@ namespace WanderersGuild
         #endregion
         
         #region Adventurers
-        // New adventurers came to the guild (the dawn roll). Args: how many, and whether they wait at the office as applicants.
-        public static readonly UnityEvent<int, bool> OnAdventurersArrived = new();
+        // New applicants came to the guild (every arrival waits to be accepted). Arg: how many.
+        public static readonly UnityEvent<int> OnAdventurersArrived = new();
         
-        // An adventurer joined the guild (arrival or starting adventurer). Arg: the adventurer.
+        // An adventurer joined the guild (an applicant was accepted). Arg: the adventurer.
         public static readonly UnityEvent<Adventurer> OnAdventurerJoined = new();
 
         // An adventurer reached a new level (once per level gained). Arg: the adventurer (Level is the new level).
@@ -250,54 +250,9 @@ namespace WanderersGuild
 
         // An item was removed. Arg: the item that went.
         public static readonly UnityEvent<PlacedItem> OnItemRemoved = new();
-        #endregion
-
-        #region Facilities
-        // A room was placed (construction started; the Guild Hall arrives already complete). Arg: the room.
-        public static readonly UnityEvent<PlacedFacility> OnFacilityPlaced = new();
-
-        // A construction or upgrade finished — the room now works at its new level. Arg: the room.
-        public static readonly UnityEvent<PlacedFacility> OnFacilityCompleted = new();
-
-        // An upgrade started. Arg: the room.
-        public static readonly UnityEvent<PlacedFacility> OnFacilityUpgradeStarted = new();
-
-        // A room was demolished. Arg: the room (no longer in the guild).
-        public static readonly UnityEvent<PlacedFacility> OnFacilityRemoved = new();
         
         // Build mode opened (true) or closed (false).
         public static readonly UnityEvent<bool> OnBuildModeChanged = new();
-        
-        // An adventurer bought an item at the armory. Args: the adventurer, the item.
-        public static readonly UnityEvent<Adventurer, EquipmentData> OnEquipmentBought = new();
-
-        // A morning's armory shopping finished. Args: items sold, the guild's net gold from it.
-        public static readonly UnityEvent<int, long> OnArmorySalesCompleted = new();
-        
-        // The dawn restock ran. Args: units bought, gold spent, units that were missing before it.
-        public static readonly UnityEvent<int, long, int> OnArmoryRestocked = new();
-
-        // The armory's stock changed (a sale, a restocking, the armory removed).
-        public static readonly UnityEvent OnArmoryStockChanged = new();
-        
-        // Supper was served. Args: adventurers who ate, adventurers who couldn't pay, gold the guild took.
-        public static readonly UnityEvent<int, int, long> OnSupperServed = new();
-        
-        // A party refused its potion at approval (the share would fall below a member's expectation) and left
-        // without it (it stays in stock). Args: the quest, the first member who refused.
-        public static readonly UnityEvent<Quest, Adventurer> OnPotionsRefused = new();
-
-        // Morning brew time with free stock slots — the brewing screen answers it (23b). Arg: free slots.
-        public static readonly UnityEvent<int> OnBrewPromptRequested = new();
-
-        // Potions were brewed. Args: how many, gold spent.
-        public static readonly UnityEvent<int, long> OnPotionsBrewed = new();
-
-        // The potion stock changed (brewed, used, cleared).
-        public static readonly UnityEvent OnPotionStockChanged = new();
-        
-        // Supper for one adventurer at the guild (only with a tavern). Args: them, whether they ate (false = couldn't pay).
-        public static readonly UnityEvent<Adventurer, bool> OnSupperOutcome = new();
         #endregion
         
         #region Avatars
@@ -338,18 +293,6 @@ namespace WanderersGuild
         #endregion
         
         #region Lodging
-        // An adventurer's lodging changed. Args: adventurer, room id (0 = outside), whether they moved in from outside.
-        public static readonly UnityEvent<Adventurer, int, bool> OnLodgingChanged = new();
-
-        // Finished starter bedrooms changed. Args: finished, total wanted.
-        public static readonly UnityEvent<int, int> OnStarterLodgingsChanged = new();
-        
-        // A bedroom was clicked in the world: show its room card. Arg: the room id.
-        public static readonly UnityEvent<int> OnRoomCardRequested = new();
-        
-        // A new member joined with no room (after the tutorial, rooms are the player's choice). Arg: the adventurer.
-        public static readonly UnityEvent<Adventurer> OnAdventurerNeedsRoom = new();
-        
         // A member got a bed (bedId = its item id; 0 = they lost theirs and none was free). Raised by BedManager.
         public static readonly UnityEvent<Adventurer, int> OnBedChanged = new(); 
         #endregion
@@ -368,20 +311,6 @@ namespace WanderersGuild
         
         // An adventurer started a class trial. Args: adventurer, the class they're trying for.
         public static readonly UnityEvent<Adventurer, ClassData> OnClassTrialStarted = new();
-        #endregion
-        
-        #region Tutorial
-        // The player chose to play the guided start tutorial.
-        public static readonly UnityEvent OnTutorialStarted = new();
-
-        // The start tutorial is over. Arg: true if it was skipped (the start state was built instead).
-        public static readonly UnityEvent<bool> OnTutorialCompleted = new();
-        
-        // The room guides' goal line changed. Arg: the line, or null when no guide is active.
-        public static readonly UnityEvent<string> OnRoomGuideGoalChanged = new();
-
-        // A room guide has something to say (its room can be built, or was built). Args: title, message.
-        public static readonly UnityEvent<string, string> OnRoomGuideMessage = new();
         #endregion
         
         #region Satisfaction

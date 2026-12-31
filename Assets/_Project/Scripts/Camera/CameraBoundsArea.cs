@@ -1,11 +1,11 @@
-// The box on the floor the guild camera's focus point must stay inside; resized by the facilities as rooms are built.
+// The box on the floor the guild camera's focus point must stay inside; fitted to the building as it changes.
 using UnityEngine;
 
 namespace WanderersGuild
 {
     public class CameraBoundsArea : MonoBehaviour
     {
-        [Tooltip("Width (x) and depth (z) of the area, centred on this object. Height is ignored. Set by FacilityManager at runtime.")]
+        [Tooltip("Width (x) and depth (z) of the area, centred on this object. Height is ignored. Fitted by the build presenter at runtime.")]
         [SerializeField] private Vector2 size = new(20f, 28f);
         
         // Width (x) and depth (z) of the area.

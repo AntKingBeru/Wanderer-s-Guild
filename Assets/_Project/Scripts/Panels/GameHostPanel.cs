@@ -30,13 +30,13 @@ namespace WanderersGuild
         public bool HasPanel(MenuPanelId id) => Find(id);
         
         // True while this panel is the open one (its opening and closing included — check IsBusy for "settled").
-        public bool IsActive(MenuPanelId id) => _active != null && _active.Id == id;
+        public bool IsActive(MenuPanelId id) => _active && _active.Id == id;
         
         // A registered panel's panel-root (to find its elements — the tutorial's highlights). Null if none is registered.
         public VisualElement RootOf(MenuPanelId id)
         {
             var panel = Find(id);
-            return panel != null ? panel.ScreenRoot : null;
+            return panel ? panel.ScreenRoot : null;
         }
 
         // Opens a panel; if one is open it closes first and is reopened when the new one closes.
@@ -46,7 +46,7 @@ namespace WanderersGuild
                 return;
 
             var panel = Find(id);
-            if (panel == null)
+            if (!panel)
             {
                 Debug.LogWarning($"[GamePanelHost] No bound panel registered for {id}.", this);
                 return;
@@ -56,12 +56,10 @@ namespace WanderersGuild
                 RunOpen(panel);
         }
 
-        // NOTE: The tutorial may lock a panel open until its explanation is done — every close goes through here.
+        // NOTE: Every close goes through here.
         public void Close(MenuPanelId id)
         {
-            if (_isBusy || _active == null || _active.Id != id)
-                return;
-            if (TutorialManager.HasInstance && !TutorialManager.Instance.CanClose(id))
+            if (_isBusy || !_active || _active.Id != id)
                 return;
             RunClose();
         }
@@ -75,7 +73,7 @@ namespace WanderersGuild
 
             try
             {
-                if (_active != null)
+                if (_active)
                 {
                     await _active.CloseAsync(token);
                     _returnTo.Push(_active);
@@ -108,7 +106,7 @@ namespace WanderersGuild
                 _active = _returnTo.Count > 0 ? _returnTo.Pop() : null;
                 GameEventsRelay.OnMenuPanelClosed.Invoke(closing.Id);
 
-                if (_active != null)
+                if (_active)
                 {
                     await _active.OpenAsync(token);
                     GameEventsRelay.OnMenuPanelOpened.Invoke(_active.Id);
@@ -126,7 +124,7 @@ namespace WanderersGuild
 
         private MenuPanel Find(MenuPanelId id)
         {
-            return panels.FirstOrDefault(panel => panel != null && panel.IsBound && panel.Id == id);
+            return panels.FirstOrDefault(panel => panel && panel.IsBound && panel.Id == id);
         }
     }
 }

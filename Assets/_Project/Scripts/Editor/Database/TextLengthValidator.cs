@@ -26,7 +26,6 @@ namespace Editor
         private static readonly ITextLengthCheck[] Checks =
         {
             new RequestTextCheck(),
-            new FacilityTextCheck(),
             new NameTextCheck(),
             new AdventurerDataTextCheck()
         };
@@ -34,7 +33,7 @@ namespace Editor
         [MenuItem(MenuPath)]
         private static void ValidateFromMenu() => Validate();
 
-        // Runs every check; true if everything fits. Also runs at the end of every Database import.
+        // Runs every check; true if everything fits.
         public static bool Validate()
         {
             var problems = 0;

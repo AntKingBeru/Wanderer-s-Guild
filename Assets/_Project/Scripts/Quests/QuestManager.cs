@@ -1,4 +1,4 @@
-// Game-scene owner of posted quests: board slots, posting, sign-ups, approval (with potions)/declines, departure (outcome and
+// Game-scene owner of posted quests: board slots, posting, sign-ups, approval/declines, departure (outcome and
 // trip rolled), expiry, cancel, resolution (a failure reopens the quest until its deadline), save.
 using System.Linq;
 using System.Collections.Generic;
@@ -116,83 +116,14 @@ namespace WanderersGuild
             return true;
         }
 
-        // Sends a ready (full) party off — the duration starts now. With a potion (of the quest's category, in
-        // stock): if a member would refuse the lower share, the party leaves without it (it stays in stock;
-        // OnPotionsRefused); otherwise one unit is taken and applied. False (nothing happens) unless Ready and the potion
-        // is valid and in stock.
-        // NOTE: Refusal is checked before taking the potion; the potion is taken before it's applied and the party departs.
-        public bool Approve(int questId, PotionKey potion)
+        // Sends a ready (full) party off — the duration starts now. False (nothing happens) unless Ready.
+        public bool Approve(int questId)
         {
             var quest = Find(questId);
             if (quest is not { State: QuestState.Ready })
                 return false;
 
-            if (!potion.IsNone)
-            {
-                if (potion.Category != quest.Request.Category || !Alchemy.TryGetTier(potion.Tier, out var tier))
-                    return false;
-                if (!AlchemyManager.HasInstance || AlchemyManager.Instance.Stock.Count(potion) <= 0)
-                    return false;
-
-                var refuser = Alchemy.FindRefuser(quest, MembersOf(quest), tier, _settings);
-                if (refuser != null)
-                {
-                    GameEventsRelay.OnPotionsRefused.Invoke(quest, refuser);
-                }
-                else
-                {
-                    if (!AlchemyManager.Instance.TryTake(potion))
-                        return false;
-                    quest.SetPotions(potion.Tier, tier.ShareCutPercent, tier.ChanceBonus);
-                }
-            }
-
             Depart(quest, Now);
-            return true;
-        }
-
-        // Approve without a potion.
-        public bool Approve(int questId) => Approve(questId, PotionKey.None);
-        
-                // Signs these adventurers up at once (scripted — the tutorial's starting party), skipping appeal and cooldowns; a full
-        // quest becomes Ready. Anyone not idle, or already in, is skipped. Returns how many joined.
-        public int ForceSignUp(int questId, IEnumerable<Adventurer> adventurers)
-        {
-            var quest = Find(questId);
-            if (quest is not { State: QuestState.Waiting } || adventurers == null)
-                return 0;
-
-            var added = 0;
-            foreach (var adventurer in new List<Adventurer>(adventurers)) // NOTE: Copied — status changes raise events.
-            {
-                if (adventurer is not { Status: AdventurerStatus.Idle } || !quest.TryAddMember(adventurer.Id))
-                    continue;
-
-                SetStatus(adventurer, AdventurerStatus.SignedUp);
-                added++;
-            }
-
-            if (added > 0)
-                GameEventsRelay.OnQuestUpdated.Invoke(quest);
-            if (quest.MarkReadyIfFull())
-            {
-                GameEventsRelay.OnQuestUpdated.Invoke(quest);
-                GameEventsRelay.OnQuestPartyReady.Invoke(quest);
-            }
-            return added;
-        }
-
-        // Resolves an in-progress quest now with a set outcome (scripted — the tutorial). It's marked safe first, so no
-        // injuries or deaths are rolled. False unless the quest is in progress.
-        public bool ResolveScripted(int questId, bool success)
-        {
-            var quest = Find(questId);
-            if (quest is not { State: QuestState.InProgress })
-                return false;
-
-            ScriptedQuests.MarkSafe(quest.Id);
-            ScriptedQuests.Release(quest.Id);
-            Resolve(quest, success);
             return true;
         }
 
@@ -318,14 +249,13 @@ namespace WanderersGuild
         private void OnHourStarted(GameDateTime now) => RunSignUps(now.TotalMinutes);
 
         // NOTE: Due quests are collected first, then handled — never modifies the list while iterating it.
-        // Anything not yet departed (waiting or ready) expires at the request's expiry. Held quests (scripted) are skipped.
+        // Anything not yet departed (waiting or ready) expires at the request's expiry.
         private void OnTimeTick(GameDateTime now)
         {
             ReturningAdventurers.ReleaseDue(now.TotalMinutes);
 
             List<Quest> due = null;
             foreach (var quest in from quest in _quests
-                     where !ScriptedQuests.IsHeld(quest.Id)
                      let expired = quest.IsBeforeDeparture && now.TotalMinutes >= quest.ExpiresAtMinutes
                      let returned = quest.State == QuestState.InProgress && now.TotalMinutes >= quest.ReturnsAtMinutes
                      where expired || returned select quest)
@@ -435,7 +365,6 @@ namespace WanderersGuild
                 SetStatus(member, AdventurerStatus.Idle);
 
             quest.Reopen(now + GameConfig.Instance.Applications.ReapplyCooldownMinutes);
-            ScriptedQuests.Forget(quest.Id);
 
             GameEventsRelay.OnQuestAttemptFailed.Invoke(quest, formerIds);
             GameEventsRelay.OnQuestUpdated.Invoke(quest);
@@ -479,7 +408,6 @@ namespace WanderersGuild
             _quests.Remove(quest);
             GameEventsRelay.OnQuestEnded.Invoke(quest, reason);
             GameEventsRelay.OnQuestBoardChanged.Invoke();
-            ScriptedQuests.Forget(quest.Id);
         }
 
         private static void SetStatus(Adventurer adventurer, AdventurerStatus status)

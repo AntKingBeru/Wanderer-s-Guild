@@ -60,9 +60,8 @@ namespace WanderersGuild
             UpdateLabel();
         }
 
-        // NOTE: Nothing under UI (any pickable element — the HUD bar, the cards) or outside the view (letterbox). While the
-        // tutorial gates the world, only its target answers — tested on its own colliders, so an adventurer standing in front
-        // can't take the click. (Station and furniture screens come with the UI overhaul.)
+        // NOTE: Nothing under UI (any pickable element — the HUD bar, the cards) or outside the view (letterbox). (Station and
+        // furniture screens come with the UI overhaul.)
         private IWorldInteractable FindUnderPointer()
         {
             if (_point == null || !view || !worldCamera)
@@ -75,12 +74,6 @@ namespace WanderersGuild
             var size = view.RenderSize;
             var ray = worldCamera.ViewportPointToRay(new Vector3(pixel.x / size.x, 1f - pixel.y / size.y, 0f));
             var settings = GameConfig.Instance.Interaction;
-
-            if (TutorialGate.IsActive)
-            {
-                var allowed = TutorialGate.WorldTarget;
-                return allowed && allowed.IsHitBy(ray, settings.MaxRayDistance) ? allowed : null;
-            }
 
             if (Physics.Raycast(ray, out var hit, settings.MaxRayDistance, settings.InteractableMask, QueryTriggerInteraction.Collide))
             {

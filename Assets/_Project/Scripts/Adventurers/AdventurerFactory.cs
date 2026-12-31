@@ -1,8 +1,7 @@
-// Creates new adventurers — random arrivals (base classes + unlocked upgraded classes) and the fixed starting party — with
-// name, level, class growth, wealth and their class's starter gear.
+// Creates new adventurers — random arrivals (base classes + unlocked upgraded classes) — with name, level, class growth,
+// wealth and their class's starter gear.
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace WanderersGuild
@@ -62,24 +61,6 @@ namespace WanderersGuild
             }
 
             adventurer = Build(id, _names.Next(species, takenNames), species, chosen, level, nowMinutes, rank, growth);
-            return true;
-        }
-
-        // One of the new guild's starting adventurers (rank F, every level in the given class). False if the spec has no species
-        // or class.
-        public bool TryCreateStarting(int id, StartingAdventurerSpec spec, long nowMinutes, ICollection<string> takenNames,
-                                      out Adventurer adventurer)
-        {
-            adventurer = null;
-            if (!spec.IsValid)
-                return false;
-
-            var name = !string.IsNullOrWhiteSpace(spec.Name) && !takenNames.Contains(spec.Name.Trim())
-                ? spec.Name.Trim()
-                : _names.Next(spec.Species, takenNames);
-            var level = Mathf.Clamp(spec.Level, 1, _settings.LevelCap(GuildRank.F));
-
-            adventurer = Build(id, name, spec.Species, spec.Class, level, nowMinutes, GuildRank.F, spec.Class.Growth * level);
             return true;
         }
 

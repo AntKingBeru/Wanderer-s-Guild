@@ -1,4 +1,4 @@
-// Turns game events into speech requests: quest departures and results, coming back, level-ups, injuries, supper remarks, being fed up, and hourly chatter.
+// Turns game events into speech requests: quest departures and results, coming back, level-ups, injuries, being fed up, and hourly chatter.
 using System;
 using System.Collections.Generic;
 using Random = UnityEngine.Random;
@@ -27,7 +27,6 @@ namespace WanderersGuild
             GameEventsRelay.OnClassTrialFailed.AddListener(OnClassTrialFailed);
             GameEventsRelay.OnAdventurerLeveledUp.AddListener(OnLeveledUp);
             GameEventsRelay.OnAdventurerInjured.AddListener(OnInjured);
-            GameEventsRelay.OnSupperServed.AddListener(OnSupperServed);
             GameEventsRelay.OnHourStarted.AddListener(OnHourStarted);
             GameEventsRelay.OnAdventurerLeavingSoon.AddListener(OnLeavingSoon);
         }
@@ -43,7 +42,6 @@ namespace WanderersGuild
             GameEventsRelay.OnClassTrialFailed.RemoveListener(OnClassTrialFailed);
             GameEventsRelay.OnAdventurerLeveledUp.RemoveListener(OnLeveledUp);
             GameEventsRelay.OnAdventurerInjured.RemoveListener(OnInjured);
-            GameEventsRelay.OnSupperServed.RemoveListener(OnSupperServed);
             GameEventsRelay.OnHourStarted.RemoveListener(OnHourStarted);
             GameEventsRelay.OnAdventurerLeavingSoon.RemoveListener(OnLeavingSoon);
             _departedQuests.Clear();
@@ -94,24 +92,6 @@ namespace WanderersGuild
         private void OnLeveledUp(Adventurer adventurer) => SayTo(adventurer, SpeechTopic.LeveledUp);
         private void OnInjured(Adventurer adventurer, InjurySeverity _, int __) => SayTo(adventurer, SpeechTopic.Injured);
         private void OnLeavingSoon(Adventurer adventurer) => SayTo(adventurer, SpeechTopic.FedUp);
-
-        // NOTE: Only some of those who ate speak, spread over the next minutes so they don't all talk at once.
-        private void OnSupperServed(int served, int _, long __)
-        {
-            if (served <= 0 || !AvatarManager.HasInstance || !AdventurerManager.HasInstance)
-                return;
-
-            var settings = Settings;
-            foreach (var avatar in AvatarManager.Instance.Avatars.Values)
-            {
-                if (avatar == null || avatar.IsLeaving || Random.value >= settings.WellFedChance)
-                    continue;
-
-                var adventurer = AdventurerManager.Instance.Find(avatar.AdventurerId);
-                if (adventurer is { IsWellFed: true })
-                    _say(avatar.AdventurerId, SpeechTopic.WellFed, Random.Range(0, settings.SupperSpreadMinutes + 1));
-            }
-        }
 
         // NOTE: At a random minute of the hour; the director turns Chatter into the activity's kind when it shows.
         private void OnHourStarted(GameDateTime _)
