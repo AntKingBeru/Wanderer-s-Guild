@@ -1223,6 +1223,46 @@ namespace WanderersGuild
         public bool Walkable { get; }
         public float SurfaceHeight { get; }
     }
+    
+    // How a light item's light looks and behaves: color, full brightness, reach, flicker, and whether it shines only at night.
+    [Serializable]
+    public struct LightLook
+    {
+        public const float MinRange = 0.1f;
+        public const float MaxFlicker = 0.5f;
+        public const float MinFlickerSpeed = 0.1f;
+
+        [SerializeField] private Color color;
+        [SerializeField, Min(0f)] private float intensity;
+        [SerializeField, Min(MinRange)] private float range;
+        [SerializeField, Range(0f, MaxFlicker)] private float flicker;
+        [SerializeField, Min(MinFlickerSpeed)] private float flickerSpeed;
+        [SerializeField] private bool nightOnly;
+
+        public LightLook(Color color, float intensity, float range, float flicker, float flickerSpeed, bool nightOnly)
+        {
+            this.color = color;
+            this.intensity = Mathf.Max(0f, intensity);
+            this.range = Mathf.Max(MinRange, range);
+            this.flicker = Mathf.Clamp(flicker, 0f, MaxFlicker);
+            this.flickerSpeed = Mathf.Max(MinFlickerSpeed, flickerSpeed);
+            this.nightOnly = nightOnly;
+        }
+
+        // NOTE: What a new light item starts with: warm, steady, night only.
+        public static LightLook Default => new(new Color(1f, 0.85f, 0.6f), 1f, 4f, 0f, 6f, true);
+
+        public Color Color => color;
+        public float Intensity => Mathf.Max(0f, intensity);
+        public float Range => Mathf.Max(MinRange, range);
+
+        // 0 = steady, about 0.15 = a candle.
+        public float Flicker => Mathf.Clamp(flicker, 0f, MaxFlicker);
+        public float FlickerSpeed => Mathf.Max(MinFlickerSpeed, flickerSpeed);
+
+        // True: fades in as daylight drops and out at dawn. False: always on.
+        public bool NightOnly => nightOnly;
+    }
     #endregion
     
     #region Avatars
