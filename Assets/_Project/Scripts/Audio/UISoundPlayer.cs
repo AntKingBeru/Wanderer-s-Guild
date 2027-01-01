@@ -4,6 +4,8 @@ namespace WanderersGuild
 {
     public class UISoundPlayer : Singleton<UISoundPlayer>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private AudioSource _source;
         private float _lastHoverTime = float.NegativeInfinity;
 

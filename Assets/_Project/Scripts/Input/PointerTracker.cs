@@ -7,6 +7,8 @@ namespace WanderersGuild
     [DefaultExecutionOrder(-50)]
     public class PointerTracker : Singleton<PointerTracker>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private InputAction _pointAction;
 
         public Vector2 ScreenPosition { get; private set; }

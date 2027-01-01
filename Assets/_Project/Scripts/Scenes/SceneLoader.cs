@@ -7,6 +7,8 @@ namespace WanderersGuild
 {
     public class SceneLoader : Singleton<SceneLoader>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         // NOTE: Unity reports exactly 0.9 when a load with allowSceneActivation = false is ready to activate.
         private const float ActivationThreshold = 0.9f;
 

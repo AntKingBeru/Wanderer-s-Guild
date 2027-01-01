@@ -4,8 +4,7 @@ namespace WanderersGuild
 {
     public abstract class Singleton<T> : MonoBehaviour where T : Singleton<T>
     {
-        [Tooltip("Detach to root and survive scene loads.")]
-        [SerializeField] private bool persistAcrossScenes = true;
+        protected virtual bool PersistsAcrossScenes => false;
         
         public static T Instance { get; private set; }
         
@@ -23,7 +22,7 @@ namespace WanderersGuild
 
             Instance = (T)this;
 
-            if (persistAcrossScenes)
+            if (PersistsAcrossScenes)
             {
                 transform.SetParent(null); // DontDestroyOnLoad only works on root objects.
                 DontDestroyOnLoad(gameObject);

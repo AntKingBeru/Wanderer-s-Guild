@@ -6,6 +6,8 @@ namespace WanderersGuild
 {
     public class MusicPlayer : Singleton<MusicPlayer>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private readonly HashSet<MusicTrackId> _warnedMissing = new();
         private MusicChannel _active;
         private MusicChannel _idle;

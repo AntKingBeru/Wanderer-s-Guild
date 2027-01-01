@@ -8,6 +8,8 @@ namespace WanderersGuild
     [RequireComponent(typeof(UIDocument))]
     public class ScreenFader : Singleton<ScreenFader>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private const string OverlayName = "fade-overlay";
 
         private VisualElement _overlay;

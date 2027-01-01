@@ -6,6 +6,8 @@ namespace WanderersGuild
 {
     public class BrightnessController : Singleton<BrightnessController>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private VolumeProfile _profile;
         private ColorAdjustments _colorAdjustments;
 

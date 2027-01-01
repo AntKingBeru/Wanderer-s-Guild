@@ -12,6 +12,8 @@ namespace WanderersGuild
     [DefaultExecutionOrder(-101)]
     public class GameConfig : Singleton<GameConfig>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         [SerializeField] private SceneSettings scenes = new();
         [SerializeField] private TransitionSettings transitions = new();
         [SerializeField] private TweeningSettings tweening = new();

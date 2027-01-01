@@ -1,9 +1,8 @@
 // Text-length check for class and species names (TextLimits.ClassName / SpeciesName — 10 and 8 characters, spaces included).
 using System;
-using WanderersGuild;
 using Object = UnityEngine.Object;
 
-namespace Editor
+namespace WanderersGuild.EditorTools
 {
     public sealed class AdventurerDataTextCheck : ITextLengthCheck
     {

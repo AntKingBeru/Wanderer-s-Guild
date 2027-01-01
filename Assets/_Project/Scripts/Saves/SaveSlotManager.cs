@@ -7,6 +7,8 @@ namespace WanderersGuild
 {
     public class SaveSlotManager : Singleton<SaveSlotManager>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private readonly List<SaveSlotInfo> _slots = new();
         private SaveSlotStore _store;
         private SaveThumbnailCache _thumbnails;

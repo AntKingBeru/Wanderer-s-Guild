@@ -1,6 +1,5 @@
 // Text-length check for adventurer names on the quest note's member line: Max Name Length and every given name, + " · Lv 99".
 using System;
-using Editor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

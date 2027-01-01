@@ -6,6 +6,8 @@ namespace WanderersGuild
     [RequireComponent(typeof(UIDocument))]
     public class FpsCounter : Singleton<FpsCounter>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private const string RootName = "fps-root";
         private const string LabelName = "fps-label";
 

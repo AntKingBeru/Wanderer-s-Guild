@@ -7,6 +7,8 @@ namespace WanderersGuild
 {
     public class SettingsManager : Singleton<SettingsManager>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         private static readonly AudioChannel[] AllChannels =
         {
             AudioChannel.Master, AudioChannel.Music, AudioChannel.Sfx, AudioChannel.Character

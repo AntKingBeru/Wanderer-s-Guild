@@ -7,6 +7,8 @@ namespace WanderersGuild
 {
     public class PixelUIScaler : Singleton<PixelUIScaler>
     {
+        protected override bool PersistsAcrossScenes => true;
+        
         // NOTE: PanelSettings are assets. Originals are restored on destroy so Play Mode never dirties them.
         private readonly Dictionary<PanelSettings, float> _originalScales = new();
         private int _lastWidth = -1;
