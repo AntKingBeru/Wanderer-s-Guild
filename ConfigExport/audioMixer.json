@@ -1,0 +1,11 @@
+{
+    "mixer": {
+        "fileID": 24100000,
+        "guid": "aef01b88448b3f84a8e7adf534e57f55",
+        "type": 2
+    },
+    "masterParameter": "MasterVolume",
+    "musicParameter": "MusicVolume",
+    "sfxParameter": "SFXVolume",
+    "characterParameter": "CharacterVolume"
+}

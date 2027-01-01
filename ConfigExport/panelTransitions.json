@@ -1,0 +1,10 @@
+{
+    "openDuration": 0.25,
+    "closeDuration": 0.18000000715255737,
+    "windowSlide": 8.0,
+    "openEase": 9,
+    "closeEase": 8,
+    "menuHideDuration": 0.20000000298023224,
+    "menuHideEase": 8,
+    "menuReturnSpeed": 2.0
+}

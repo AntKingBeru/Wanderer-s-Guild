@@ -1,0 +1,115 @@
+{
+    "boardSlots": 10,
+    "baseOpenSlots": 3,
+    "slotsPerRank": 1,
+    "minRewardShare": 50,
+    "maxRewardShare": 100,
+    "rewardShareStep": 10,
+    "defaultRewardShare": 70,
+    "ranksBelowRequest": 1,
+    "ranksAboveRequest": 1,
+    "lowerRankPartySize": {
+        "x": 1,
+        "y": 5
+    },
+    "higherRankPartySize": {
+        "x": 1,
+        "y": 7
+    },
+    "higherRankFrom": 4,
+    "expectedGoldByRank": [
+        12,
+        20,
+        35,
+        59,
+        100,
+        170,
+        289,
+        491
+    ],
+    "classAffinityAppeal": 0.15000000596046448,
+    "speciesAffinityAppeal": 0.10000000149011612,
+    "categoryProfiles": [
+        {
+            "category": 0,
+            "preferred": 0,
+            "notPreferred": 5
+        },
+        {
+            "category": 4,
+            "preferred": 1,
+            "notPreferred": 4
+        },
+        {
+            "category": 2,
+            "preferred": 2,
+            "notPreferred": 3
+        },
+        {
+            "category": 2,
+            "preferred": 3,
+            "notPreferred": 2
+        },
+        {
+            "category": 0,
+            "preferred": 4,
+            "notPreferred": 1
+        },
+        {
+            "category": 1,
+            "preferred": 5,
+            "notPreferred": 0
+        },
+        {
+            "category": 3,
+            "preferred": 0,
+            "notPreferred": 5
+        }
+    ],
+    "preferredWeight": 1.5,
+    "notPreferredWeight": 0.5,
+    "tripBaseShare": 0.15000000596046448,
+    "tripChanceShare": 0.3499999940395355,
+    "tripVariation": 0.10000000149011612,
+    "minTripHours": 12,
+    "parLevelByRank": [
+        3,
+        32,
+        47,
+        62,
+        75,
+        85,
+        94,
+        99
+    ],
+    "pointsPerLevel": 6.0,
+    "typicalGearItems": 2.75,
+    "speciesAffinityChance": 0.05000000074505806,
+    "classAffinityChance": 0.07500000298023224,
+    "chanceAtEven": 0.699999988079071,
+    "chancePerRatio": 0.699999988079071,
+    "minChance": 0.05000000074505806,
+    "maxChance": 0.949999988079071,
+    "experienceByRank": [
+        150,
+        300,
+        600,
+        1200,
+        2400,
+        4800,
+        9600,
+        19200
+    ],
+    "rankPointsByRank": [
+        10,
+        20,
+        40,
+        80,
+        160,
+        320,
+        640,
+        1280
+    ],
+    "successReputation": 2,
+    "failureReputation": -3
+}

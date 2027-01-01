@@ -1,0 +1,8 @@
+{
+    "feeMultiplier": 1.0,
+    "trialDays": 2,
+    "passReputation": 1,
+    "readyIcon": {
+        "instanceID": 0
+    }
+}

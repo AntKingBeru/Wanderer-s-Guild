@@ -1,0 +1,10 @@
+{
+    "charactersPerSecond": 10.0,
+    "slideCrossfadeDuration": 0.6000000238418579,
+    "endFadeDuration": 0.6000000238418579,
+    "skipHoldDuration": 1.0,
+    "skipDrainMultiplier": 2.0,
+    "promptBlinkInterval": 0.5,
+    "textScrollStep": 10.0,
+    "namingFadeDuration": 0.4000000059604645
+}

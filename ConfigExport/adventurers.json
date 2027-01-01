@@ -1,0 +1,53 @@
+{
+    "classDatabase": {
+        "fileID": 11400000,
+        "guid": "bb15dd73d6cdda74fb45a283cf62eee7",
+        "type": 2
+    },
+    "speciesDatabase": {
+        "fileID": 11400000,
+        "guid": "c36934fcfba45734bb0b1050837def0e",
+        "type": 2
+    },
+    "nameList": {
+        "fileID": 11400000,
+        "guid": "fd0d5328347d2b94ea57680df4417c3d",
+        "type": 2
+    },
+    "maxNameLength": 16,
+    "recentNameMemory": 20,
+    "arrivalChanceByReputation": [
+        0.15000000596046448,
+        0.30000001192092896,
+        0.5,
+        0.699999988079071,
+        0.8999999761581421
+    ],
+    "maxArrivalLevelByReputation": [
+        1,
+        2,
+        3,
+        5,
+        8
+    ],
+    "wealthPerLevel": {
+        "x": 20,
+        "y": 60
+    },
+    "baseStat": 5,
+    "levelCapByRank": [
+        25,
+        40,
+        55,
+        70,
+        80,
+        90,
+        99,
+        99
+    ],
+    "experience": {
+        "firstLevelXp": 100,
+        "growth": 1.0549999475479126,
+        "maxLevel": 99
+    }
+}

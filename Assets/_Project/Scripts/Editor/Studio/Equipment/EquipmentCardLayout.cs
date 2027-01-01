@@ -1,8 +1,6 @@
 // Builds the preview card in the request's order — name, rank, party size, category · origin, gap, description, gap, reward,
 // Accept / Decline / Close — sized from TextLimits and centred in the view. RequestCardView binds the fields.
-
 using System.Collections.Generic;
-using Unity.VisualScripting.YamlDotNet.Core.Events;
 using UnityEngine;
 using UnityEngine.UIElements;
 

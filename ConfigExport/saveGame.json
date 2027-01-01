@@ -1,0 +1,11 @@
+{
+    "autosaveAtDayStart": true,
+    "saveOnQuit": true,
+    "thumbnailRenderSize": {
+        "x": 320,
+        "y": 180
+    },
+    "toastFadeDuration": 0.25,
+    "savedToastDuration": 1.5,
+    "failedToastDuration": 3.0
+}

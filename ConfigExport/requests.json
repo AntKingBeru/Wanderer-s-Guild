@@ -1,0 +1,23 @@
+{
+    "database": {
+        "fileID": 11400000,
+        "guid": "af14e793d4e6f3e4eb3dab858be6cbf6",
+        "type": 2
+    },
+    "boardCapacity": 10,
+    "dawnBatchByReputation": [
+        1,
+        2,
+        2,
+        3,
+        3
+    ],
+    "rankAllowance": 0,
+    "gatedSources": [
+        0,
+        1
+    ],
+    "gatedSourceMinimumLevel": 3,
+    "expiryReputation": -2,
+    "dismissReputation": -1
+}

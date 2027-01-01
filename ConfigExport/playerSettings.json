@@ -1,0 +1,9 @@
+{
+    "fileName": "settings.json",
+    "volumeStep": 5,
+    "defaultMasterVolume": 100,
+    "defaultMusicVolume": 80,
+    "defaultSfxVolume": 80,
+    "defaultCharacterVolume": 80,
+    "defaultPlayInBackground": true
+}

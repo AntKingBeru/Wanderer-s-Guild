@@ -1,0 +1,13 @@
+{
+    "maxShift": {
+        "x": 0.4000000059604645,
+        "y": 0.25
+    },
+    "smoothing": 6.0,
+    "moveAgainstPointer": true,
+    "uniformLayerScale": true,
+    "panStrength": 0.30000001192092896,
+    "characterPointerStrength": 0.5,
+    "characterSmoothing": 3.0,
+    "panJointOverlapPixels": 1.0
+}

@@ -1,0 +1,14 @@
+{
+    "slotCount": 5,
+    "rootFolder": "saves",
+    "headerFileName": "header.json",
+    "thumbnailFileName": "thumbnail.png",
+    "gameFileName": "game.json",
+    "thumbnailSize": {
+        "x": 64,
+        "y": 36
+    },
+    "newGameScene": 2,
+    "loadedGameScene": 3,
+    "savedAtFormat": "yyyy-MM-dd HH:mm"
+}

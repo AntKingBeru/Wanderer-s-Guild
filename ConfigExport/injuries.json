@@ -1,0 +1,31 @@
+{
+    "failureInjuryChance": 0.4000000059604645,
+    "failureInjuryPerOutmatch": 0.4000000059604645,
+    "deathRatioThreshold": 0.6000000238418579,
+    "deathChancePerDeficit": 0.5,
+    "maxDeathChance": 0.25,
+    "successInjuryChance": 0.05000000074505806,
+    "evenWeights": {
+        "x": 60.0,
+        "y": 30.0,
+        "z": 10.0
+    },
+    "outmatchedWeights": {
+        "x": 20.0,
+        "y": 40.0,
+        "z": 40.0
+    },
+    "lightDays": {
+        "x": 1,
+        "y": 2
+    },
+    "seriousDays": {
+        "x": 3,
+        "y": 5
+    },
+    "graveDays": {
+        "x": 6,
+        "y": 10
+    },
+    "deathReputation": -3
+}

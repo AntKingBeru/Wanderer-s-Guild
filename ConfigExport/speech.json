@@ -1,0 +1,21 @@
+{
+    "library": {
+        "fileID": 11400000,
+        "guid": "96ae9d2a97e631345a4ca926acf89fb6",
+        "type": 2
+    },
+    "chatterChance": 0.10000000149011612,
+    "moodChatterChance": 0.5,
+    "arrivalWaitMinutes": 120,
+    "lineWaitMinutes": 30,
+    "maxQueued": 2,
+    "maxVisible": 5,
+    "maxChatterVisible": 2,
+    "baseSeconds": 1.5,
+    "secondsPerCharacter": 0.05000000074505806,
+    "maxSeconds": 4.0,
+    "gapSeconds": 0.4000000059604645,
+    "fadeInSeconds": 0.07999999821186066,
+    "fadeOutSeconds": 0.25,
+    "headGapPixels": 2.0
+}

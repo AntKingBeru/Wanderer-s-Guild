@@ -218,7 +218,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a789605085128d4da64a3ed61c20b84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RequestManager
-  persistAcrossScenes: 0
 --- !u!4 &215490814
 Transform:
   m_ObjectHideFlags: 0
@@ -361,7 +360,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 219b4e0b50e07ab4e8abedc071752508, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.TimeManager
-  persistAcrossScenes: 0
 --- !u!114 &478497158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -972,7 +970,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 84e0e8acdfe922e47b2236f0d7f43271, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.GuildLog
-  persistAcrossScenes: 0
 --- !u!1 &948241084
 GameObject:
   m_ObjectHideFlags: 0
@@ -1002,7 +999,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf25289e4b3cf7a43a54713d96463ab7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.QuestManager
-  persistAcrossScenes: 0
 --- !u!4 &948241086
 Transform:
   m_ObjectHideFlags: 0
@@ -1062,7 +1058,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85cb96e640bceeb4889b98c96b6376d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.InjuryManager
-  persistAcrossScenes: 0
 --- !u!1 &993639235
 GameObject:
   m_ObjectHideFlags: 0
@@ -1236,7 +1231,7 @@ GameObject:
   - component: {fileID: 1054836486}
   - component: {fileID: 1054836484}
   m_Layer: 0
-  m_Name: AdventuerManager
+  m_Name: AdventurerManager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1254,7 +1249,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccf6c50f8bc2ec647bd1d2d8deb30a5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AdventurerManager
-  persistAcrossScenes: 0
 --- !u!4 &1054836479
 Transform:
   m_ObjectHideFlags: 0
@@ -1282,7 +1276,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 532455338ec4d8047843adea766823e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.PromotionManager
-  persistAcrossScenes: 0
 --- !u!114 &1054836481
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1295,7 +1288,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 88fd2680fd91fbb4da804f77ae25a0d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.RecruitmentManager
-  persistAcrossScenes: 0
 --- !u!114 &1054836482
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1308,7 +1300,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab81d7363b9daa24d9ecc1ab0eada131, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.PartyManager
-  persistAcrossScenes: 0
 --- !u!114 &1054836484
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1321,7 +1312,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24b87363c75d28e40b22dc9834d78296, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AdvancementManager
-  persistAcrossScenes: 0
 --- !u!114 &1054836486
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1334,7 +1324,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 084e5b4f30cba424eaccf178a45a5690, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.BedManager
-  persistAcrossScenes: 0
 --- !u!1 &1116493039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1451,7 +1440,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e0218d1dfa624e4ca8fb478a78668e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AvatarManager
-  persistAcrossScenes: 0
   grid: {fileID: 0}
   worldCamera: {fileID: 1904311416}
   avatarsParent: {fileID: 1581658126}
@@ -1611,7 +1599,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 148cefd1e543e304b88db33cbb213ffa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.AdventurerCardController
-  persistAcrossScenes: 0
   worldCamera: {fileID: 1904311416}
   view: {fileID: 998846831}
   panels: {fileID: 1873610642}
@@ -1627,7 +1614,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f75a0c622bcbebb43a2bf0b309b68fe0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SpeechBubbleDirector
-  persistAcrossScenes: 0
   worldCamera: {fileID: 1904311416}
   view: {fileID: 998846831}
 --- !u!114 &1253490078
@@ -1842,7 +1828,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93257eb5ef2b1fc468277e709626a9d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SaveGameService
-  persistAcrossScenes: 0
   thumbnailCamera: {fileID: 1904311416}
 --- !u!114 &1346576955
 MonoBehaviour:
@@ -2046,7 +2031,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb726d5cf5c5844eafa45c0e08ac39a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.BuildManager
-  persistAcrossScenes: 0
 --- !u!114 &1436285094
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2077,7 +2061,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a165fd2dfe980b0429e792cc700ae340, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.BuildToolController
-  persistAcrossScenes: 0
   worldCamera: {fileID: 1904311416}
   worldView: {fileID: 998846831}
   presenter: {fileID: 1436285094}
@@ -2175,7 +2158,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cdb48333ed3aba84da8036f11ad4d33e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.GuildManager
-  persistAcrossScenes: 0
 --- !u!114 &1532055962
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2188,7 +2170,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 920401a1e4a5c1d428f8ec61e5d05614, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.GuildNavigationHost
-  persistAcrossScenes: 0
   grid: {fileID: 0}
 --- !u!114 &1532055963
 MonoBehaviour:
@@ -2804,7 +2785,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f0395d453ef1bd46ab9404074209c6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.SatisfactionManager
-  persistAcrossScenes: 0
 --- !u!1 &2068430491
 GameObject:
   m_ObjectHideFlags: 0
@@ -2866,7 +2846,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8165eb292c768614f8a3fcdd3cd49df0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WanderersGuild.ItemManager
-  persistAcrossScenes: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

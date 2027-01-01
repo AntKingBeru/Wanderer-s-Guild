@@ -1,0 +1,11 @@
+{
+    "nameMinLength": 1,
+    "nameMaxLength": 20,
+    "startingRank": 0,
+    "startingDate": {
+        "year": 1,
+        "month": 1,
+        "day": 1
+    },
+    "startingGold": 1100
+}

@@ -1,0 +1,37 @@
+{
+    "material": {
+        "fileID": 2100000,
+        "guid": "bb553b0d6d7a4e442b0a3612c88a681e",
+        "type": 2
+    },
+    "catalog": {
+        "fileID": 11400000,
+        "guid": "7e0efa6f175e9e5418a176f211f79f4b",
+        "type": 2
+    },
+    "frameSize": {
+        "x": 48,
+        "y": 52
+    },
+    "worldHeight": 3.5,
+    "walkSpeed": 3.0,
+    "dwellMinutes": {
+        "x": 30,
+        "y": 120
+    },
+    "seatChance": 0.5,
+    "sleepStartHour": 22,
+    "sleepEndHour": 6,
+    "floorHeight": 0.0,
+    "maxPathNodes": 5000,
+    "cardOffset": {
+        "x": 8.0,
+        "y": -10.0
+    },
+    "cardTopMargin": 26.0,
+    "sitLegShare": 0.44999998807907104,
+    "sitOffset": 0.0,
+    "sleepOffset": 0.019999999552965164,
+    "sleepScale": 0.800000011920929,
+    "maxSleepLength": 1.7999999523162842
+}

@@ -1,0 +1,32 @@
+{
+    "outputGroup": {
+        "fileID": 4019844444243420605,
+        "guid": "aef01b88448b3f84a8e7adf534e57f55",
+        "type": 2
+    },
+    "hover": {
+        "clip": {
+            "instanceID": 0
+        },
+        "volume": 1.0
+    },
+    "click": {
+        "clip": {
+            "instanceID": 0
+        },
+        "volume": 1.0
+    },
+    "panelOpen": {
+        "clip": {
+            "instanceID": 0
+        },
+        "volume": 1.0
+    },
+    "panelClose": {
+        "clip": {
+            "instanceID": 0
+        },
+        "volume": 1.0
+    },
+    "hoverCooldown": 0.03999999910593033
+}

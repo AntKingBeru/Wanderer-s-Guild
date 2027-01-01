@@ -1,0 +1,27 @@
+{
+    "roomParts": {
+        "fileID": 11400000,
+        "guid": "7d18c422fc0d43a489ba23e8a4c05b29",
+        "type": 2
+    },
+    "placeables": {
+        "fileID": 11400000,
+        "guid": "2455972d7af792f4ea7061064cb58160",
+        "type": 2
+    },
+    "plainWallId": "roompart_wall",
+    "area": {
+        "x": -62,
+        "y": -62,
+        "width": 124,
+        "height": 124
+    },
+    "moduleCells": 4,
+    "roomPartRefund": 1.0,
+    "itemRefund": 0.5,
+    "startingLayout": {
+        "fileID": 11400000,
+        "guid": "039acb148233cee4f8469ba1d1522469",
+        "type": 2
+    }
+}

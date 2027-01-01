@@ -1,0 +1,10 @@
+{
+    "enabled": true,
+    "sideDistance": 0.5,
+    "clearance": 0.25,
+    "lookAhead": 2.5,
+    "passWidth": 1.0,
+    "keepBehind": 0.6000000238418579,
+    "settleDistance": 1.0,
+    "easeSpeed": 2.5
+}
