@@ -1,12 +1,6 @@
 // Config section for Quests: its values are the QuestSettings asset in Data/Config/Quests, edited in the Game Config window.
 using System;
-using System.Linq;
-using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Audio;
-using UnityEngine.UIElements;
-using UnityEngine.InputSystem;
 
 namespace WanderersGuild
 {

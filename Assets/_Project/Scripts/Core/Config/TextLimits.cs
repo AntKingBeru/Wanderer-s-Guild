@@ -1,13 +1,4 @@
 // Moved out of GameConfig.cs with the config split (Text Limits) — unchanged.
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using DG.Tweening;
-using UnityEngine;
-using UnityEngine.Audio;
-using UnityEngine.UIElements;
-using UnityEngine.InputSystem;
-
 namespace WanderersGuild
 {
     // NOTE: Constants, not inspector values: they mirror the font and the USS box sizes, so the editor's text validator and the

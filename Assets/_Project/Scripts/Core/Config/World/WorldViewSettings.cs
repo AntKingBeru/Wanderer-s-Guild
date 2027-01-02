@@ -1,12 +1,5 @@
 // Config section for World: its values are the WorldViewSettings asset in Data/Config/World, edited in the Game Config window.
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Audio;
-using UnityEngine.UIElements;
-using UnityEngine.InputSystem;
 
 namespace WanderersGuild
 {

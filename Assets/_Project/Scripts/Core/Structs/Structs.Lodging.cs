@@ -1,6 +1,5 @@
 // Structs for the Lodging system (Core/Structs/ holds one file per system).
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace WanderersGuild

@@ -1,12 +1,5 @@
 // Config section for Lighting: its values are the LightingSettings asset in Data/Config/Time, edited in the Game Config window.
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using DG.Tweening;
 using UnityEngine;
-using UnityEngine.Audio;
-using UnityEngine.UIElements;
-using UnityEngine.InputSystem;
 
 namespace WanderersGuild
 {

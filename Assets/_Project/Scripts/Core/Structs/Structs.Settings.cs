@@ -1,11 +1,6 @@
 // Structs for the Settings system (Core/Structs/ holds one file per system).
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-using System.Linq;
-using DG.Tweening;
-using UnityEngine.Audio;
-using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
 
 namespace WanderersGuild
