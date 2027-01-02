@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e0a9e85dfa69f6429df84f298ebb2eb, type: 3}
+  m_Name: RequestSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.RequestSettings
+  database: {fileID: 11400000, guid: af14e793d4e6f3e4eb3dab858be6cbf6, type: 2}
+  boardCapacity: 10
+  dawnBatchByReputation: 0100000002000000020000000300000003000000i
+  rankAllowance: 0
+  gatedSources: 0000000001000000i
+  gatedSourceMinimumLevel: 3
+  expiryReputation: -2
+  dismissReputation: -1

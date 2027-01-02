@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8be89a9da1db6f4b91cfe5ea393ffa4, type: 3}
+  m_Name: AdventurerSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.AdventurerSettings
+  classDatabase: {fileID: 11400000, guid: bb15dd73d6cdda74fb45a283cf62eee7, type: 2}
+  speciesDatabase: {fileID: 11400000, guid: c36934fcfba45734bb0b1050837def0e, type: 2}
+  nameList: {fileID: 11400000, guid: fd0d5328347d2b94ea57680df4417c3d, type: 2}
+  maxNameLength: 16
+  recentNameMemory: 20
+  arrivalChanceByReputation:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  maxArrivalLevelByReputation: 0100000002000000030000000500000008000000i
+  wealthPerLevel: {x: 20, y: 60}
+  baseStat: 5
+  levelCapByRank: 19000000280000003700000046000000500000005a0000006300000063000000i
+  experience:
+    firstLevelXp: 100
+    growth: 1.055
+    maxLevel: 99

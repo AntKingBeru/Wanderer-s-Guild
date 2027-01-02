@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81256e7bcef64fb47a657eef85fc317e, type: 3}
+  m_Name: MusicSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.MusicSettings
+  outputGroup: {fileID: -7145607219341094057, guid: aef01b88448b3f84a8e7adf534e57f55, type: 2}
+  defaultFadeIn: 1.5
+  defaultFadeOut: 1
+  splashFadeIn: 0.2
+  nightMusicFrom: 3
+  dayNightCrossfade: 4
+  tracks:
+  - id: 3
+    clip: {fileID: 8300000, guid: 7cc8e58eacb7a314498520c0eb3497ca, type: 3}
+    volume: 1
+    playOnce: 1
+  - id: 1
+    clip: {fileID: 8300000, guid: 1cc3a0f9ddf89fa4982286896c259710, type: 3}
+    volume: 1
+    playOnce: 0
+  - id: 4
+    clip: {fileID: 8300000, guid: 25fccf7149ef00f4aa34038edb5da4a3, type: 3}
+    volume: 1
+    playOnce: 0
+  - id: 5
+    clip: {fileID: 8300000, guid: 96a88194bdefcdc4e8ce1b3eaf407a98, type: 3}
+    volume: 1
+    playOnce: 0

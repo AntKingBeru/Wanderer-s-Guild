@@ -1,8 +1,9 @@
-// Tells whether the GameConfig prefab references an asset directly (e.g. a class or species in Starting Party), so a delete
-// prompt can warn that it must be reassigned.
+// Tells whether a game config section asset references an asset directly (e.g. a class or species in Starting Party), so a
+// delete prompt can warn that it must be reassigned.
 using System;
 using System.Linq;
 using UnityEditor;
+using WanderersGuild.EditorTools.ConfigTools;
 using Object = UnityEngine.Object;
 
 namespace WanderersGuild.EditorTools.Studio
@@ -12,11 +13,13 @@ namespace WanderersGuild.EditorTools.Studio
         public static bool References(Object asset)
         {
             var assetPath = AssetDatabase.GetAssetPath(asset);
-            if (string.IsNullOrEmpty(assetPath))
+            var set = EditorConfig.Set;
+            if (string.IsNullOrEmpty(assetPath) || !set)
                 return false;
 
-            return AssetDatabase.FindAssets("GameConfig t:Prefab").Select(AssetDatabase.GUIDToAssetPath).Any(prefabPath =>
-                Array.IndexOf(AssetDatabase.GetDependencies(prefabPath, false), assetPath) >= 0);
+            // NOTE: Direct dependencies only — each section asset's own references.
+            return set.Sections.Where(section => section).Select(AssetDatabase.GetAssetPath)
+                .Any(sectionPath => Array.IndexOf(AssetDatabase.GetDependencies(sectionPath, false), assetPath) >= 0);
         }
     }
 }

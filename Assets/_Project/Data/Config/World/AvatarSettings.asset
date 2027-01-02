@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27f94df27191d894e9c2c666501f77ca, type: 3}
+  m_Name: AvatarSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.AvatarSettings
+  material: {fileID: 2100000, guid: bb553b0d6d7a4e442b0a3612c88a681e, type: 2}
+  catalog: {fileID: 11400000, guid: 7e0efa6f175e9e5418a176f211f79f4b, type: 2}
+  frameSize: {x: 48, y: 52}
+  worldHeight: 3.5
+  walkSpeed: 3
+  dwellMinutes: {x: 30, y: 120}
+  seatChance: 0.5
+  sleepStartHour: 22
+  sleepEndHour: 6
+  floorHeight: 0
+  maxPathNodes: 5000
+  cardOffset: {x: 8, y: -10}
+  cardTopMargin: 26
+  sitLegShare: 0.45
+  sitOffset: 0
+  sleepOffset: 0.02
+  sleepScale: 0.8
+  maxSleepLength: 1.8

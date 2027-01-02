@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf3c07a5664e4cb46b713e71d7a9d390, type: 3}
+  m_Name: SpeechSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.SpeechSettings
+  library: {fileID: 11400000, guid: 96ae9d2a97e631345a4ca926acf89fb6, type: 2}
+  chatterChance: 0.1
+  moodChatterChance: 0.5
+  arrivalWaitMinutes: 120
+  lineWaitMinutes: 30
+  maxQueued: 2
+  maxVisible: 5
+  maxChatterVisible: 2
+  baseSeconds: 1.5
+  secondsPerCharacter: 0.05
+  maxSeconds: 4
+  gapSeconds: 0.4
+  fadeInSeconds: 0.08
+  fadeOutSeconds: 0.25
+  headGapPixels: 2

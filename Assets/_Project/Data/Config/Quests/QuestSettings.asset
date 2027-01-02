@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de387c8cde7dd574780cf3bc4df04849, type: 3}
+  m_Name: QuestSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.QuestSettings
+  boardSlots: 10
+  baseOpenSlots: 3
+  slotsPerRank: 1
+  minRewardShare: 50
+  maxRewardShare: 100
+  rewardShareStep: 10
+  defaultRewardShare: 70
+  ranksBelowRequest: 1
+  ranksAboveRequest: 1
+  lowerRankPartySize: {x: 1, y: 5}
+  higherRankPartySize: {x: 1, y: 7}
+  higherRankFrom: 4
+  expectedGoldByRank: 0c00000014000000230000003b00000064000000aa00000021010000eb010000i
+  classAffinityAppeal: 0.15
+  speciesAffinityAppeal: 0.1
+  categoryProfiles:
+  - category: 0
+    preferred: 0
+    notPreferred: 5
+  - category: 4
+    preferred: 1
+    notPreferred: 4
+  - category: 2
+    preferred: 2
+    notPreferred: 3
+  - category: 2
+    preferred: 3
+    notPreferred: 2
+  - category: 0
+    preferred: 4
+    notPreferred: 1
+  - category: 1
+    preferred: 5
+    notPreferred: 0
+  - category: 3
+    preferred: 0
+    notPreferred: 5
+  preferredWeight: 1.5
+  notPreferredWeight: 0.5
+  tripBaseShare: 0.15
+  tripChanceShare: 0.35
+  tripVariation: 0.1
+  minTripHours: 12
+  parLevelByRank: 03000000200000002f0000003e0000004b000000550000005e00000063000000i
+  pointsPerLevel: 6
+  typicalGearItems: 2.75
+  speciesAffinityChance: 0.05
+  classAffinityChance: 0.075
+  chanceAtEven: 0.7
+  chancePerRatio: 0.7
+  minChance: 0.05
+  maxChance: 0.95
+  experienceByRank: 96000000000000002c010000000000005802000000000000b0040000000000006009000000000000c0120000000000008025000000000000004b000000000000l
+  rankPointsByRank: 0a00000000000000140000000000000028000000000000005000000000000000a000000000000000400100000000000080020000000000000005000000000000l
+  successReputation: 2
+  failureReputation: -3

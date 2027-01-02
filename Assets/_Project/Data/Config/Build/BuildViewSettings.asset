@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92cfe031bf317f949b862acff5af9133, type: 3}
+  m_Name: BuildViewSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.BuildViewSettings
+  floorPrefab: {fileID: 3480020618267004154, guid: d5ab6df1f36aa634bab84fca3a4956fd, type: 3}
+  pillarPrefab: {fileID: 7858248433220346999, guid: ab0f5e21e833ef94f9f46ca4c41dc8de, type: 3}
+  placeholderMaterial: {fileID: 0}
+  wallHeight: 4
+  wallThickness: 0.375
+  cutawayMode: 1
+  stubHeight: 0.75
+  fadeAmount: 0.75
+  facingThreshold: 0.2
+  cutHeightProperty: _CutHeight
+  fadeProperty: _Fade
+  cameraBoundsPadding: 2

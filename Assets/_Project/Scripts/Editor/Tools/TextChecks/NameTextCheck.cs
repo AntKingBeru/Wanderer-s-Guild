@@ -1,6 +1,7 @@
 // Text-length check for adventurer names on the quest note's member line: Max Name Length and every given name, + " · Lv 99".
 using System;
 using UnityEngine;
+using WanderersGuild.EditorTools.ConfigTools;
 using Object = UnityEngine.Object;
 
 namespace WanderersGuild.EditorTools.Database
@@ -10,20 +11,19 @@ namespace WanderersGuild.EditorTools.Database
         private const string LevelSuffix = " · Lv 99";
 
         // NOTE: A given name is never shortened (only an added family name/epithet is dropped), so each one is checked on its
-        // own. GameConfig isn't a singleton outside Play Mode — it's looked up in the open scenes.
+        // own. Max Name Length comes from the Adventurer Settings asset (no scene needed).
         public int Run(Action<string, Object> report)
         {
             var count = 0;
-            var config = Object.FindAnyObjectByType<GameConfig>(FindObjectsInactive.Include);
-            if (config != null)
+            if (EditorConfig.TryGet(out AdventurerSettings adventurers))
             {
-                var longest = new string('W', config.Adventurers.MaxNameLength) + LevelSuffix;
-                TextLengthValidator.Check(TextLimits.NoteMember, longest, "GameConfig › Adventurers › Max Name Length", config, report);
+                var longest = new string('W', adventurers.MaxNameLength) + LevelSuffix;
+                TextLengthValidator.Check(TextLimits.NoteMember, longest, "Game Config › Adventurers › Max Name Length", adventurers, report);
                 count++;
             }
             else
             {
-                Debug.Log("[Text] GameConfig isn't in an open scene — the Max Name Length check was skipped.");
+                Debug.Log("[Text] No Adventurer Settings asset in the Config Set — the Max Name Length check was skipped.");
             }
 
             foreach (var list in TextLengthValidator.LoadAll<AdventurerNameList>())

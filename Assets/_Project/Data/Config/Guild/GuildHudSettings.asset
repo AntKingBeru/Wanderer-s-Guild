@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d748c4357e767d2429bca5488b3bfb1e, type: 3}
+  m_Name: GuildHudSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.GuildHudSettings
+  goldGainColor: {r: 0.3764706, g: 0.72156864, b: 0.34509805, a: 1}
+  goldLossColor: {r: 0.8784314, g: 0.4392157, b: 0.3764706, a: 1}
+  goldFlashDuration: 0.4
+  goldShakePixels: 1
+  goldShakeSteps: 6
+  goldShakeStepDuration: 0.04
+  adventurersFullColor: {r: 0.9098039, g: 0.6901961, b: 0.2509804, a: 1}
+  floatGainColor: {r: 0.3764706, g: 0.72156864, b: 0.34509805, a: 1}
+  floatLossColor: {r: 0.8784314, g: 0.4392157, b: 0.3764706, a: 1}
+  floatDuration: 0.9
+  floatDrift: {x: 10, y: 8}
+  floatGapPixels: 2
+  floatStackPixels: 8
+  floatStackWindow: 0.35
+  floatStackRows: 3
+  floatPoolSize: 6
+  rankFillDuration: 0.4
+  reputationFadeDuration: 0.2
+  reputationFillDuration: 0.3
+  reputationShowDuration: 2
+  bannerDuration: 3
+  bannerFadeDuration: 0.3
+  bannerSlidePixels: 6

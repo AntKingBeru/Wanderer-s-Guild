@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b18d9a98172fbd340b15c72b6d0398f6, type: 3}
+  m_Name: PromotionSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.PromotionSettings
+  progressRequired: 5
+  aboveRankProgress: 2
+  sameRankProgress: 1
+  oneBelowProgress: 0.5
+  examLevelShare: 0.1
+  feeByRank: 000000000000000032000000000000006400000000000000c800000000000000900100000000000020030000000000004006000000000000800c000000000000l
+  examDaysByRank: 0100000001000000020000000200000003000000030000000400000005000000i
+  examDifficultyScale: 0.85
+  failProgressKept: 0.5
+  passReputation: 5
+  readyIcon: {fileID: 0}

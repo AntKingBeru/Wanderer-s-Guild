@@ -1,10 +1,11 @@
+// Edit-Mode preview of the title screen parallax: moves every ParallaxLayer by a pointer you set, using the Parallax Settings asset.
 using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using WanderersGuild;
+using WanderersGuild.EditorTools.ConfigTools;
 
 namespace WanderersGuild.EditorTools.Database
 {
@@ -13,7 +14,7 @@ namespace WanderersGuild.EditorTools.Database
         private const string MenuPath = "Tools/Wanderer's Guild/Parallax Preview";
         private const float SweepSpeed = 1.5f;
         
-        [SerializeField] private GameConfig configPrefab;
+        [SerializeField] private ParallaxSettings parallax; // NOTE: Found in the Config Set when empty.
         
         private readonly Dictionary<ParallaxLayer, PreviewRecord> _records = new();
         private bool _previewing;
@@ -26,8 +27,8 @@ namespace WanderersGuild.EditorTools.Database
         
         private void OnEnable()
         {
-            if (configPrefab == null)
-                configPrefab = FindConfigPrefab();
+            if (!parallax)
+                EditorConfig.TryGet(out parallax);
 
             EditorApplication.update += OnEditorUpdate;
             EditorApplication.hierarchyChanged += MarkLayersDirty;
@@ -52,7 +53,7 @@ namespace WanderersGuild.EditorTools.Database
         #region GUI
         private void OnGUI()
         {
-            configPrefab = (GameConfig)EditorGUILayout.ObjectField("Game Config Prefab", configPrefab, typeof(GameConfig), false);
+            parallax = (ParallaxSettings)EditorGUILayout.ObjectField("Parallax Settings", parallax, typeof(ParallaxSettings), false);
 
             if (EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -60,9 +61,9 @@ namespace WanderersGuild.EditorTools.Database
                 return;
             }
 
-            if (configPrefab == null)
+            if (!parallax)
             {
-                EditorGUILayout.HelpBox("Assign the GameConfig prefab to read the parallax settings.", MessageType.Warning);
+                EditorGUILayout.HelpBox("Assign the Parallax Settings asset (Data/Config/Front).", MessageType.Warning);
                 return;
             }
 
@@ -112,7 +113,7 @@ namespace WanderersGuild.EditorTools.Database
             if (!_previewing)
                 return;
 
-            if (EditorApplication.isPlayingOrWillChangePlaymode || configPrefab == null)
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !parallax)
             {
                 StopPreview();
                 return;
@@ -127,12 +128,11 @@ namespace WanderersGuild.EditorTools.Database
 
             if (_layersDirty) RefreshLayers();
 
-            var settings = configPrefab.Parallax;
             foreach (var pair in _records)
             {
-                if (pair.Key == null)
+                if (!pair.Key)
                     continue;
-                var offset = ParallaxLayer.CalculateOffset(_pointer, pair.Key.Depth, settings);
+                var offset = ParallaxLayer.CalculateOffset(_pointer, pair.Key.Depth, parallax);
                 pair.Value.Apply(pair.Key.transform, offset);
             }
 
@@ -148,7 +148,7 @@ namespace WanderersGuild.EditorTools.Database
             }
 
             // Prune layers that were deleted or whose scene closed.
-            var destroyed = _records.Keys.Where(layer => layer == null).ToList();
+            var destroyed = _records.Keys.Where(layer => !layer).ToList();
             foreach (var layer in destroyed) _records.Remove(layer);
 
             _layersDirty = false;
@@ -156,7 +156,7 @@ namespace WanderersGuild.EditorTools.Database
 
         private void RestoreAll()
         {
-            foreach (var pair in _records.Where(pair => pair.Key != null))
+            foreach (var pair in _records.Where(pair => pair.Key))
             {
                 pair.Value.Restore(pair.Key.transform);
             }
@@ -186,17 +186,6 @@ namespace WanderersGuild.EditorTools.Database
         {
             SceneView.RepaintAll();
             EditorApplication.QueuePlayerLoopUpdate();
-        }
-        
-        private static GameConfig FindConfigPrefab()
-        {
-            foreach (var guid in AssetDatabase.FindAssets("GameConfig t:Prefab"))
-            {
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                if (prefab != null && prefab.TryGetComponent(out GameConfig config))
-                    return config;
-            }
-            return null;
         }
         
         private sealed class PreviewRecord

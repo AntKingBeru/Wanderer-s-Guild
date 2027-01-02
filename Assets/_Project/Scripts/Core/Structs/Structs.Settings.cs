@@ -2,6 +2,11 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using System.Linq;
+using DG.Tweening;
+using UnityEngine.Audio;
+using UnityEngine.UIElements;
+using UnityEngine.InputSystem;
 
 namespace WanderersGuild
 {
@@ -31,6 +36,31 @@ namespace WanderersGuild
 
         public override bool Equals(object obj) => obj is ScreenModeSnapshot other && Equals(other);
         public override int GetHashCode() => HashCode.Combine(Width, Height, (int)WindowMode, MonitorIndex);
+    }
+
+    // One line of the Options › Controls list: what it does, the action its keys come from, and optional key text.
+    [Serializable]
+    public struct ControlEntry
+    {
+        [SerializeField] private string label;
+        [SerializeField] private InputActionReference action;
+        [Tooltip("Shown instead of the action's own key text (e.g. \"WASD / Arrows\"). Empty = read from the action.")]
+        [SerializeField] private string keysOverride;
+        [Tooltip("Which tutorial controls card lists it (Camera, Time, Menus, Building).")]
+        [SerializeField] private ControlGroup group;
+
+        public string Label => label;
+        public ControlGroup Group => group;
+
+        // NOTE: From the action itself (so future rebinding updates it), unless an override is given.
+        public string KeysText()
+        {
+            if (!string.IsNullOrWhiteSpace(keysOverride))
+                return keysOverride;
+
+            var inputAction = action != null ? action.action : null;
+            return inputAction != null ? inputAction.GetBindingDisplayString() : "-";
+        }
     }
     #endregion
 }

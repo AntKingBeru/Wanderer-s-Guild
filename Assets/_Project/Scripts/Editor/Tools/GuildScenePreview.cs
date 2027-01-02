@@ -1,10 +1,9 @@
 // Edit-mode Game-view preview for the Game scene: frame the camera at its start pose; hide/show the panel documents.
-using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UIElements;
-using WanderersGuild;
+using WanderersGuild.EditorTools.ConfigTools;
 
 namespace WanderersGuild.EditorTools.Database
 {
@@ -19,7 +18,7 @@ namespace WanderersGuild.EditorTools.Database
         private static void FrameStartView()
         {
             var rig = Object.FindAnyObjectByType<GuildCameraRig>();
-            if (rig == null)
+            if (!rig)
             {
                 Debug.LogWarning("[Preview] No GuildCameraRig in the open scenes.");
                 return;
@@ -27,7 +26,7 @@ namespace WanderersGuild.EditorTools.Database
 
             if (!TryReadConfig(out var camera, out var renderHeight))
             {
-                Debug.LogWarning("[Preview] Couldn't find GameConfig (open scenes, prefabs or the Bootstrap scene).");
+                Debug.LogWarning("[Preview] No Guild Camera Settings asset in the Config Set.");
                 return;
             }
 
@@ -61,51 +60,11 @@ namespace WanderersGuild.EditorTools.Database
         [MenuItem(MenuRoot + "Toggle Panels in Game View", true)]
         private static bool CanPreview() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
-        // NOTE: GameConfig lives in the Bootstrap scene. Order: any open scene → a prefab → the Bootstrap scene opened
-        // additively, read, and closed again without saving.
+        // NOTE: Straight from the config assets (no scene needed). Render height falls back to 180 without World View Settings.
         private static bool TryReadConfig(out GuildCameraSettings camera, out int renderHeight)
         {
-            camera = null;
-            renderHeight = 180;
-
-            var config = Object.FindAnyObjectByType<GameConfig>() ?? FindInPrefabs();
-            if (config != null)
-                return Read(config, out camera, out renderHeight);
-
-            if (EditorBuildSettings.scenes.Length == 0)
-                return false;
-
-            var path = EditorBuildSettings.scenes[0].path;
-            var bootstrap = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-            try
-            {
-                foreach (var root in bootstrap.GetRootGameObjects())
-                {
-                    config = root.GetComponentInChildren<GameConfig>(true);
-                    if (config != null)
-                        return Read(config, out camera, out renderHeight);
-                }
-                return false;
-            }
-            finally
-            {
-                EditorSceneManager.CloseScene(bootstrap, true);
-            }
-        }
-
-        private static GameConfig FindInPrefabs()
-        {
-            return AssetDatabase.FindAssets("t:Prefab").Select(guid =>
-                AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid))).Select(prefab =>
-                prefab?.GetComponentInChildren<GameConfig>(true)).FirstOrDefault(config => config);
-        }
-
-        // NOTE: A JSON copy, so the settings stay valid after the Bootstrap scene is closed again.
-        private static bool Read(GameConfig config, out GuildCameraSettings camera, out int renderHeight)
-        {
-            camera = JsonUtility.FromJson<GuildCameraSettings>(JsonUtility.ToJson(config.GuildCamera));
-            renderHeight = config.WorldView.RenderSize.y;
-            return camera != null;
+            renderHeight = EditorConfig.TryGet(out WorldViewSettings view) ? view.RenderSize.y : 180;
+            return EditorConfig.TryGet(out camera);
         }
     }
 }

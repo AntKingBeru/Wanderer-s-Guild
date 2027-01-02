@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59e73855d638f3b4990bdb079c014c77, type: 3}
+  m_Name: GuildCameraSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.GuildCameraSettings
+  fieldOfView: 30
+  farDistance: 110
+  nearDistance: 50
+  farPitch: 60
+  nearPitch: 55
+  startZoom: 1
+  startYaw: 45
+  zoomStep: 0.2
+  zoomSmoothTime: 0.12
+  rotationStep: 45
+  rotationSmoothTime: 0.15
+  panSpeed: 12
+  panSmoothTime: 0.08
+  boundsPadding: 1
+  footprintFitMargin: 1.1
+  maxFarDistance: 150
+  footprintZoomSmoothTime: 0.6
+  pixelSnap: 1

@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84c58cb4be1b252449d8b548ee6b4a1a, type: 3}
+  m_Name: GuildRankSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.GuildRankSettings
+  ranks:
+  - rank: 0
+    pointsRequired: 0
+    color: {r: 0.5882353, g: 0.5882353, b: 0.5882353, a: 1}
+  - rank: 1
+    pointsRequired: 60
+    color: {r: 0.3764706, g: 0.72156864, b: 0.34509805, a: 1}
+  - rank: 2
+    pointsRequired: 200
+    color: {r: 0.2509804, g: 0.6901961, b: 0.65882355, a: 1}
+  - rank: 3
+    pointsRequired: 600
+    color: {r: 0.28235295, g: 0.47058824, b: 0.84705883, a: 1}
+  - rank: 4
+    pointsRequired: 1800
+    color: {r: 0.59607846, g: 0.34509805, b: 0.78431374, a: 1}
+  - rank: 5
+    pointsRequired: 5320
+    color: {r: 0.9098039, g: 0.53333336, b: 0.21960784, a: 1}
+  - rank: 6
+    pointsRequired: 15240
+    color: {r: 0.9098039, g: 0.78431374, b: 0.28235295, a: 1}
+  - rank: 7
+    pointsRequired: 42120
+    color: {r: 0.78431374, g: 0.15686275, b: 0.21960784, a: 1}

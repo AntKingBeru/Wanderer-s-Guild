@@ -1,19 +1,13 @@
-// The avatar frame size for editor tools: GameConfig prefab › Avatars › Frame Size, or the fallback when there's no prefab.
+// The avatar frame size for editor tools: Avatar Settings › Frame Size from the config asset, or the fallback without one.
 using UnityEngine;
+using WanderersGuild.EditorTools.ConfigTools;
 
 namespace WanderersGuild.EditorTools.Studio
 {
     public static class AvatarFrame
     {
-        private static Vector2Int? _size;
-
-        // NOTE: Read once per script reload — a changed Frame Size shows after the next reload.
-        public static Vector2Int Size => _size ??= Read();
-
-        private static Vector2Int Read()
-        {
-            var config = GameConfigPrefab.Find();
-            return config ? config.Avatars.FrameSize : DataStudioConfig.FallbackFrameSize;
-        }
+        // NOTE: Read on every use (a dictionary lookup), so a changed Frame Size shows at once.
+        public static Vector2Int Size =>
+            EditorConfig.TryGet(out AvatarSettings avatars) ? avatars.FrameSize : DataStudioConfig.FallbackFrameSize;
     }
 }

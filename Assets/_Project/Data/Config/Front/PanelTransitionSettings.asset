@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba8b5b32038aeee44a86cf745221bc3d, type: 3}
+  m_Name: PanelTransitionSettings
+  m_EditorClassIdentifier: WanderersGuild::WanderersGuild.PanelTransitionSettings
+  openDuration: 0.25
+  closeDuration: 0.18
+  windowSlide: 8
+  openEase: 9
+  closeEase: 8
+  menuHideDuration: 0.2
+  menuHideEase: 8
+  menuReturnSpeed: 2

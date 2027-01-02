@@ -1,29 +1,33 @@
+// Party-size limits for the Request Studio: Quest Settings › Party Size Limits from the config asset, capped at RequestData's 1–7.
 using UnityEngine;
 using WanderersGuild.EditorTools.Database;
+using WanderersGuild.EditorTools.ConfigTools;
 
 namespace WanderersGuild.EditorTools.Studio
 {
-    // NOTE: Adapter — GameConfig has no Instance in Edit Mode, so the prefab asset is read directly (like the Parallax
-    // Preview). Limits are also capped at RequestData's 1–7.
+    // NOTE: Adapter — GameConfig has no Instance in Edit Mode, so the Quest Settings asset is read directly.
     public sealed class PartySizeRules
     {
-        // NOTE: QuestSettings' code defaults, used only when no GameConfig prefab is found.
-        private static readonly Vector2Int FallbackLower = new(1, 5);
-        private static readonly Vector2Int FallbackHigher = new(1, 7);
-        private const GuildRank FallbackHigherFrom = GuildRank.B;
+        private QuestSettings _quests;
 
-        private GameConfig _config;
+        // False when the Config Set has no Quest Settings (the limits then come from QuestSettings' code defaults).
+        public bool HasConfig { get; private set; }
 
-        public bool HasConfig => _config;
-
-        // Finds the prefab again (window opened or refocused — the limits may have been edited).
-        public void Refresh() => _config = GameConfigPrefab.Find();
+        // Looks the asset up again (window opened or refocused — the Config Set may have changed).
+        public void Refresh()
+        {
+            HasConfig = EditorConfig.TryGet(out _quests);
+            if (!HasConfig)
+                _quests = EditorConfig.Get<QuestSettings>(); // NOTE: The code-defaults stand-in (logged once).
+        }
 
         // x = smallest, y = largest party for a request of this rank.
         public Vector2Int For(GuildRank rank)
         {
-            var limits = _config ? _config.Quests.PartySizeLimits(rank)
-                : rank >= FallbackHigherFrom ? FallbackHigher : FallbackLower;
+            if (!_quests)
+                Refresh();
+
+            var limits = _quests.PartySizeLimits(rank);
             var max = Mathf.Clamp(limits.y, 1, RequestStudioConfig.MaxPartySize);
             return new Vector2Int(Mathf.Clamp(limits.x, 1, max), max);
         }

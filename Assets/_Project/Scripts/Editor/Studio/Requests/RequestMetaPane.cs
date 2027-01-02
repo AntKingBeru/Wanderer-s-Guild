@@ -76,8 +76,8 @@ namespace WanderersGuild.EditorTools.Studio
             usage.style.marginTop = Spacing;
             Root.Add(usage);
 
-            _configNote = new HelpBox("No GameConfig prefab found — party sizes use the default limits (1–5, or 1–7 from rank B).",
-                                      HelpBoxMessageType.Info);
+            _configNote = new HelpBox("No Quest Settings asset in the Config Set — party sizes use the code defaults (1–5, or 1–7 from rank B).",
+                HelpBoxMessageType.Info);
             _playModeNote = new HelpBox("Saving and deleting are off in Play Mode.", HelpBoxMessageType.Info);
             _problems = new HelpBox(string.Empty, HelpBoxMessageType.Warning);
             _status = new Label
