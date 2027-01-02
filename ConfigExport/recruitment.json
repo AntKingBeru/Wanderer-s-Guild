@@ -1,7 +1,0 @@
-{
-    "maxWaiting": 3,
-    "waitDays": 3,
-    "baseReputationLoss": 1.0,
-    "reputationLossPerRank": 1.0,
-    "reputationLossPerLevel": 0.20000000298023224
-}
