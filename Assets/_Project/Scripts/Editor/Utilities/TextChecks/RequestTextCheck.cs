@@ -2,7 +2,7 @@
 using System;
 using Object = UnityEngine.Object;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities.TextChecks
 {
     public sealed class RequestTextCheck : ITextLengthCheck
     {

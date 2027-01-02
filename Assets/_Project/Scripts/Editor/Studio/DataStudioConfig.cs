@@ -1,7 +1,7 @@
 // Editor-only settings for the Data Studio's card tabs (Classes, Species): asset and sprite folders, ID prefixes, new-class
 // defaults, growth points, stat range, sprite sizes, card width and the list column.
 using UnityEngine;
-using WanderersGuild.EditorTools.Database;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
@@ -12,12 +12,12 @@ namespace WanderersGuild.EditorTools.Studio
         public const string MenuPath = "Tools/Wanderer's Guild/Data Studio";
 
         // NOTE: The folders and databases the classes and species already live in.
-        public static string ClassFolder => DatabaseImportConfig.ItemFolder("Classes");
-        public static string ClassDatabasePath => DatabaseImportConfig.DatabasePath("ClassDatabase");
-        public static string SpeciesFolder => DatabaseImportConfig.ItemFolder("Species");
-        public static string SpeciesDatabasePath => DatabaseImportConfig.DatabasePath("SpeciesDatabase");
-        public static string EquipmentFolder => DatabaseImportConfig.ItemFolder("Equipment");
-        public static string EquipmentDatabasePath => DatabaseImportConfig.DatabasePath("EquipmentDatabase");
+        public static string ClassFolder => EditorDataPaths.ItemFolder("Classes");
+        public static string ClassDatabasePath => EditorDataPaths.DatabasePath("ClassDatabase");
+        public static string SpeciesFolder => EditorDataPaths.ItemFolder("Species");
+        public static string SpeciesDatabasePath => EditorDataPaths.DatabasePath("SpeciesDatabase");
+        public static string EquipmentFolder => EditorDataPaths.ItemFolder("Equipment");
+        public static string EquipmentDatabasePath => EditorDataPaths.DatabasePath("EquipmentDatabase");
 
         // Picture boxes: the folder each picker lists and the box sizes (UI px). Avatars are two layers — the species' sheet with
         // the class's sheet drawn over it — each in its own folder.

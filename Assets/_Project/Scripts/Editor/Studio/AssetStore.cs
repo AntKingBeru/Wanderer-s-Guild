@@ -5,7 +5,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using WanderersGuild.EditorTools.Database;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
@@ -52,8 +52,8 @@ namespace WanderersGuild.EditorTools.Studio
         // Creates or updates {folder}/{id}.asset in place (an existing asset keeps its GUID), then rebuilds the database.
         public TAsset Save(string id, Action<TAsset> apply)
         {
-            ImportAssets.EnsureFolder(_folder);
-            var asset = ImportAssets.LoadOrCreate<TAsset>($"{_folder}/{id}.asset");
+            EditorAssets.EnsureFolder(_folder);
+            var asset = EditorAssets.LoadOrCreate<TAsset>($"{_folder}/{id}.asset");
             apply(asset);
             Commit(asset);
 
@@ -94,8 +94,8 @@ namespace WanderersGuild.EditorTools.Studio
             where TDatabase : ScriptableObject =>
             assets =>
             {
-                ImportAssets.EnsureFolder(DatabaseImportConfig.DatabasesFolder);
-                var database = ImportAssets.LoadOrCreate<TDatabase>(path);
+                EditorAssets.EnsureFolder(EditorDataPaths.DatabasesFolder);
+                var database = EditorAssets.LoadOrCreate<TDatabase>(path);
                 set(database, assets);
                 EditorUtility.SetDirty(database);
                 AssetDatabase.SaveAssetIfDirty(database);

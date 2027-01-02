@@ -4,9 +4,8 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using WanderersGuild;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities
 {
     public class SpriteSheetFigureTool : AssetPostprocessor
     {

@@ -2,12 +2,12 @@
 // limits, zoom, card layout, alignment and color.
 using UnityEngine;
 using UnityEngine.UIElements;
-using WanderersGuild.EditorTools.Database;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
-    // NOTE: GameConfig is a scene singleton (no instance in Edit Mode), so the studio's settings live here, like
-    // DatabaseImportConfig. Card text sizes come from TextLimits, so the preview and the game share one set of limits.
+    // NOTE: GameConfig is a scene singleton (no instance in Edit Mode), so the studio's settings live here. Card text sizes
+    // come from TextLimits, so the preview and the game share one set of limits.
     public static class RequestStudioConfig
     {
         // The studio's stylesheet (caret and selection color), found by file name anywhere in the project.
@@ -19,8 +19,8 @@ namespace WanderersGuild.EditorTools.Studio
         public const string GameFontAssetName = "monogram-sdf";
 
         // NOTE: The same folder and database the sheet importer wrote, so existing requests open in the studio as they are.
-        public static string RequestsFolder => DatabaseImportConfig.ItemFolder("Requests");
-        public static string DatabasePath => DatabaseImportConfig.DatabasePath("RequestDatabase");
+        public static string RequestsFolder => EditorDataPaths.ItemFolder("Requests");
+        public static string DatabasePath => EditorDataPaths.DatabasePath("RequestDatabase");
 
         // Automatic IDs: this prefix + the name with spaces as underscores ("request_Wolves_at_Mill").
         public const string IdPrefix = "request_";
@@ -39,6 +39,9 @@ namespace WanderersGuild.EditorTools.Studio
 
         // NOTE: RequestData's [Range(1, 7)] — ApplyImport clamps party size to it whatever GameConfig allows.
         public const int MaxPartySize = 7;
+        // NOTE: A new request's starting party size by rank (PartySizeRules keeps it within Quest Settings' limits).
+        // Index = GuildRank: F, E, D, C, B, A, S, National.
+        private static readonly int[] PartySizeByRank = { 2, 2, 3, 3, 4, 4, 5, 5 };
 
         // Window: list width (px), preview zoom (screen px per UI px; whole numbers only) and the space around the card (px).
         public const float ListWidth = 260f;
@@ -79,5 +82,8 @@ namespace WanderersGuild.EditorTools.Studio
         public static readonly Color HoverTint = new(0.204f, 0.157f, 0.118f, 0.16f);
         public static readonly Color FocusTint = new(0.204f, 0.157f, 0.118f, 0.22f);
         public static readonly Color OverLimit = new(0.85f, 0.30f, 0.25f);
+        
+        public static int DefaultPartySize(GuildRank rank) =>
+            PartySizeByRank[Mathf.Clamp((int)rank, 0, PartySizeByRank.Length - 1)];
     }
 }

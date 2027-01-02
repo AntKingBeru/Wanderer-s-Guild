@@ -2,9 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using WanderersGuild.EditorTools.Database;
 using UnityEditor;
-using UnityEngine;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
@@ -52,9 +51,9 @@ namespace WanderersGuild.EditorTools.Studio
         public EquipmentData Save(in EquipmentRecord row)
         {
             var folder = EquipmentStudioConfig.EquipmentFolder;
-            ImportAssets.EnsureFolder(folder);
+            EditorAssets.EnsureFolder(folder);
 
-            var asset = ImportAssets.LoadOrCreate<EquipmentData>($"{folder}/{row.Id}.asset");
+            var asset = EditorAssets.LoadOrCreate<EquipmentData>($"{folder}/{row.Id}.asset");
             asset.ApplyRecord(row);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
@@ -81,8 +80,8 @@ namespace WanderersGuild.EditorTools.Studio
         
         private void SyncDatabase()
         {
-            ImportAssets.EnsureFolder(DatabaseImportConfig.DatabasesFolder);
-            var database = ImportAssets.LoadOrCreate<EquipmentDatabase>(EquipmentStudioConfig.DatabasePath);
+            EditorAssets.EnsureFolder(EditorDataPaths.DatabasesFolder);
+            var database = EditorAssets.LoadOrCreate<EquipmentDatabase>(EquipmentStudioConfig.DatabasePath);
             database.SetItems(_equipment.ToArray());
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssetIfDirty(database);

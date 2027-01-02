@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace WanderersGuild.EditorTools.Recruitment
+namespace WanderersGuild.EditorTools.Tests
 {
     public static class RecruitmentSelfTest
     {

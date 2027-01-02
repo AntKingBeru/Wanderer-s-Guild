@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
-using WanderersGuild.EditorTools.Database;
 using UnityEditor;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
@@ -51,9 +51,9 @@ namespace WanderersGuild.EditorTools.Studio
         public RequestData Save(in RequestImportRow row)
         {
             var folder = RequestStudioConfig.RequestsFolder;
-            ImportAssets.EnsureFolder(folder);
+            EditorAssets.EnsureFolder(folder);
 
-            var asset = ImportAssets.LoadOrCreate<RequestData>($"{folder}/{row.Id}.asset");
+            var asset = EditorAssets.LoadOrCreate<RequestData>($"{folder}/{row.Id}.asset");
             asset.ApplyImport(row);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssetIfDirty(asset);
@@ -81,8 +81,8 @@ namespace WanderersGuild.EditorTools.Studio
         // NOTE: LoadOrCreate keeps the database's GUID, so GameConfig › Requests › Database stays assigned.
         private void SyncDatabase()
         {
-            ImportAssets.EnsureFolder(DatabaseImportConfig.DatabasesFolder);
-            var database = ImportAssets.LoadOrCreate<RequestDatabase>(RequestStudioConfig.DatabasePath);
+            EditorAssets.EnsureFolder(EditorDataPaths.DatabasesFolder);
+            var database = EditorAssets.LoadOrCreate<RequestDatabase>(RequestStudioConfig.DatabasePath);
             database.SetRequests(_requests.ToArray());
             EditorUtility.SetDirty(database);
             AssetDatabase.SaveAssetIfDirty(database);

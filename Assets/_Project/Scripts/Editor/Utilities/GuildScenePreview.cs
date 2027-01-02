@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using WanderersGuild.EditorTools.ConfigTools;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities
 {
     public static class GuildScenePreview
     {

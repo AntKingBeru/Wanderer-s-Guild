@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using WanderersGuild.EditorTools.ConfigTools;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities
 {
     public class ParallaxPreviewWindow : EditorWindow
     {

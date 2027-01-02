@@ -2,12 +2,12 @@
 // limits, zoom, card layout, alignment and color.
 using UnityEngine;
 using UnityEngine.UIElements;
-using WanderersGuild.EditorTools.Database;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.Studio
 {
     // NOTE: GameConfig is a scene singleton (no instance in Edit Mode), so the studio's settings live here, like
-    // DatabaseImportConfig. Card text sizes come from TextLimits, so the preview and the game share one set of limits.
+    // EditorDataPaths. Card text sizes come from TextLimits, so the preview and the game share one set of limits.
     public static class EquipmentStudioConfig
     {
         // The studio's stylesheet (caret and selection color), found by file name anywhere in the project.
@@ -19,8 +19,8 @@ namespace WanderersGuild.EditorTools.Studio
         public const string GameFontAssetName = "monogram-sdf";
 
         // NOTE: The same folder and database the sheet importer wrote, so existing requests open in the studio as they are.
-        public static string EquipmentFolder => DatabaseImportConfig.ItemFolder("Equipment");
-        public static string DatabasePath => DatabaseImportConfig.DatabasePath("EquipmentDatabase");
+        public static string EquipmentFolder => EditorDataPaths.ItemFolder("Equipment");
+        public static string DatabasePath => EditorDataPaths.DatabasePath("EquipmentDatabase");
 
         // Automatic IDs: this prefix + the name with spaces as underscores ("request_Wolves_at_Mill").
         public const string IdPrefix = "equipment_";

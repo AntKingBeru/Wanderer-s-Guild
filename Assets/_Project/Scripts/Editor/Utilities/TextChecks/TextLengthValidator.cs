@@ -5,10 +5,9 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using WanderersGuild.EditorTools.Database;
 using Object = UnityEngine.Object;
 
-namespace WanderersGuild.EditorTools
+namespace WanderersGuild.EditorTools.Utilities.TextChecks
 {
     // NOTE: Strategy pattern — each check knows one kind of data and the TextLimits boxes it fills; the validator runs them.
     public interface ITextLengthCheck

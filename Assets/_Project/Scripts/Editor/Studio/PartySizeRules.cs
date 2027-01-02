@@ -1,6 +1,5 @@
 // Party-size limits for the Request Studio: Quest Settings › Party Size Limits from the config asset, capped at RequestData's 1–7.
 using UnityEngine;
-using WanderersGuild.EditorTools.Database;
 using WanderersGuild.EditorTools.ConfigTools;
 
 namespace WanderersGuild.EditorTools.Studio
@@ -38,7 +37,7 @@ namespace WanderersGuild.EditorTools.Studio
             return Mathf.Clamp(size, limits.x, limits.y);
         }
 
-        // The importer's default by rank (F–E 2 … S–National 5), kept within the limits.
-        public int Default(GuildRank rank) => Clamp(DatabaseImportConfig.DefaultPartySize(rank), rank);
+        // A new request's party size by rank (F–E 2 … S–National 5), kept within the limits.
+        public int Default(GuildRank rank) => Clamp(RequestStudioConfig.DefaultPartySize(rank), rank);
     }
 }

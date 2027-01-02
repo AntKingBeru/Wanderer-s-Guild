@@ -1,8 +1,7 @@
 // Default name lists per species for the name-list tool: original names, ASCII only, given names one word each.
 using System.Collections.Generic;
-using WanderersGuild;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities
 {
     // One species' defaults (the asset it becomes and the species it's assigned to).
     public sealed class SpeciesNameDefaults

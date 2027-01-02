@@ -4,7 +4,7 @@ using UnityEngine;
 using WanderersGuild.EditorTools.ConfigTools;
 using Object = UnityEngine.Object;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities.TextChecks
 {
     public sealed class NameTextCheck : ITextLengthCheck
     {

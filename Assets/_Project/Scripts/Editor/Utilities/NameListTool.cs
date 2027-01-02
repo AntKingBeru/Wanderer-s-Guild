@@ -2,9 +2,8 @@
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using WanderersGuild;
 
-namespace WanderersGuild.EditorTools.Database
+namespace WanderersGuild.EditorTools.Utilities
 {
     public static class NameListTool
     {

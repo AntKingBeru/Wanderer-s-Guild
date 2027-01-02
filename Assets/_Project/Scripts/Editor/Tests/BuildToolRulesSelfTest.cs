@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace WanderersGuild.EditorTools.Build
+namespace WanderersGuild.EditorTools.Tests
 {
     public static class BuildToolRulesSelfTest
     {

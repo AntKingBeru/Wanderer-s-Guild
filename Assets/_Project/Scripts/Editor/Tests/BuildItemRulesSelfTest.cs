@@ -4,8 +4,9 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using WanderersGuild.EditorTools.Build;
 
-namespace WanderersGuild.EditorTools.Build
+namespace WanderersGuild.EditorTools.Tests
 {
     public static class BuildItemRulesSelfTest
     {

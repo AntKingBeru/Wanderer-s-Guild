@@ -5,6 +5,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using WanderersGuild.EditorTools.Utilities;
 
 namespace WanderersGuild.EditorTools.ConfigTools
 {
@@ -34,7 +35,7 @@ namespace WanderersGuild.EditorTools.ConfigTools
                 if (at < 0)
                     return OtherGroup;
 
-                var folder = Path.GetDirectoryName(path.Substring(at + ScriptsMarker.Length));
+                var folder = Path.GetDirectoryName(path[(at + ScriptsMarker.Length)..]);
                 return string.IsNullOrEmpty(folder) ? string.Empty : folder.Replace('\\', '/');
             }
             finally
@@ -58,19 +59,9 @@ namespace WanderersGuild.EditorTools.ConfigTools
         // Saves a new asset at the path, making its folders first.
         public static T Save<T>(T asset, string path) where T : ScriptableObject
         {
-            EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
+            EditorAssets.EnsureFolder(Path.GetDirectoryName(path)?.Replace('\\', '/'));
             AssetDatabase.CreateAsset(asset, path);
             return asset;
-        }
-
-        public static void EnsureFolder(string folder)
-        {
-            if (string.IsNullOrEmpty(folder) || AssetDatabase.IsValidFolder(folder))
-                return;
-
-            var parent = Path.GetDirectoryName(folder)?.Replace('\\', '/');
-            EnsureFolder(parent);
-            AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
     }
 }

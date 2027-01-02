@@ -2,7 +2,7 @@
 using System;
 using Object = UnityEngine.Object;
 
-namespace WanderersGuild.EditorTools
+namespace WanderersGuild.EditorTools.Utilities.TextChecks
 {
     public sealed class AdventurerDataTextCheck : ITextLengthCheck
     {
